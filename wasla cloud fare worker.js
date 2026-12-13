@@ -130,7 +130,8 @@ function cleanProfile(p) {
 function cleanProduct(p) {
   p = p || {};
   return { type: p.type === "service" ? "service" : "product", nameEn: str(p.nameEn, 80), nameAr: str(p.nameAr, 80), descEn: str(p.descEn, 400), descAr: str(p.descAr, 400),
-           price: str(p.price, 12), size: str(p.size, 20), photo: str(p.photo, 300) };
+           price: str(p.price, 12), size: str(p.size, 20), photo: str(p.photo, 300),
+           video: /^https:\/\/[^\s"'<>]+\/vid\/[A-Za-z0-9_-]{1,40}\/[A-Za-z0-9_-]{1,40}\.(mp4|mov|webm)$/.test(String(p.video || "")) ? String(p.video) : "" };
 }
 async function sellerCardFromRef(env, sellerId, r) {
   r = CARD(r); if (r.length < 4) throw bad("bad");
@@ -221,7 +222,7 @@ A["s.home"] = async (env, b, req) => {
            metrics: await safe("metrics", () => metricsOf(S), null),
            contacts: await safe("contacts", () => contactsOf(S), []), contactsAI: S.contactsAI || null,
            pro: await safe("pro", () => sellerPro(env, id, S), false), demo: await safe("demo", () => isDemoSeller(id, S), false), coach: S.coach || null,
-           subAsked: await safe("sub", async () => !!(await fb(env, `subRequests/seller_${id}`)), false) };
+           subAsked: await safe("sub", async () => !!(await fb(env, `subRequests/seller_${id}`)), false), videoMaxMB: Math.round(vidMax(env) / 1048576) };
 };
 A["s.profile"] = async (env, b, req) => {
   const id = await who(env, req, "s"), p = b.profile || {};
@@ -243,7 +244,11 @@ A["s.addProduct"] = async (env, b, req) => {
 };
 A["s.delProduct"] = async (env, b, req) => {
   const id = await who(env, req, "s"), k = KEY(b.key); if (!k) throw bad("bad");
-  await fb(env, `sellers/${id}/products/${k}`, "DELETE"); return {};
+  const old = await fb(env, `sellers/${id}/products/${k}`);
+  const vm = String((old && old.video) || "").match(/\/vid\/([A-Za-z0-9_-]{1,40})\/([A-Za-z0-9_-]{1,40})\./);
+  if (vm && vm[1] === id) await dropVideo(env, id, vm[2]);
+  await fb(env, `sellers/${id}/products/${k}`, "DELETE");
+  return {};
 };
 A["s.pair"] = async (env, b, req) => {          // the seller types the 6-digit code shown on their new station: no staff needed
   const id = await who(env, req, "s"), code = String(b.code || "").replace(/\D/g, "");
@@ -600,6 +605,7 @@ A["s.subscribe"] = async (env, b, req) => {
 };
 // one-click seller demo for judges: opens the demo date farm (its buyers include the demo investor)
 A["s.demo"] = async (env) => {
+  if (String(env.SELLER_DEMO || "off") !== "on") throw new ApiError(403, "nodemo");      // no demo seller (turn on only with SELLER_DEMO = on)
   await ensureDemoInvestor(env);
   if (!(await fb(env, "sellers/demo-liwa-dates/contacts"))) {            // a few example investors for judges to look at
     const t = Date.now(), up = {};
@@ -620,7 +626,7 @@ async function productOf(env, b) {
   const sid = ID(b.ps), pk = KEY(b.pk); if (!sid || !pk) throw bad("product");
   const S = await fb(env, `sellers/${sid}`); const raw = S && S.products && S.products[pk]; if (!raw) throw new ApiError(404, "noproduct");
   const p = cleanProduct(raw), sp = cleanProfile(S.profile);
-  return { sid, pk, S, p, sp, view: { seller: sid, key: pk, type: p.type, name: p.nameEn || p.nameAr, nameAr: p.nameAr, desc: p.descEn || p.descAr, descAr: p.descAr, price: p.price, size: p.size, photo: p.photo,
+  return { sid, pk, S, p, sp, view: { seller: sid, key: pk, type: p.type, name: p.nameEn || p.nameAr, nameAr: p.nameAr, desc: p.descEn || p.descAr, descAr: p.descAr, price: p.price, size: p.size, photo: p.photo, video: p.video || "",
     shop: sp.nameEn || sp.nameAr || sid, shopAr: sp.nameAr, place: sp.placeEn || sp.placeAr, shopPhoto: sp.photo, station: S.station || "", ...sellerContact(S),
     others: Object.entries(S.products || {}).filter(([k]) => k !== pk).slice(0, 6).map(([k, x]) => ({ key: k, name: cleanProduct(x).nameEn || cleanProduct(x).nameAr, photo: cleanProduct(x).photo })) } };
 }
@@ -846,6 +852,76 @@ A["s.upload"] = async (env, b, req) => {
   await fbMulti(env, { [`uploads/${id}/${key}`]: m[1], [`photoIndex/${id}/${key}`]: uaeNow() });
   return { url: `${new URL(req.url).origin}/img/${id}/${key}.jpg` };
 };
+// ================= PRODUCT VIDEOS: uploaded straight from the phone, kept in the database in 512 KB pieces =================
+// With a Cloudflare R2 bucket bound as MEDIA, videos go there (10 GB free). Without it, they go to Firebase.
+const VID_CHUNK = 512 * 1024, vidMax = env => (env.MEDIA ? 60 : 25) * 1024 * 1024, vidPerSeller = env => env.MEDIA ? 60 : 15;
+const r2key = (seller, vid, n) => `v/${seller}/${vid}/${n}`;
+const VID_TYPES = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+A["s.vidStart"] = async (env, b, req) => {
+  const id = await who(env, req, "s"), size = Math.floor(Number(b.size) || 0), type = String(b.type || "").toLowerCase();
+  if (!VID_TYPES[type]) throw bad("videoType");
+  if (!(size > 0) || size > vidMax(env)) throw bad("videoBig");
+  const list = await fb(env, `videoIndex/${id}`) || {};
+  if (Object.keys(list).length >= vidPerSeller(env)) throw bad("tooMany");
+  const vid = pushKey().replace(/[^A-Za-z0-9_-]/g, ""), chunks = Math.ceil(size / VID_CHUNK);
+  await fbMulti(env, { [`media/${id}/${vid}/meta`]: { size, type, chunks, done: false, t: Date.now(), store: env.MEDIA ? "r2" : "fb" }, [`videoIndex/${id}/${vid}`]: uaeNow() });
+  return { vid, chunk: VID_CHUNK, chunks };
+};
+A["s.vidChunk"] = async (env, b, req) => {
+  const id = await who(env, req, "s"), vid = KEY(b.vid), n = Math.floor(Number(b.n));
+  const meta = vid && await fb(env, `media/${id}/${vid}/meta`);
+  if (!meta || meta.done) throw bad("bad");
+  if (!(n >= 0 && n < meta.chunks)) throw bad("bad");
+  const data = String(b.data || "");
+  const want = n < meta.chunks - 1 ? VID_CHUNK : meta.size - VID_CHUNK * (meta.chunks - 1);
+  const got = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || got !== want) throw bad("bad");
+  if (meta.store === "r2") { if (!env.MEDIA) throw new ApiError(500, "setup"); await env.MEDIA.put(r2key(id, vid, n), b64bytes(data), { httpMetadata: { contentType: "application/octet-stream" } }); }
+  else await fb(env, `media/${id}/${vid}/c/${n}`, "PUT", data);
+  return {};
+};
+A["s.vidDone"] = async (env, b, req) => {
+  const id = await who(env, req, "s"), vid = KEY(b.vid);
+  const meta = vid && await fb(env, `media/${id}/${vid}/meta`);
+  if (!meta) throw bad("bad");
+  const [first, last] = meta.store === "r2" && env.MEDIA ? await Promise.all([env.MEDIA.head(r2key(id, vid, 0)), env.MEDIA.head(r2key(id, vid, meta.chunks - 1))])
+    : await Promise.all([fb(env, `media/${id}/${vid}/c/0`), fb(env, `media/${id}/${vid}/c/${meta.chunks - 1}`)]);
+  if (!first || !last) throw bad("videoMissing");
+  await fb(env, `media/${id}/${vid}/meta/done`, "PUT", true);
+  return { url: `${new URL(req.url).origin}/vid/${id}/${vid}.${VID_TYPES[meta.type] || "mp4"}` };
+};
+async function dropVideo(env, id, vid) {                 // removes the pieces (R2 or Firebase) and the record
+  const meta = await fb(env, `media/${id}/${vid}/meta`);
+  if (meta && meta.store === "r2" && env.MEDIA) await env.MEDIA.delete(Array.from({ length: meta.chunks }, (_, n) => r2key(id, vid, n)));
+  await fbMulti(env, { [`media/${id}/${vid}`]: null, [`videoIndex/${id}/${vid}`]: null });
+}
+A["s.vidDelete"] = async (env, b, req) => {
+  const id = await who(env, req, "s"), vid = KEY(b.vid); if (!vid) throw bad("bad");
+  await dropVideo(env, id, vid); return {};
+};
+function b64bytes(b64) { const bin = atob(b64), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function videoPiece(env, seller, vid, n, base, meta) {    // one 512 KB piece (R2, or Firebase + Cloudflare's cache)
+  if (meta && meta.store === "r2") { const o = env.MEDIA && await env.MEDIA.get(r2key(seller, vid, n)); return o ? new Uint8Array(await o.arrayBuffer()) : null; }
+  const cache = typeof caches !== "undefined" ? caches.default : null, key = `${base}/__vidpiece/${seller}/${vid}/${n}`;
+  const hit = cache && await cache.match(key); if (hit) return new Uint8Array(await hit.arrayBuffer());
+  const b64 = await fb(env, `media/${seller}/${vid}/c/${n}`); if (!b64) return null;
+  const bytes = b64bytes(b64);
+  if (cache) await cache.put(key, new Response(bytes, { headers: { "Cache-Control": "public, max-age=31536000" } }));
+  return bytes;
+}
+async function serveVideo(env, request, url) {           // phones ask for a part ("Range") at a time: we answer one piece at a time
+  const m = url.pathname.match(/^\/vid\/([A-Za-z0-9_-]{1,40})\/([A-Za-z0-9_-]{1,40})\.(mp4|mov|webm)$/); if (!m) return null;
+  const meta = await fb(env, `media/${m[1]}/${m[2]}/meta`); if (!meta || !meta.done) return null;
+  const size = meta.size, rg = (request.headers.get("Range") || "").match(/bytes=(\d*)-(\d*)/);
+  let a = rg && rg[1] !== "" ? Number(rg[1]) : 0, z = rg && rg[2] !== "" ? Number(rg[2]) : size - 1;
+  if (rg && rg[1] === "" && rg[2] !== "") { a = Math.max(0, size - Number(rg[2])); z = size - 1; }   // "the last N bytes"
+  if (a >= size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}`, "Access-Control-Allow-Origin": "*" } });
+  const n = Math.floor(a / VID_CHUNK); z = Math.min(z, size - 1, (n + 1) * VID_CHUNK - 1);              // at most one piece per answer
+  const piece = await videoPiece(env, m[1], m[2], n, url.origin, meta); if (!piece) return null;
+  const body = piece.subarray(a - n * VID_CHUNK, z - n * VID_CHUNK + 1);
+  return new Response(body, { status: 206, headers: { "Content-Type": meta.type, "Content-Length": String(body.length), "Content-Range": `bytes ${a}-${z}/${size}`,
+    "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" } });
+}
 async function photoOf(env, url) {                   // our own uploads are read straight from the database
   const m = String(url || "").match(/\/img\/([A-Za-z0-9_-]{1,40})\/([A-Za-z0-9_-]{1,40})\.jpg$/);
   if (m) { const b64 = await fb(env, `uploads/${m[1]}/${m[2]}`); return b64 ? "data:image/jpeg;base64," + b64 : null; }
@@ -1070,11 +1146,12 @@ export default {
       "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Station-Key", "Vary": "Origin" };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     if (request.method === "GET" && url.pathname.startsWith("/img/")) return (await serveImage(env, url.pathname)) || new Response("not found", { status: 404 });
+    if ((request.method === "GET" || request.method === "HEAD") && url.pathname.startsWith("/vid/")) return (await serveVideo(env, request, url)) || new Response("not found", { status: 404 });
     if (request.method !== "POST") return new Response("Wasla secure server is running ✓", { headers: cors });
     try {
       if (!okOrigin) throw new ApiError(403, "origin");
       const raw = await request.text();
-      if (raw.length > (raw.startsWith('{"action":"ai.hear"') ? 3000000 : raw.startsWith('{"action":"inv.') ? 120000 : raw.startsWith('{"action":"s.upload"') || raw.startsWith('{"action":"s.cardScan"') ? 340000 : 20000)) throw bad("bad");   // voice clips and agent steps may be bigger
+      if (raw.length > (raw.startsWith('{"action":"ai.hear"') ? 3000000 : raw.startsWith('{"action":"inv.') ? 120000 : raw.startsWith('{"action":"s.vidChunk"') ? 760000 : raw.startsWith('{"action":"s.upload"') || raw.startsWith('{"action":"s.cardScan"') ? 340000 : 20000)) throw bad("bad");   // voice clips and agent steps may be bigger
       let b; try { b = JSON.parse(raw || "{}"); } catch { throw bad("bad"); }
       let out;
       if (url.pathname === "/station") out = await stationApi(env, b, request);
