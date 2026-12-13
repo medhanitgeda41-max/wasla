@@ -128,8 +128,9 @@ Links: `?s=ST..&t=..&k=..` = station QR (changes every 10 s) · `?seller=<id>` =
   **RC522** SCK D19, MOSI D22, MISO D39 (VN), SDA/SS D15, RST → 3V3, 3.3V, GND. Library: **MFRC522** (GithubCommunity).
 
 ## Investor → seller: Email and WhatsApp with a ready message
-**No account needed:** right after scanning the station QR the investor sees the seller's WhatsApp and email, types name/company,
-and presses **📧 Send an email** or **💬 WhatsApp**. A free account is optional (to say hi and keep sellers).
+**Investors have no account.** After scanning the station QR they type full name, company and email once, then press
+**📧 Send hi by email (Gmail)** or **💬 Send a message on WhatsApp**: Gmail / WhatsApp opens with a ready message, they press send.
+The seller also sees them on the website (Contacts, ✅ = was really at the stall) and the station shows "New contact!".
 After saying hi (and on the seller page, product page and dashboard) the investor sees the seller's WhatsApp and email and two buttons:
 **📧 Send an email** and **💬 WhatsApp**. They open the investor's own email app / WhatsApp with a message already written:
 "Wasla: Omar (Heritage Fund) wants to connect with Liwa Honey Co" + date, product, name, company, email, phone, "Sent with Wasla (station ST101)",

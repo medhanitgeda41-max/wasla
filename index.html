@@ -268,7 +268,7 @@
   .hero { padding:16px 20px 40px; color:#fff; }
   .hero::after { background:linear-gradient(180deg, rgba(10,38,29,.72) 0%, rgba(10,38,29,.45) 55%, rgba(10,38,29,.8) 100%); }
   .heroText h1 { font-size:clamp(30px, 4.6vw, 48px); text-shadow:none; } .heroText p { color:#EDF3EF; }
-  .collage, .scribble { display:none; } .heroGrid { grid-template-columns:1fr; margin-top:22px; }
+  .scribble { display:none; }
   .steps span { background:rgba(255,255,255,.14); color:#fff; box-shadow:none; transform:none !important; border-radius:999px; border:1px solid rgba(255,255,255,.35); }
   .steps span::before, .snap::before { display:none; }
   .pill { border:1px solid rgba(255,255,255,.55); border-radius:999px; }
@@ -328,23 +328,8 @@
 <div class="sadu"></div>
 
 <main>
-  <div class="tabs">
-    <button id="tabSeller" class="on" onclick="showTab('seller')" data-t="sellerTab"></button>
-    <button id="tabInvestor" onclick="showTab('investor')" data-t="investorTab"></button>
-  </div>
 
   <!-- ================= STAFF ================= -->
-  <!-- ================= INVESTOR ================= -->
-  <section id="investor" class="hidden">
-    <div id="iLogin" class="box"></div>
-    <div id="iHome" class="hidden">
-      <div class="box" id="iProfile"></div>
-      <div class="box" id="iStalls"></div>
-      <div class="box agent hidden" id="iAgent"></div>
-      <div class="box" id="iMsgs"></div>
-    </div>
-  </section>
-
   <!-- ================= SCAN PAGE (investor, no account) ================= -->
   <section id="leadPage" class="hidden"></section>
 
@@ -374,7 +359,7 @@
       <nav class="snav" aria-label="Seller menu">
         <button type="button" data-go="profile" onclick="showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
         <button type="button" data-go="products" onclick="showSec('products')">📦 <span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
-        <button type="button" data-go="investors" onclick="showSec('investors')">🤝 <span class="lx" data-en="Investors" data-ar="المستثمرون"></span> <span id="navBadge"></span></button>
+        <button type="button" data-go="investors" onclick="showSec('investors')">📇 <span class="lx" data-en="Contacts" data-ar="جهات الاتصال"></span> <span id="navBadge"></span></button>
       </nav>
       <div id="sNewMsgs" class="hidden" role="button" tabindex="0" onclick="openFirstUnread()" style="background:#7a2a1f;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:700;cursor:pointer"></div>
       <!-- assistant: removed from the simple version -->
@@ -424,7 +409,7 @@
       <div class="box coach" id="sCoach" data-sec="investors"></div>
 
       <!-- messages -->
-      <div class="box" data-sec="investors"><h2>🤝 <span class="lx" data-en="Connected investors" data-ar="المستثمرون المتصلون"></span> <span id="msgBadge"></span></h2>
+      <div class="box hidden" id="oldPeopleBox"><h2>🤝 <span class="lx" data-en="Connected investors" data-ar="المستثمرون المتصلون"></span> <span id="msgBadge"></span></h2>
         <p class="muted lx" data-en="Investors who scanned your station and said hi. Open a chat to reply: they read it in their dashboard at home." data-ar="المستثمرون الذين مسحوا جهازك وقالوا مرحباً. افتح المحادثة للرد: يقرؤونها في لوحتهم من المنزل."></p>
         <div id="sPeople"></div>
         <div id="sThread" class="hidden">
@@ -434,8 +419,8 @@
               <button onclick="sellerSend()" data-t="send"></button></div></div>
         </div>
       </div>
-      <div class="box" data-sec="investors"><h2>📇 <span class="lx" data-en="Other contacts" data-ar="جهات اتصال أخرى"></span></h2>
-        <p class="muted lx" data-en="Business cards and people you add by hand." data-ar="بطاقات العمل والأشخاص الذين تضيفهم يدوياً."></p>
+      <div class="box" data-sec="investors"><h2>📇 <span class="lx" data-en="Investors who contacted you" data-ar="المستثمرون الذين تواصلوا معك"></span></h2>
+        <p class="muted lx" data-en="People who scanned your station and sent you an email or WhatsApp (their message is in your Gmail or WhatsApp). ✅ = they were really at your stall." data-ar="الأشخاص الذين مسحوا جهازك وأرسلوا لك بريداً أو واتساب (الرسالة في Gmail أو واتساب). ✅ = كانوا عند كشكك فعلاً."></p>
         <div id="sContacts"></div></div>
 
       <!-- profile -->
@@ -518,11 +503,11 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Know who will buy from you", heroText:"Put a Wasla station on your stall at any festival or market. Investors scan it, make a free account and say hi. They tap the NFC tag on your products to see details and ask the AI. You see who is interested and message them.",
-   step1:"① Scan the station", step2:"② Say hi", step3:"③ Tap products, ask the AI",
-   ab1t:"Buy once", ab1:"A Wasla station is bought once, like any device. Connect it yourself with the code on its screen. No staff, no monthly setup.",
-   ab2t:"Any festival", ab2:"Take your station from festival to festival. Your page, your buyers and your messages come with you.",
-   ab3t:"Why Wasla", ab3:"A visit lasts a day. Wasla shows sellers who came back, who is an investor and who wants to talk, so no real buyer is lost.",
+   heroTitle:"Your AI sales assistant at every festival", heroText:"Wasla sells for you, even when you're busy. Investors tap a product sample on the station and ask the AI anything about it, including market opportunities. If they like it, they send you a ready email or WhatsApp message in one tap.",
+   step1:"① Tap a sample", step2:"② Ask the AI", step3:"③ Email the seller",
+   ab1t:"1. Make your dashboard", ab1:"Scan the QR code on your station. Add your company, create your profile and add your products, each with a short description. Your station is linked by its ID.",
+   ab2t:"2. Tag your samples", ab2:"The station comes with 30–40 NFC stickers. Stick one on each sample, copy the product link from the website and write it to the sticker with the free NFC Tools app.",
+   ab3t:"3. Let Wasla sell", ab3:"At the festival investors tap a sample, ask the AI and email you in one tap. Their name, company and email arrive in your inbox, with no staff needed.",
    footer:"Wasla · Built for small sellers at every event",
    vLoginTitle:"See what you saved", vLoginHelp:"Enter your wristband code. The first time, choose a 6-digit PIN and keep it private.",
    code:"Wristband code", pin:"PIN", login:"Log in", logout:"Log out", register:"Create seller account",
@@ -571,11 +556,11 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"اعرف من سيشتري منك", heroText:"ضع جهاز Wasla على كشكك في أي مهرجان أو سوق. يمسحه المستثمرون وينشئون حساباً مجانياً ويقولون مرحباً. يلمسون ملصق NFC على منتجاتك ليروا التفاصيل ويسألوا الذكاء الاصطناعي. ترى من المهتم وتراسله.",
-   step1:"① امسح الجهاز", step2:"② قل مرحباً", step3:"③ المس المنتجات واسأل الذكاء الاصطناعي",
-   ab1t:"اشترِ مرة واحدة", ab1:"تشتري جهاز Wasla مرة واحدة مثل أي جهاز، وتربطه بنفسك بالرمز الظاهر على شاشته. بلا موظفين.",
-   ab2t:"أي مهرجان", ab2:"خذ جهازك من مهرجان إلى آخر. صفحتك ومشتروك ورسائلك تبقى معك.",
-   ab3t:"لماذا Wasla", ab3:"الزيارة تدوم يومًا، وWasla يُظهر للبائع من عاد ومن هو مستثمر ومن يريد التواصل، فلا يضيع مشترٍ حقيقي.",
+   heroTitle:"مساعد مبيعات ذكي في كل مهرجان", heroText:"يبيع Wasla عنك حتى وأنت مشغول. يلمس المستثمرون عينة المنتج على الجهاز ويسألون الذكاء الاصطناعي أي سؤال عنها، ومنها فرص السوق. وإذا أعجبتهم، يرسلون لك بريداً أو رسالة واتساب جاهزة بلمسة واحدة.",
+   step1:"① المس العينة", step2:"② اسأل الذكاء الاصطناعي", step3:"③ راسل البائع",
+   ab1t:"1. أنشئ لوحتك", ab1:"امسح رمز QR على جهازك. أضف شركتك وأنشئ ملفك وأضف منتجاتك مع وصف قصير لكل منتج. يرتبط جهازك برقمه.",
+   ab2t:"2. ضع الملصقات على العينات", ab2:"يأتي الجهاز مع 30 إلى 40 ملصق NFC. ألصق واحداً على كل عينة، وانسخ رابط المنتج من الموقع واكتبه على الملصق بتطبيق NFC Tools المجاني.",
+   ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يلمس المستثمرون العينة ويسألون الذكاء الاصطناعي ويراسلونك بلمسة. يصلك اسمهم وشركتهم وبريدهم في بريدك، بلا موظفين.",
    footer:"وصلة · صُمّم للبائعين الصغار في كل فعالية",
    vLoginTitle:"شاهد ما حفظته", vLoginHelp:"أدخل رمز سوارك. في المرة الأولى اختر رقمًا سريًا من 6 أرقام ولا تشاركه مع أحد.",
    code:"رمز السوار", pin:"الرقم السري", login:"دخول", logout:"خروج", register:"إنشاء حساب بائع",
@@ -721,21 +706,17 @@ function applyLang() {
   if (typeof PROD !== "undefined" && PROD && $("pLog")) drawProductPage();
   if (typeof LEAD !== "undefined" && LEAD && $("leadPage") && !$("leadPage").classList.contains("hidden")) drawLeadPage();
   if (STALL && $("iStallCard")) drawStallCard();
-  if (session?.type === "investor" && INV) { drawProfile(); drawStalls(); drawAgent(); drawInbox(); } else if ($("iLogin")) drawInvLogin();
+
 }
 function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); }
 function showTab(which) {
-  for (const s of ["seller", "investor"]) {
-    $(s).classList.toggle("hidden", which !== s);
-    $("tab" + s[0].toUpperCase() + s.slice(1)).classList.toggle("on", which === s);
-  }
-  if (which === "investor") drawInvLogin();
+  $("seller").classList.remove("hidden");   // seller only (investors don't need an account)
   if (false) {
   }
 }
 function logout() { session = null; localStorage.removeItem("session"); stopPolling(); visitorData = sellerData = sellerHome = null;
   openCard = null; $("aiLog").innerHTML = ""; $("sLog").innerHTML = ""; $("sThread").classList.add("hidden"); $("vList").innerHTML = "";
-  INV = AG = null; ["sHome","iHome"].forEach(i => $(i).classList.add("hidden")); $("iLogin").classList.remove("hidden"); drawInvLogin();
+  INV = AG = null; $("sHome").classList.add("hidden");
   ["sLogin","sRegister"].forEach(i => $(i).classList.remove("hidden")); }
 
 // ---------- chat refresh (every few seconds while a chat is open) ----------
@@ -1943,104 +1924,71 @@ function scanTop(x, nm) {
       ${x.about ? `<p>${esc(lang === "ar" && x.aboutAr ? x.aboutAr : x.about)}</p>` : ""}</div>`;
 }
 function drawLeadPage() {
-  const x = LEAD, nm = lang === "ar" && x.nameAr ? x.nameAr : x.name, inv = session?.type === "investor";
+  const x = LEAD, nm = lang === "ar" && x.nameAr ? x.nameAr : x.name;
   const media = pageMedia(x).trim() ? `<div class="box spage">${pageMedia(x)}</div>` : "";
-  if (x.hiDone) {
-    const mail = `mailto:${encodeURIComponent(SCAN_EMAIL)}?subject=${encodeURIComponent("Wasla: " + x.name)}&body=${encodeURIComponent(`${x.name}: ${sellerLink(x.seller)}\nMy Wasla dashboard (messages): ${location.origin}${location.pathname}`)}`;
-    $("leadPage").innerHTML = `<div class="box" style="text-align:center"><p style="font-size:48px;margin:0">👋</p><h2>${tt("Hi sent!", "أُرسلت التحية!")}</h2>
-      <p style="font-size:18px">${tt(`<b>${esc(nm)}</b> can see you and reply.`, `يمكن لـ <b>${esc(nm)}</b> رؤيتك والرد عليك.`)}</p>
-      <p class="muted">${tt("At home: open Wasla and sign in. Your dashboard shows every seller you met, their page and your messages.", "في المنزل: افتح Wasla وسجّل الدخول. تعرض لوحتك كل البائعين الذين قابلتهم وصفحاتهم ورسائلك.")}</p>
-      <div class="row" style="flex-wrap:wrap;justify-content:center;gap:8px">
-        <a class="btnlink" href="${esc(mail)}">📧 ${tt("Email me this seller's link", "أرسل رابط البائع إلى بريدي")}</a>
-        <button class="light" style="margin:0" onclick="copyText(sellerLink(LEAD.seller))">🔗 ${tt("Copy link", "انسخ الرابط")}</button>
-        <a class="btnlink" href="${esc(location.pathname)}">📋 ${tt("My dashboard", "لوحتي")}</a></div></div>${contactButtons(x)}${media}`;
-    return;
-  }
-  const form = inv ? `<div class="box"><h2>👋 ${tt(`Say hi to ${esc(nm)}`, `قل مرحباً لـ ${esc(nm)}`)}</h2>
-      <textarea id="hiText" rows="2">${esc(tt("👋 Hi! I just met you at your stall. I'd like to know more.", "👋 مرحباً! قابلتك للتو عند كشكك وأود معرفة المزيد."))}</textarea>
-      <div class="row"><button id="hiBtn" onclick="scanHi()">👋 ${tt("Send hi", "أرسل التحية")}</button></div><div class="msg" id="hiMsg"></div></div>`
-    : `<div class="box"><h2>👋 ${tt("Or say hi with a free account", "أو قل مرحباً بحساب مجاني")}</h2>
-      <p class="muted">${tt("Optional: create a free investor account once (20 seconds) to say hi, keep every seller you meet and chat with them from home.", "اختياري: أنشئ حساب مستثمر مجاني مرة واحدة (20 ثانية) لتقول مرحباً وتحتفظ بكل البائعين وتراسلهم من المنزل.")}</p>
-      <div class="chipsel">${[["register", tt("Create account", "إنشاء حساب")], ["signin", tt("I have an account", "لدي حساب")]].map(([k, l]) => `<button type="button" class="${SCAN_MODE === k ? "on" : ""}" onclick="SCAN_MODE='${k}';drawLeadPage()">${l}</button>`).join("")}</div>
-      <label for="scEmail">${tt("Email", "البريد الإلكتروني")}</label><input id="scEmail" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(SCAN_EMAIL)}">
-      ${SCAN_MODE === "register" ? `<label for="scUser">${tt("Username", "اسم المستخدم")}</label><input id="scUser" autocomplete="username" maxlength="24" placeholder="omar_k">` : ""}
-      <label for="scPass">${tt(SCAN_MODE === "register" ? "Password (8+ characters)" : "Password", SCAN_MODE === "register" ? "كلمة المرور (8 أحرف أو أكثر)" : "كلمة المرور")}</label><input id="scPass" type="password" autocomplete="${SCAN_MODE === "register" ? "new-password" : "current-password"}">
-      <div class="row"><button id="scBtn" onclick="scanAuth()">${SCAN_MODE === "register" ? tt("Create account", "إنشاء حساب") : tt("Sign in", "دخول")}</button></div><div class="msg" id="scMsg"></div></div>`;
-  $("leadPage").innerHTML = scanTop(x, nm) + contactButtons(x) + form + media;
-}
-async function scanAuth() {
-  const email = $("scEmail").value.trim(), password = $("scPass").value, username = (($("scUser") || {}).value || "").trim(), m = $("scMsg");
-  SCAN_EMAIL = email;
-  if (SCAN_MODE === "register" && !username) return m.textContent = tt("Choose a username.", "اختر اسم مستخدم.");
-  $("scBtn").disabled = true; m.textContent = "⏳";
-  try {
-    const r = await api(SCAN_MODE === "register" ? "inv.register" : "inv.login", { email, password, username });
-    session = { type: "investor", code: r.code, token: r.token }; localStorage.setItem("session", JSON.stringify(session)); INV = null;
-    drawLeadPage();
-  } catch (e) {
-    $("scBtn").disabled = false;
-    m.textContent = { login: tt("Wrong email or password.", "البريد أو كلمة المرور غير صحيحة."), exists: tt("This email already has an account: choose “I have an account”.", "لهذا البريد حساب: اختر «لدي حساب»."),
-      usertaken: tt("This username is taken. Try another.", "اسم المستخدم مستخدم. جرّب غيره."), username: tt("Username: 3–24 letters or numbers.", "اسم المستخدم: من 3 إلى 24 حرفاً أو رقماً."),
-      email: tt("Check the email.", "تحقق من البريد."), passShort: tt("The password needs 8 or more characters.", "كلمة المرور تحتاج 8 أحرف أو أكثر."), locked: tt("Too many tries. Wait a few minutes.", "محاولات كثيرة. انتظر بضع دقائق.") }[e.code] || errText(e);
-  }
-}
-async function scanHi() {
-  const b = $("hiBtn"); b.disabled = true;
-  try { await api("inv.hi", { station: LEAD.station, text: ($("hiText").value || "").trim() }, tok());
-    if (!SCAN_EMAIL) { try { SCAN_EMAIL = (await api("inv.home", {}, tok())).email || ""; } catch (e) {} }
-    await loadMe(); LEAD.hiDone = true; drawLeadPage(); window.scrollTo(0, 0); }
-  catch (e) { b.disabled = false; $("hiMsg").textContent = e.code === "auth" ? tt("Please sign in again.", "سجّل الدخول مرة أخرى.") : errText(e); }
+  $("leadPage").innerHTML = scanTop(x, nm) + contactButtons(x) + media;
 }
 
 // ================= INVESTOR -> SELLER: Email and WhatsApp with a ready message =================
-let ME = null;                                   // the signed-in investor (name, email, company, phone)
-async function loadMe() {
-  if (session?.type !== "investor") return null;
-  if (ME) return ME;
-  try { const r = await api("inv.home", {}, tok()); ME = { name: r.profile?.name || r.username || "", user: r.username || "", email: r.email || r.profile?.email || "", company: r.profile?.company || "", phone: r.profile?.phone || "" }; } catch (e) { ME = null; }
-  return ME;
-}
-function contactTemplates(x, productName, guest) {
-  const me = guest || ME || { name: "", email: "" }, seller = x.name || x.shop || "", day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  const who = me.name || me.user || "an investor";
-  const subject = `Wasla: ${who}${me.company ? " (" + me.company + ")" : ""} wants to connect with ${seller}`;
-  const body = `Hello ${seller},\n\nI visited your stall on ${day} and found you through Wasla. I'm interested in ${productName ? productName : "your products"} and would like to talk about buying, partnering or investing.\n\nMy details:\nName: ${who}\n${me.company ? "Company: " + me.company + "\n" : ""}Email: ${me.email || "-"}\n${me.phone ? "Phone / WhatsApp: +" + me.phone + "\n" : ""}\nBest regards,\n${who}\n\n-- Sent with Wasla (wasla station ${x.station || ""})`;
-  const wa = `Hello ${seller}, this is ${who}${me.company ? " from " + me.company : ""}. We met at your stall on ${day} (via Wasla). I'm interested in ${productName ? productName : "your products"}.${me.email ? " My email: " + me.email : ""}`;
+let ME = null;                                   // no investor accounts any more
+let CT = null;                                   // the seller shown in the contact box
+function myDetails() { try { return JSON.parse(localStorage.getItem("waslaMe") || "{}") || {}; } catch (e) { return {}; } }
+function contactTemplates(x, productName, me) {
+  me = me || { name: "", company: "", email: "" };
+  const seller = x.name || x.shop || "", day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const who = me.name || "an investor", from = me.company ? ` from ${me.company}` : "", what = productName || "your products";
+  const subject = `Hi from ${who}${me.company ? " (" + me.company + ")" : ""} - we met at your stall`;
+  const body = `Hello ${seller},\n\nI'm ${who}${from}. We met at your stall on ${day}, and I'm interested in ${what}. I'd like to talk about buying, partnering or investing.\n\nMy details:\nName: ${who}\n${me.company ? "Company: " + me.company + "\n" : ""}Email: ${me.email || "-"}\n\nBest regards,\n${who}\n\n-- Sent with Wasla${x.station ? " (station " + x.station + ")" : ""}`;
+  const wa = `Hello ${seller}, I'm ${who}${from}. We met at your stall on ${day} and I'm interested in ${what}. My email: ${me.email || "-"}. (Sent with Wasla)`;
   return { subject, body, wa };
-}
-let CT = null;                                    // the seller shown in the contact box
-function sendTemplate(kind) {
-  const v = id => (($(id) || {}).value || "").trim();
-  const guest = $("ctName") ? { name: v("ctName"), company: v("ctCo"), email: v("ctEmail"), phone: v("ctPhone").replace(/\D/g, "") } : null;
-  if (guest && !guest.name) { toast(tt("Write your name first.", "اكتب اسمك أولاً.")); $("ctName").focus(); return; }
-  const t = contactTemplates(CT.x, CT.product, guest);
-  location.href = kind === "mail" ? `mailto:${CT.x.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}` : `https://wa.me/${CT.x.whatsapp}?text=${encodeURIComponent(t.wa)}`;
 }
 function contactButtons(x, productName) {
   if (!x || !(x.email || x.whatsapp)) return "";
-  CT = { x, product: productName || "" };
-  if (!ME || !(ME.name || ME.user)) return `<div class="box"><h3 style="margin-top:0">📇 ${tt("Contact the seller", "تواصل مع البائع")}</h3>
-    ${x.whatsapp ? `<p style="margin:4px 0">💬 WhatsApp: <b dir="ltr">+${esc(x.whatsapp)}</b></p>` : ""}${x.email ? `<p style="margin:4px 0">✉️ ${tt("Email", "البريد")}: <b>${esc(x.email)}</b></p>` : ""}
-    <div class="two"><div><label for="ctName">${tt("Your name *", "اسمك *")}</label><input id="ctName" autocomplete="name"></div><div><label for="ctCo">${tt("Company", "الشركة")}</label><input id="ctCo" autocomplete="organization"></div></div>
-    <div class="two"><div><label for="ctEmail">${tt("Your email", "بريدك")}</label><input id="ctEmail" type="email" autocomplete="email"></div><div><label for="ctPhone">${tt("Your phone", "هاتفك")}</label><input id="ctPhone" type="tel" autocomplete="tel"></div></div>
-    <div class="row" style="flex-wrap:wrap;gap:8px">${x.email ? `<button onclick="sendTemplate('mail')">📧 ${tt("Send an email", "أرسل بريداً")}</button>` : ""}${x.whatsapp ? `<button class="light" onclick="sendTemplate('wa')">💬 WhatsApp</button>` : ""}</div>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">${tt("No account needed. Your email app or WhatsApp opens with a message already written with your details, so the seller knows who you are.", "لا حاجة لحساب. يفتح تطبيق بريدك أو واتساب برسالة مكتوبة ببياناتك ليعرف البائع من أنت.")}</p></div>`;
-  const t = contactTemplates(x, productName);
-  return `<div class="box"><h3 style="margin-top:0">📇 ${tt("Contact the seller", "تواصل مع البائع")}</h3>
-    ${x.whatsapp ? `<p style="margin:4px 0">💬 WhatsApp: <b dir="ltr">+${esc(x.whatsapp)}</b></p>` : ""}${x.email ? `<p style="margin:4px 0">✉️ ${tt("Email", "البريد")}: <b>${esc(x.email)}</b></p>` : ""}
-    <div class="row" style="flex-wrap:wrap;gap:8px">
-      ${x.email ? `<a class="btnlink" href="mailto:${esc(x.email)}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}">📧 ${tt("Send an email", "أرسل بريداً")}</a>` : ""}
-      ${x.whatsapp ? `<a class="btnlink" target="_blank" rel="noopener" href="https://wa.me/${esc(x.whatsapp)}?text=${encodeURIComponent(t.wa)}">💬 WhatsApp</a>` : ""}</div>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">${tt("The message is written for you with your name and details, so the seller knows who it is. You can change it before sending.", "الرسالة مكتوبة لك باسمك وبياناتك ليعرف البائع من أنت. يمكنك تعديلها قبل الإرسال.")}</p></div>`;
+  CT = { x, product: productName || "" }; const d = myDetails();
+  return `<div class="box"><h2>👋 ${tt("Say hi to the seller", "قل مرحباً للبائع")}</h2>
+    <p class="muted" style="margin-top:0">${tt("Write your details once. Your Gmail or WhatsApp opens with a message already written, you just press send.", "اكتب بياناتك مرة واحدة. يفتح Gmail أو واتساب برسالة مكتوبة، فقط اضغط إرسال.")}</p>
+    <label for="ctName">${tt("Full name *", "الاسم الكامل *")}</label><input id="ctName" autocomplete="name" value="${esc(d.name || "")}">
+    <label for="ctCo">${tt("Company name", "اسم الشركة")}</label><input id="ctCo" autocomplete="organization" value="${esc(d.company || "")}">
+    <label for="ctEmail">${tt("Email address *", "البريد الإلكتروني *")}</label><input id="ctEmail" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(d.email || "")}">
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:14px">
+      ${x.email ? `<button onclick="sendTemplate('mail')" style="margin:0;padding:14px;font-size:17px">📧 ${tt("Send hi by email (Gmail)", "أرسل التحية بالبريد (Gmail)")}</button>` : ""}
+      ${x.whatsapp ? `<button onclick="sendTemplate('wa')" style="margin:0;padding:14px;font-size:17px;background:#1F8F4E">💬 ${tt("Send a message on WhatsApp", "أرسل رسالة على واتساب")}</button>` : ""}
+    </div>
+    <div class="msg" id="ctMsg"></div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">${x.email ? `✉️ ${esc(x.email)}` : ""}${x.email && x.whatsapp ? " &nbsp; " : ""}${x.whatsapp ? `💬 <span dir="ltr">+${esc(x.whatsapp)}</span>` : ""}
+      ${x.email ? `<br><a href="#" onclick="sendTemplate('other');return false">${tt("Use another email app", "استخدم تطبيق بريد آخر")}</a>` : ""}</p>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">🔒 ${tt("Your details go to this seller only.", "تذهب بياناتك إلى هذا البائع فقط.")}</p></div>`;
+}
+async function sendTemplate(kind) {
+  const v = id => (($(id) || {}).value || "").trim();
+  const me = { name: v("ctName"), company: v("ctCo"), email: v("ctEmail").toLowerCase() }, m = $("ctMsg");
+  if (!me.name) { m.textContent = tt("Write your full name.", "اكتب اسمك الكامل."); $("ctName").focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(me.email)) { m.textContent = tt("Write a correct email address.", "اكتب بريداً إلكترونياً صحيحاً."); $("ctEmail").focus(); return; }
+  m.textContent = "";
+  try { localStorage.setItem("waslaMe", JSON.stringify(me)); } catch (e) {}
+  // the seller also sees this person on their Wasla page (and the station shows "New contact!")
+  if (typeof LEAD !== "undefined" && LEAD && LEAD.pass) {
+    try { await Promise.race([api("lead.send", { pass: LEAD.pass, consent: true, contact: { name: me.name, company: me.company, email: me.email, interest: "other", note: kind === "wa" ? "Sent a WhatsApp message" : "Sent an email" } }), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  }
+  const t = contactTemplates(CT.x, CT.product, me), to = CT.x.email, e = encodeURIComponent;
+  const mailto = `mailto:${to}?subject=${e(t.subject)}&body=${e(t.body)}`;
+  if (kind === "wa") { location.href = `https://wa.me/${CT.x.whatsapp}?text=${e(t.wa)}`; return; }
+  if (kind === "other") { location.href = mailto; return; }
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) {                       // iPhone: the Gmail app, or the normal mail app if Gmail isn't installed
+    const t0 = Date.now(); location.href = `googlegmail://co?to=${e(to)}&subject=${e(t.subject)}&body=${e(t.body)}`;
+    setTimeout(() => { if (!document.hidden && Date.now() - t0 < 2500) location.href = mailto; }, 1500);
+  } else if (/Android/.test(ua)) location.href = mailto;   // Android: the email app (Gmail) opens with everything typed
+  else window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(t.subject)}&body=${e(t.body)}`, "_blank");   // computer: Gmail in the browser
 }
 
 // ================= SELLER LINK: <site>/?seller=<id> (investors open it at home) =================
 async function openSellerLink() {
-  document.body.classList.add("leadmode"); $("seller").classList.add("hidden"); $("investor").classList.add("hidden");
+  document.body.classList.add("leadmode"); $("seller").classList.add("hidden");
   const lp = $("leadPage"); lp.classList.remove("hidden"); lp.innerHTML = `<div class="box"><p>⏳</p></div>`;
   try {
     const x = await api("seller.page", { seller: QS.get("seller") }), nm = lang === "ar" && x.nameAr ? x.nameAr : x.name, inv = session?.type === "investor";
-    await loadMe();
+   
     lp.innerHTML = scanTop(x, nm) + `<div class="box"><div class="row" style="flex-wrap:wrap;gap:8px">
         ${inv ? `<a class="btnlink" href="${esc(location.pathname)}" onclick="try{localStorage.setItem('openChat','${esc(x.seller)}')}catch(e){}">💬 ${tt("Message this seller", "راسل هذا البائع")}</a>` : `<a class="btnlink" href="${esc(location.pathname)}">💼 ${tt("Sign in as investor", "دخول المستثمر")}</a>`}
         <button class="light" style="margin:0" onclick="copyText(location.href)">🔗 ${tt("Copy link", "انسخ الرابط")}</button></div></div>
@@ -2052,9 +2000,9 @@ async function openSellerLink() {
 // ================= PRODUCT PAGE (NFC tag on the product): details + ask the AI =================
 let PROD = null, PCHAT = [];
 async function openProductPage() {
-  document.body.classList.add("leadmode"); $("seller").classList.add("hidden"); $("investor").classList.add("hidden");
+  document.body.classList.add("leadmode"); $("seller").classList.add("hidden");
   const lp = $("leadPage"); lp.classList.remove("hidden"); lp.innerHTML = `<div class="box"><p>⏳</p></div>`;
-  try { PROD = await api("prod.info", { ps: QS.get("ps"), pk: QS.get("pk") }, session?.type === "investor" ? tok() : undefined); await loadMe(); drawProductPage(); }
+  try { PROD = await api("prod.info", { ps: QS.get("ps"), pk: QS.get("pk") }, session?.type === "investor" ? tok() : undefined); drawProductPage(); }
   catch (e) { lp.innerHTML = `<div class="box"><p>⚠️ ${tt("This product was not found. The seller may have removed it.", "لم يتم العثور على هذا المنتج. ربما أزاله البائع.")}</p></div>`; }
 }
 function drawProductPage() {
@@ -2174,13 +2122,12 @@ applyLang();
 try {
   session = JSON.parse(localStorage.getItem("session"));
   if (session && !session.token) { session = null; localStorage.removeItem("session"); }   // old login from the previous version
-  if (session?.type === "visitor") { session.type = "investor"; localStorage.setItem("session", JSON.stringify(session)); }   // wristband logins are investors now
+  if (session && session.type !== "seller") { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
   if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) autoPair(); }
   else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "رمز جهازك " + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول وسيرتبط الجهاز تلقائياً." : "Station code " + PAIR_CODE + ": sign up or log in and the station connects by itself."}</p>`); }
   if (QS.get("ps") && QS.get("pk")) openProductPage();
   else if (QS.get("seller")) openSellerLink();
   else if (LEAD_Q) openLeadPage();
-  else if (session?.type === "investor") showTab("investor");
 } catch (e) { session = null; }
 setInterval(() => { if (session?.type === "seller" && !document.hidden) loadSeller().catch(() => {}); }, 60000);
 </script>
