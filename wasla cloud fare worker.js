@@ -6,7 +6,7 @@
 //   FIREBASE_SA     (Secret)  the whole service-account JSON file from Firebase
 //   SESSION_SECRET  (Secret)  a long random text (signs logins and makes station keys)
 //   GROQ_API_KEY    (Secret)  your Groq key (for the assistant)
-//   ALLOWED_ORIGIN  (Text)    https://liwaloop-1.onrender.com
+//   ALLOWED_ORIGIN  (Text)    https://wasla-tgnv.onrender.com
 //   FIREBASE_DB     (Text, optional) default https://liwaloop-default-rtdb.firebaseio.com
 //   MODEL           (Text, optional) default llama-3.3-70b-versatile
 
@@ -259,8 +259,9 @@ A["s.addProduct"] = async (env, b, req) => {
   if (!(p.nameEn || p.nameAr)) throw bad("product");
   const existing = await fb(env, `sellers/${id}/products`) || {};
   if (Object.keys(existing).length >= 30) throw bad("product");
-  await fb(env, `sellers/${id}/products/${pushKey()}`, "PUT", p);
-  return {};
+  const key = pushKey();
+  await fb(env, `sellers/${id}/products/${key}`, "PUT", p);
+  return { key, link: `?ps=${encodeURIComponent(id)}&pk=${encodeURIComponent(key)}` };
 };
 A["s.delProduct"] = async (env, b, req) => {
   const id = await who(env, req, "s"), k = KEY(b.key); if (!k) throw bad("bad");
