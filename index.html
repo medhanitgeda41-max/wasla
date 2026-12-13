@@ -654,7 +654,7 @@ async function api(action, data = {}, token) {
   let j = {}; try { j = await r.json(); } catch (e) {}
   if (!r.ok || !j.ok) {
     if (j.error === "auth" && token) { expired(); }
-    throw new ApiErr(j.error || "net");
+    { const er = new ApiErr(j.error || "net"); er.detail = j.detail || ""; throw er; }
   }
   return j;
 }
@@ -795,7 +795,7 @@ async function loadSeller() {
   try { S = sellerHome = await api("s.home", {}, tok()); if ($("loadErr")) $("loadErr").remove(); }
   catch (e) {
     if (e.code === "expired" || e.code === "auth") { toast(tt("Please log in again.", "سجّل الدخول مرة أخرى.")); logout(); return; }
-    if (!$("loadErr")) $("sHome").insertAdjacentHTML("afterbegin", `<div id="loadErr" class="box" style="border:2px solid #A8232B"><b>⚠️ ${tt("Could not load your stall from the server.", "تعذّر تحميل كشكك من الخادم.")}</b><p class="muted" style="margin:4px 0">${esc(errText(e))}</p><button class="light" onclick="loadSeller()">${tt("Try again", "حاول مرة أخرى")}</button></div>`);
+    if (!$("loadErr")) $("sHome").insertAdjacentHTML("afterbegin", `<div id="loadErr" class="box" style="border:2px solid #A8232B"><b>⚠️ ${tt("Could not load your stall from the server.", "تعذّر تحميل كشكك من الخادم.")}</b><p class="muted" style="margin:4px 0">${esc(errText(e))}</p>${e.detail ? `<p style="margin:4px 0;font-size:13px;font-family:monospace;background:#f6f2ea;padding:6px;border-radius:6px">${esc(e.detail)}</p>` : ""}<button class="light" onclick="loadSeller()">${tt("Try again", "حاول مرة أخرى")}</button></div>`);
     return;
   }
   const p = S.profile || {};
