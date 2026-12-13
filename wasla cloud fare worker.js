@@ -123,7 +123,7 @@ function cleanProfile(p) {
   o.website = safeLink(p.website);
   o.links = (Array.isArray(p.links) ? p.links : []).map(safeLink).filter(Boolean).slice(0, 5);   // Instagram, shop, menu, maps... (read by the AI)
   o.storyEn = str(p.storyEn, 2000); o.storyAr = str(p.storyAr, 2000);                              // the seller's story / history
-  o.videos = (Array.isArray(p.videos) ? p.videos : []).map(safeLink).filter(Boolean).slice(0, 5);  // YouTube, Instagram, TikTok links
+  o.videos = (Array.isArray(p.videos) ? p.videos : []).map(safeLink).filter(Boolean).slice(0, 8);  // uploaded videos + YouTube, Instagram, TikTok links
   o.gallery = (Array.isArray(p.gallery) ? p.gallery : []).map(x => str(x, 300)).filter(Boolean).slice(0, 12);
   return o;
 }
@@ -597,7 +597,7 @@ A["inv.contact"] = async (env, b, req) => {          // the investor approved an
 // ================= SELLER PRO: AI festival coach (subscription; free for demo sellers and when FREE_AI=1) =================
 // To give a seller Pro: in Firebase set  sellers/<id>/plan = "pro"  and  sellers/<id>/planUntil = "2027-12-31"
 const isDemoSeller = (id, S) => !!S.demo || String(S.email || "").includes("demo");
-const sellerPro = (env, id, S) => env.FREE_AI === "1" || isDemoSeller(id, S) || (S.plan === "pro" && (!S.planUntil || String(S.planUntil) >= uaeNow().slice(0, 10)));
+const sellerPro = () => true;                     // the AI coach is free for every seller
 A["s.subscribe"] = async (env, b, req) => {
   const id = await who(env, req, "s"), S = await fb(env, `sellers/${id}`) || {}, p = cleanProfile(S.profile);
   await fb(env, `subRequests/seller_${id}`, "PUT", { time: uaeNow(), seller: id, name: p.nameEn || p.nameAr || id, email: S.email || "", whatsapp: p.whatsapp || "" });
