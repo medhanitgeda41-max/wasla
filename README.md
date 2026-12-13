@@ -114,6 +114,13 @@ Links: `?s=ST..&t=..&k=..` = station QR (changes every 10 s) · `?seller=<id>` =
   and set TS_MINX/TS_MAXX/TS_MINY/TS_MAXY (and TS_FLIP_X / TS_FLIP_Y / TS_SWAP_XY) at the top of the file.
 
 
+## Station ID (print it on the back)
+Every station has a fixed ID like **ST482913**, made from its chip. At start the Serial Monitor (115200) prints:
+`STATION ID (print on the back): ST482913   QR link: https://wasla-tgnv.onrender.com/?pair=482913`.
+Print the ID and a QR of that link on a sticker on the back. The seller scans it (or opens the website), signs up,
+fills in the profile, and at the bottom **Connect your station** the ID is already filled in: press **Connect my station**.
+The station must be ON and on Wi-Fi (its screen shows the same ID). Nobody else can take a connected station.
+
 ## Station v11: touch, NFC product stickers, ask the AI anything (`station/Wasla_station_v11.ino`)
 - **Set up a sample (once):** website → Products → **📲 Write NFC tag** (Android Chrome writes it directly; on iPhone the page
   copies the link and opens **NFC Tools** → Write → Add a record → URL → paste → hold the sticker). That's all:

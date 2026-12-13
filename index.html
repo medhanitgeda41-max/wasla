@@ -394,12 +394,7 @@
         <p><span data-t="yourStation"></span> <b id="sStation">-</b> · <span class="muted" id="sWhoAmI"></span></p>
         <div id="tapLinkBox" class="hidden"></div>
         <div id="hasStation" class="row hidden" style="margin-top:0"><button class="red" onclick="unpairStation()" data-t="returnBtn"></button></div>
-        <div id="noStationBox" class="hidden">
-          <label data-t="stationId"></label><input id="lCode" inputmode="numeric" maxlength="6" placeholder="123456">
-          <div class="hint" data-t="stationHelp"></div>
-          <div class="row"><button onclick="pairStation()" data-t="linkBtn"></button></div>
-        </div>
-        <div class="msg" id="stMsg"></div>
+        <div class="msg" id="stMsg0"></div>
         <div id="sTaps" class="hidden"></div>
         <div class="row"><button class="light" onclick="loadSeller()" data-t="refresh"></button>
           <button class="ghost" onclick="logout()" data-t="logout"></button></div>
@@ -448,6 +443,15 @@
         <label class="upbtn">📷 <span class="lx" data-en="Add photos" data-ar="أضف صوراً"></span><input type="file" accept="image/*" multiple class="hidden" onchange="uploadGallery(this)"></label>
         <div class="row"><button onclick="saveProfile()" data-t="save"></button></div>
         <div class="msg" id="pMsg"></div>
+      </div>
+
+      <!-- connect the station: at the bottom, after the profile -->
+      <div class="box hidden" id="noStationBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
+        <h2>📟 <span class="lx" data-en="Connect your station" data-ar="اربط جهازك"></span></h2>
+        <label for="lCode" data-t="stationId"></label><input id="lCode" maxlength="12" autocapitalize="characters" placeholder="ST482913" style="font-size:20px;letter-spacing:2px">
+        <div class="hint" data-t="stationHelp"></div>
+        <div class="row"><button onclick="pairStation()" data-t="linkBtn"></button></div>
+        <div class="msg" id="stMsg"></div>
       </div>
 
       <!-- products -->
@@ -546,7 +550,7 @@ const T = {
    regTitle:"New seller? Create an account", regHelp:"Buy a Wasla station once, create your account, then connect the station with the code on its screen. Works at any festival or market.",
    borrowQ:"Have you borrowed a Wasla station?", yes:"Yes", no:"No",
    
-   stationId:"Pair code (6 digits on your station’s screen)", stationHelp:"Turn your station on and connect it to Wi-Fi. It shows a 6-digit code: type it here.",
+   stationId:"Station ID (printed on the back of your station)", stationHelp:"Turn your station on and connect it to Wi-Fi, then type its ID here, e.g. ST482913. The same ID is on its screen.",
    staffTitle:"Wasla staff", staffCode:"Staff code", errStaff:"Wrong staff code.",
    pendingTitle:"Stations waiting to be returned", stationsTitle:"All stations", noPending:"No returns waiting.",
    noStations:"No stations in use.", confirmBtn:"Confirm returned", freeBtn:"Free station", requestedAt:"requested",
@@ -554,7 +558,7 @@ const T = {
    returnBtn:"Disconnect station", linkBtn:"Connect my station", returned:"Station disconnected. Your past buyers stay saved.",
    linked:"Station connected ✓", confirmReturn:"Disconnect this station? It stops working until you connect it again.",
    tapsTitle:"Recent taps", visitor:"Visitor", noTaps:"No taps yet.", refresh:"Refresh",
-   yourStation:"Station:", errStation:"Type the 6-digit code shown on your station’s screen. The code changes every few minutes.",
+   yourStation:"Station:", errStation:"Station ID not found. Check the ID on the back (e.g. ST482913), and make sure the station is ON and connected to Wi-Fi (its screen shows the same ID).",
    errStationTaken:"This station is connected to another seller.",
    msgTitle:"Messages", msgHelp:"Visitors who allowed messages appear here. Tap one to chat.", noPeople:"No visitor has allowed messages yet.",
    typeMsg:"Write a message…", send:"Send", notAllowed:"This visitor has turned off messages.", you:"You",
@@ -598,7 +602,7 @@ const T = {
    errProduct:"أدخل اسم المنتج (عربي أو إنجليزي) والسعر.", errName:"أدخل اسم متجرك بالعربية أو الإنجليزية.", errWeb:"رابط الموقع غير صحيح.",
    regTitle:"بائع جديد؟ أنشئ حسابًا", regHelp:"اشترِ جهاز Wasla مرة واحدة، أنشئ حسابك، ثم اربط الجهاز بالرمز الظاهر على شاشته. يعمل في أي مهرجان أو سوق.",
    borrowQ:"هل استعرت جهاز Wasla؟", yes:"نعم", no:"لا",
-   stationId:"رمز الربط (6 أرقام على شاشة جهازك)", stationHelp:"شغّل جهازك واربطه بالواي فاي. سيعرض رمزاً من 6 أرقام: اكتبه هنا.",
+   stationId:"رقم الجهاز (مطبوع على ظهر جهازك)", stationHelp:"شغّل جهازك واربطه بالواي فاي، ثم اكتب رقمه هنا، مثل ST482913. الرقم نفسه يظهر على شاشته.",
    staffTitle:"موظفو Wasla", staffCode:"رمز الموظف", errStaff:"رمز الموظف غير صحيح.",
    pendingTitle:"أجهزة بانتظار الإرجاع", stationsTitle:"كل الأجهزة", noPending:"لا توجد أجهزة بانتظار الإرجاع.",
    noStations:"لا توجد أجهزة مستخدمة.", confirmBtn:"تأكيد الاستلام", freeBtn:"تحرير الجهاز", requestedAt:"طُلب",
@@ -606,7 +610,7 @@ const T = {
    returnBtn:"فصل الجهاز", linkBtn:"اربط جهازي", returned:"تم فصل الجهاز. يبقى مشتروك السابقون محفوظين.",
    linked:"تم ربط الجهاز ✓", confirmReturn:"فصل هذا الجهاز؟ سيتوقف عن العمل حتى تربطه مجدداً.",
    tapsTitle:"آخر التمريرات", visitor:"زائر", noTaps:"لا توجد تمريرات بعد.", refresh:"تحديث",
-   yourStation:"الجهاز:", errStation:"اكتب الرمز المكوّن من 6 أرقام الظاهر على شاشة جهازك. يتغير الرمز كل بضع دقائق.",
+   yourStation:"الجهاز:", errStation:"لم يتم العثور على رقم الجهاز. تحقق من الرقم على الظهر (مثل ST482913)، وتأكد أن الجهاز يعمل ومتصل بالواي فاي (تظهر الشاشة الرقم نفسه).",
    errStationTaken:"هذا الجهاز مربوط ببائع آخر.",
    msgTitle:"الرسائل", msgHelp:"يظهر هنا الزوار الذين سمحوا بالمراسلة. اضغط على أحدهم للمحادثة.", noPeople:"لم يسمح أي زائر بالمراسلة بعد.",
    typeMsg:"اكتب رسالة…", send:"إرسال", notAllowed:"أوقف هذا الزائر الرسائل.", you:"أنت",
@@ -657,7 +661,11 @@ async function api(action, data = {}, token) {
 const ERR = { fill:"errFill", pin:"errPin", pin6:"errPin6", nocard:"errNoCard", locked:"errLocked", seller:"errSeller", email:"errEmail",
   passShort:"errPassShort", exists:"errExists", noseller:"errNoSeller", pass:"errPass", station:"errStation", taken:"errStationTaken",
   product:"errProduct", nocode:"errNoCode", name:"errName", web:"errWeb", staff:"errStaff", notallowed:"notAllowed", auth:"errAuth" };
-const ERR2 = { subscribe: ["This AI tool is part of Wasla Pro.", "هذه الأداة من Wasla Pro."], ai_busy: ["The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة."],
+const ERR2 = { net: ["Can't reach the Wasla server. Check your internet. If it's fine: in Cloudflare, open the Worker and press Deploy.", "تعذّر الوصول إلى خادم Wasla. تحقق من الإنترنت، ثم في Cloudflare افتح الـWorker واضغط Deploy."],
+  setup: ["Server setup (1): the FIREBASE_SA secret is missing in Cloudflare (Worker → Settings → Variables and Secrets).", "إعداد الخادم (1): السر FIREBASE_SA غير موجود في Cloudflare."],
+  dbauth: ["Server setup (2): the FIREBASE_SA secret is wrong. Paste the whole Firebase service-account JSON file again.", "إعداد الخادم (2): السر FIREBASE_SA غير صحيح. الصق ملف JSON كاملاً مرة أخرى."],
+  db: ["Server setup (3): Firebase refused. Check the database is the LiwaLoop one (FIREBASE_DB) and is turned on.", "إعداد الخادم (3): رفضت Firebase. تأكد أن قاعدة البيانات هي قاعدة LiwaLoop وأنها مفعّلة."],
+  server: ["Server error. In Cloudflare open the Worker → Logs to see it.", "خطأ في الخادم. افتح الـWorker ← Logs في Cloudflare."], subscribe: ["This AI tool is part of Wasla Pro.", "هذه الأداة من Wasla Pro."], ai_busy: ["The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة."],
   ai_key: ["The AI key is missing on the server.", "مفتاح الذكاء الاصطناعي غير موجود في الخادم."], setup: ["The server is not set up yet.", "الخادم غير مُعدّ بعد."], photo: ["Use a clear JPEG photo.", "استخدم صورة واضحة."],
   busy: ["Too many tries. Wait a little.", "محاولات كثيرة. انتظر قليلاً."], reach: ["Add a phone number or email.", "أضف رقم هاتف أو بريداً."], tooMany: ["You reached the photo limit.", "وصلت إلى حد الصور."], expired: ["This page is old. Scan again.", "هذه الصفحة قديمة. امسح مرة أخرى."] };
 const errText = e => { const c = e && e.code; return ERR2[c] ? (lang === "ar" ? ERR2[c][1] : ERR2[c][0]) : t(ERR[c] || "errNet"); };
@@ -754,7 +762,7 @@ function openSellerHome() {
 function startSellerSession(r) {
   session = { type: "seller", id: r.id, token: r.token }; localStorage.setItem("session", JSON.stringify(session));
   openSellerHome();
-  if (PAIR_CODE) autoPair();
+  if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} }
 }
 // the station's screen shows  <site>/?pair=123456 : open it, log in or sign up, and the station connects by itself
 const PAIR_CODE = (new URLSearchParams(location.search).get("pair") || "").replace(/\D/g, "").slice(0, 6);
@@ -800,7 +808,8 @@ async function loadSeller() {
   $("sWhoAmI").textContent = S.email || S.id;
   $("sStation").textContent = S.station || "-";
   $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
-  $("noStationBox").classList.toggle("hidden", !!S.station);
+  $("noStationBox").classList.toggle("hidden", !!S.station || (localStorage.getItem("sSec") || "profile") !== "profile");
+  if (!S.station && !$("lCode").value) { let pid = ""; try { pid = localStorage.getItem("pairId") || ""; } catch (e) {} if (pid) $("lCode").value = "ST" + pid; }
   drawTapLink(S.station);
   $("stMsg").textContent = S.returnPending ? t("pendingReturn") : "";
 
@@ -892,7 +901,8 @@ async function saveProfile() {
   profile.videos = profile.videos.map(safeLink);
   if (profile.links.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
   profile.links = profile.links.map(safeLink);
-  try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; }
+  try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`;
+    if (sellerHome && !sellerHome.station) { $("pMsg").innerHTML += `<br><b>📟 ${tt("Now connect your station below.", "الآن اربط جهازك بالأسفل.")}</b>`; $("noStationBox").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("lCode").focus(), 500); } }
   catch (e) { $("pMsg").textContent = errText(e); }
 }
 // simple numbers from the station's ultrasonic sensor + saves
@@ -1020,11 +1030,11 @@ async function unpairStation() {
   if (!confirm(t("confirmReturn"))) return;
   try { await api("s.unpair", {}, tok()); await loadSeller(); $("stMsg").innerHTML = `<span class="ok">${t("returned")}</span>`; } catch (e) { $("stMsg").textContent = errText(e); }
 }
-async function pairStation() {                 // the seller types the 6-digit code their station shows: no staff needed
+async function pairStation() {                 // the seller types the station ID printed on the back (ST + 6 digits)
   const code = $("lCode").value.replace(/\D/g, "");
   if (!/^\d{6}$/.test(code)) return $("stMsg").textContent = t("errStation");
-  try { await api("s.pair", { code }, tok()); $("lCode").value = ""; await loadSeller(); $("stMsg").innerHTML = `<span class="ok">${t("linked")}</span>`; }
-  catch (e) { $("stMsg").textContent = e.code === "nocode" ? t("errStation") : errText(e); }
+  try { await api("s.pair", { code }, tok()); $("lCode").value = ""; try { localStorage.removeItem("pairId"); } catch (e) {} history.replaceState(null, "", location.pathname); await loadSeller(); showSec("profile"); $("stMsg0").innerHTML = `<span class="ok">${t("linked")}</span>`; }
+  catch (e) { $("stMsg").textContent = e.code === "nocode" ? t("errStation") : e.code === "stationtaken" ? tt("This station is already connected to another seller.", "هذا الجهاز مرتبط ببائع آخر.") : errText(e); }
 }
 
 // ================= ASSISTANT HELPERS =================
@@ -1914,7 +1924,7 @@ function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be 
 // ================= SELLER MENU: Profile / Products / Investors =================
 function showSec(name) {
   if (!["profile", "products", "investors"].includes(name)) name = "profile";
-  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name));
+  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && !!(sellerHome && sellerHome.station))));
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   try { localStorage.setItem("sSec", name); } catch (e) {}
 }
@@ -2184,8 +2194,8 @@ try {
   session = JSON.parse(localStorage.getItem("session"));
   if (session && !session.token) { session = null; localStorage.removeItem("session"); }   // old login from the previous version
   if (session && session.type !== "seller") { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
-  if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) autoPair(); }
-  else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "رمز جهازك " + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول وسيرتبط الجهاز تلقائياً." : "Station code " + PAIR_CODE + ": sign up or log in and the station connects by itself."}</p>`); }
+  if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} } }
+  else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
   if (QS.get("ps") && QS.get("pk")) openProductPage();
   else if (QS.get("seller")) openSellerLink();
   else if (LEAD_Q) openLeadPage();
