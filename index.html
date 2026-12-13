@@ -517,7 +517,7 @@ const T = {
    order:"Order on WhatsApp", visitSite:"Visit website", allowChat:"Allow this seller to message me", allowHelp:"They will only see your wristband's last 4 characters, never your number.",
    sLoginTitle:"Seller login", emailOrId:"Email (or old seller ID)", email:"Email", password:"Password", newPassword:"Choose a password (8+ characters)",
    shopName:"Shop name (English or Arabic, optional)",
-   sStats:"Your stall", statFans:"saved you", statToday:"today", statAllowed:"hot buyers", sProfile:"Your profile",
+   sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
    eitherLang:"Fill in English, Arabic or both. One is enough.",
    nameEn:"Name (English)", nameAr:"Name (Arabic)", aboutEn:"About (English)", aboutAr:"About (Arabic)",
    placeEn:"Location (English)", placeAr:"Location (Arabic)", whatsapp:"WhatsApp number (with 971, no +)",
@@ -570,7 +570,7 @@ const T = {
    order:"اطلب عبر واتساب", visitSite:"زيارة الموقع", allowChat:"اسمح لهذا البائع بمراسلتي", allowHelp:"يرى البائع آخر 4 رموز من سوارك فقط، ولا يرى رقمك.",
    sLoginTitle:"دخول البائع", emailOrId:"البريد الإلكتروني (أو معرّف البائع القديم)", email:"البريد الإلكتروني", password:"كلمة المرور", newPassword:"اختر كلمة مرور (8 أحرف على الأقل)",
    shopName:"اسم المتجر (عربي أو إنجليزي، اختياري)",
-   sStats:"كشكك", statFans:"حفظوك", statToday:"اليوم", statAllowed:"مشترون ساخنون", sProfile:"ملفك التعريفي",
+   sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
    eitherLang:"اكتب بالعربية أو الإنجليزية أو الاثنتين. لغة واحدة تكفي.",
    nameEn:"الاسم (إنجليزي)", nameAr:"الاسم (عربي)", aboutEn:"نبذة (إنجليزي)", aboutAr:"نبذة (عربي)",
    placeEn:"الموقع (إنجليزي)", placeAr:"الموقع (عربي)", whatsapp:"رقم واتساب (يبدأ بـ 971 بدون +)",
@@ -792,9 +792,10 @@ async function loadSeller() {
   $("stMsg").textContent = S.returnPending ? t("pendingReturn") : "";
 
   const taps = S.taps || [], today = uaeNow().slice(0, 10);
-  $("sFans").textContent = S.fans;
-  $("sToday").textContent = taps.filter(x => String(x.time).startsWith(today)).length;
-  $("sAllowed").textContent = (S.leads || []).filter(l => l.level === "hot").length;
+  const cts = S.contacts || [];                    // investors who emailed / messaged from the station
+  $("sFans").textContent = cts.length;
+  $("sToday").textContent = cts.filter(c => String(c.time).startsWith(today)).length;
+  $("sAllowed").textContent = cts.filter(c => c.verified).length;
   const recent = [...taps].sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 15);
   $("sTaps").innerHTML = recent.length ? recent.map(x =>
     `<div class="rowline"><span>${t("visitor")} ••••${esc(String(x.card).slice(-4))}</span><span dir="ltr">${esc(String(x.time).replace("T", " "))}</span></div>`).join("") : t("noTaps");
@@ -835,7 +836,7 @@ function renderPeopleOld() {
       ${x ? `<p style="margin:6px 0;font-size:14px">${x.email ? `✉️ <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : ""}${x.phone ? ` · 📞 <a href="tel:+${esc(x.phone)}">+${esc(x.phone)}</a> · <a target="_blank" rel="noopener" href="https://wa.me/${esc(x.phone)}">WhatsApp</a>` : ""}</p>
         <button onclick="openSellerChat('${esc(x.ref)}')">💬 ${A2("Message this investor", "راسل هذا المستثمر")}${x.unread ? ` <span class="badge">${x.unread}</span>` : ""}</button>` : ""}</div>`; }).join("")
       : `<p class="muted">${A2("No investors yet. When an investor scans the QR on your station and says hi, they appear here.", "لا يوجد مستثمرون بعد. عندما يمسح مستثمر رمز QR على جهازك ويقول مرحباً يظهر هنا.")}</p>`}`;
-  const hot = rows.filter(r => /🔥/.test(lv(r))).length; if ($("sAllowed")) $("sAllowed").textContent = hot;
+  const hot = rows.filter(r => /🔥/.test(lv(r))).length;
   const card = openCard && document.querySelector(`#sPeople .invcard[data-ref="${CSS.escape(openCard)}"]`);
   if (card) { card.after($("sThread")); const x = byRef[openCard]; $("sChatWith").textContent = "💬 " + (x ? (x.company ? x.name + " · " + x.company : x.name) : ""); }
 }
@@ -1541,7 +1542,7 @@ async function uploadGallery(inp) {
 }
 function drawGallery() { const g = $("pGallery"); if (!g) return; g.innerHTML = GALLERY.map((u, i) => `<span><img src="${esc(imgUrl(u))}" alt="" referrerpolicy="no-referrer"><button type="button" onclick="GALLERY.splice(${i},1);drawGallery()">✕</button></span>`).join(""); }
 function prevPhoto(id) { const v = ($(id).value || "").trim(), im = $(id + "Prev"); if (!im) return; im.classList.toggle("hidden", !v); if (v) im.src = imgUrl(v); }
-function applyLx() { document.querySelectorAll(".lx").forEach(e => e.textContent = lang === "ar" ? e.dataset.ar : e.dataset.en); document.querySelectorAll(".upT").forEach(e => { if (e.textContent !== "⏳") e.textContent = lang === "ar" ? "رفع" : "Upload"; }); }
+function applyLx() { document.querySelectorAll(".lx").forEach(e => e.textContent = lang === "ar" ? e.dataset.ar : e.dataset.en); document.querySelectorAll(".lxh").forEach(e => e.innerHTML = lang === "ar" ? e.dataset.ar : e.dataset.en); document.querySelectorAll(".upT").forEach(e => { if (e.textContent !== "⏳") e.textContent = lang === "ar" ? "رفع" : "Upload"; }); }
 // ================= INVESTOR + AI AGENT (human in the loop) =================
 const tt = (en, ar) => lang === "ar" ? ar : en;
 const SECTORS = [["food & dates", "الأغذية والتمور"], ["handicrafts", "الحرف اليدوية"], ["perfume & oud", "العطور والعود"], ["fashion", "الأزياء"], ["tourism", "السياحة"], ["camels & falcons", "الإبل والصقور"], ["tech & e-commerce", "التقنية والتجارة الإلكترونية"]];
