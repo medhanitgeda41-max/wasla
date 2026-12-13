@@ -275,8 +275,9 @@ A["s.pair"] = async (env, b, req) => {          // the seller types the 6-digit 
   if (!p || p.exp < Date.now() || p.station) { await failed(env, "pair_" + id, l); throw new ApiError(404, "nocode"); }
   const old = await fb(env, `sellers/${id}/station`);
   const n = ((await fb(env, "stationCounter")) || 100) + 1;
-  const st = "ST" + n;
-  await fbMulti(env, { stationCounter: n, [`stationKeys/${st}`]: p.keyHash, [`pairing/${code}/station`]: st, [`pairing/${code}/exp`]: Date.now() + PAIR_MIN * 60000,
+  const st = p.fixed ? "ST" + code : "ST" + n;              // stations with an ID printed on the back keep that ID
+  if (p.fixed) { const taken = await fb(env, `stations/${st}/seller`); if (taken && taken !== id) { await failed(env, "pair_" + id, l); throw new ApiError(409, "stationtaken"); } }
+  await fbMulti(env, { ...(p.fixed ? {} : { stationCounter: n }), [`stationKeys/${st}`]: p.keyHash, [`pairing/${code}/station`]: st, [`pairing/${code}/exp`]: Date.now() + PAIR_MIN * 60000,
     [`stations/${st}`]: { seller: id, since: new Date().toISOString() }, [`sellers/${id}/station`]: st,
     ...(old ? { [`stationKeys/${ST(old)}`]: null, [`stations/${ST(old)}`]: null } : {}) });          // one station per seller: the old one stops
   return { station: st };
@@ -1017,8 +1018,8 @@ async function stationApi(env, b, req) {
     if (!/^\d{6}$/.test(code) || !/^[0-9a-f]{32}$/i.test(key)) throw bad("bad");
     const p = await fb(env, `pairing/${code}`), keyHash = await sha(key.toLowerCase());
     if (b.action === "pairStart") {
-      if (p && p.exp > Date.now()) throw new ApiError(409, "retry");          // code in use: the station picks another
-      await fb(env, `pairing/${code}`, "PUT", { keyHash, exp: Date.now() + PAIR_MIN * 60000 });
+      if (p && p.exp > Date.now() && !safeEq(p.keyHash, keyHash)) throw new ApiError(409, "retry");   // code in use by another device
+      await fb(env, `pairing/${code}`, "PUT", { keyHash, exp: Date.now() + PAIR_MIN * 60000, ...(b.fixed ? { fixed: true } : {}) });
       return { waiting: true };
     }
     if (!p || p.exp < Date.now()) throw new ApiError(404, "expired");
