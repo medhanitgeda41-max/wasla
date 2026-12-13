@@ -250,6 +250,16 @@
     body.printing-qr #qrPrint { position:fixed; left:0; top:0; width:9cm; max-width:none; } }
 
   .upl { display:flex; gap:8px; align-items:center; } .upl input { flex:1; margin:0; } .upl img { width:52px; height:52px; object-fit:cover; border-radius:8px; }
+  .drops { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 4px; }
+  .drop { position:relative; display:block; border:2px dashed #b9c9bf; border-radius:14px; background:#F6F9F7; min-height:150px; cursor:pointer; overflow:hidden; text-align:center; }
+  .drop.over { border-color:var(--madder,#1D5A44); background:#E9F2EC; }
+  .drop .dropIn { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:150px; padding:10px; gap:4px; }
+  .drop .plus { width:46px; height:46px; border-radius:50%; background:var(--madder,#1D5A44); color:#fff; font-size:30px; line-height:44px; font-weight:400; }
+  .drop small { color:#6b7a72; font-size:12px; line-height:1.3; }
+  .drop img, .drop video { width:100%; height:150px; object-fit:cover; display:block; background:#000; }
+  .drop .bar { width:85%; height:8px; background:#dfe8e2; border-radius:9px; overflow:hidden; } .drop .bar i { display:block; height:100%; background:var(--madder,#1D5A44); width:0; transition:width .2s; }
+  .drop .rm { position:absolute; top:6px; inset-inline-end:6px; background:rgba(0,0,0,.6); color:#fff; border:0; border-radius:50%; width:30px; height:30px; padding:0; font-size:16px; }
+  @media (max-width:380px) { .drops { grid-template-columns:1fr; } }
   .upbtn { display:inline-flex; align-items:center; gap:6px; background:#F3E7D3; color:var(--madder2, #7a2a1f); border-radius:999px; padding:9px 14px; font-weight:700; cursor:pointer; white-space:nowrap; margin:6px 0; }
   .gal { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; } .gal span { position:relative; } .gal img { width:78px; height:78px; object-fit:cover; border-radius:8px; display:block; }
   .gal button { position:absolute; top:-6px; inset-inline-end:-6px; width:24px; height:24px; padding:0; border-radius:50%; font-size:12px; }
@@ -339,7 +349,7 @@
       <h2 data-t="sLoginTitle"></h2>
       <label data-t="emailOrId"></label><input id="sId" type="email" placeholder="name@email.com" autocomplete="username">
       <label data-t="password"></label><input id="sPass" type="password" autocomplete="current-password">
-      <div class="row"><button onclick="sellerLogin()" data-t="login"></button><button class="light" onclick="sellerDemo()"><span class="lx" data-en="🎁 Try the seller demo" data-ar="🎁 جرّب عرض البائع"></span></button></div>
+      <div class="row"><button onclick="sellerLogin()" data-t="login"></button></div>
       <div class="msg" id="sMsg"></div>
     </div>
 
@@ -473,8 +483,17 @@
                          <div><label data-t="descAr"></label><input id="nDescAr" dir="rtl"></div></div>
         <div class="two"><div><label data-t="price"></label><input id="nPrice" inputmode="decimal" placeholder="optional"></div>
                          <div><label data-t="size"></label><input id="nSize" placeholder="500 g"></div></div>
-        <label data-t="photo"></label>
-        <div class="upl"><img id="nPhotoPrev" alt="" class="hidden"><input id="nPhoto" placeholder="https://..." oninput="prevPhoto('nPhoto')"><label class="upbtn">📷 <span class="upT">Upload</span><input type="file" accept="image/*" class="hidden" onchange="uploadInto(this, 'nPhoto')"></label></div>
+        <div class="drops">
+          <label class="drop" id="dPhoto" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'photo')">
+            <input type="file" accept="image/*" class="hidden" onchange="pickMedia(this,'photo')">
+            <div class="dropIn" id="dPhotoIn"></div>
+          </label>
+          <label class="drop" id="dVideo" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'video')">
+            <input type="file" accept="video/*" class="hidden" onchange="pickMedia(this,'video')">
+            <div class="dropIn" id="dVideoIn"></div>
+          </label>
+        </div>
+        <input type="hidden" id="nPhoto"><input type="hidden" id="nVideo">
         <div class="row"><button onclick="addProduct()">✅ <span class="lx" data-en="Save product" data-ar="احفظ المنتج"></span></button><button class="ghost" onclick="closeAddProduct()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button></div>
         <div class="msg" id="nMsg"></div>
           </div>
@@ -785,7 +804,9 @@ async function sellerRegister() {
   const email = $("rEmail").value.trim().toLowerCase(), password = $("rPass").value, name = $("rName").value.trim();
   if (!validEmail(email)) return $("rMsg").textContent = t("errEmail");
   if (password.length < 8) return $("rMsg").textContent = t("errPassShort");
-  try { const r = await api("s.register", { email, password, name }); $("rMsg").textContent = ""; $("rPass").value = ""; startSellerSession(r); }
+  try { const r = await api("s.register", { email, password, name }); $("rMsg").textContent = ""; $("rPass").value = ""; startSellerSession(r);
+    try { localStorage.setItem("sSec", "profile"); } catch (e) {}
+    setTimeout(() => { showSec("profile"); const box = document.querySelector('[data-sec="profile"]'); if (box && !$("welcomeBox")) box.insertAdjacentHTML("beforebegin", `<div id="welcomeBox" class="box" style="border:2px solid var(--madder,#1D5A44)"><b>🎉 ${tt("Your account is ready!", "حسابك جاهز!")}</b><p style="margin:6px 0 0">${tt("1. Fill in your profile below and press Save.  2. Then connect your station at the bottom with the ID on its back.", "1. املأ ملفك بالأسفل واضغط حفظ.  2. ثم اربط جهازك في الأسفل بالرقم المكتوب على ظهره.")}</p></div>`); }, 600); }
   catch (e) { $("rMsg").textContent = errText(e); }
 }
 
@@ -808,7 +829,8 @@ async function loadSeller() {
   $("sWhoAmI").textContent = S.email || S.id;
   $("sStation").textContent = S.station || "-";
   $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
-  $("noStationBox").classList.toggle("hidden", !!S.station || (localStorage.getItem("sSec") || "profile") !== "profile");
+  const hasProfile = !!((S.profile || {}).nameEn || (S.profile || {}).nameAr);
+  $("noStationBox").classList.toggle("hidden", !!S.station || !hasProfile || (localStorage.getItem("sSec") || "profile") !== "profile");
   if (!S.station && !$("lCode").value) { let pid = ""; try { pid = localStorage.getItem("pairId") || ""; } catch (e) {} if (pid) $("lCode").value = "ST" + pid; }
   drawTapLink(S.station);
   $("stMsg").textContent = S.returnPending ? t("pendingReturn") : "";
@@ -902,7 +924,8 @@ async function saveProfile() {
   if (profile.links.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
   profile.links = profile.links.map(safeLink);
   try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`;
-    if (sellerHome && !sellerHome.station) { $("pMsg").innerHTML += `<br><b>📟 ${tt("Now connect your station below.", "الآن اربط جهازك بالأسفل.")}</b>`; $("noStationBox").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("lCode").focus(), 500); } }
+    await loadSeller();
+    if (sellerHome && !sellerHome.station) { $("pMsg").innerHTML += `<br><b>📟 ${tt("Now connect your station below.", "الآن اربط جهازك بالأسفل.")}</b>`; $("noStationBox").classList.remove("hidden"); $("noStationBox").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("lCode").focus(), 500); } }
   catch (e) { $("pMsg").textContent = errText(e); }
 }
 // simple numbers from the station's ultrasonic sensor + saves
@@ -931,7 +954,7 @@ function renderMetrics(M) {
 function renderSellerProducts(products) {
   let html = "";
   for (const [key, pr] of Object.entries(products || {})) {
-    html += `<div class="product">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : ""}<div style="flex:1">
+    html += `<div class="product">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : ""}<div style="flex:1">${pr.video ? `<span class="pill2" style="margin-inline-end:4px">🎬 ${tt("Video", "فيديو")}</span>` : ""}
       <span class="pill2">${pr.type === "service" ? "🛠️ " + tt("Service", "خدمة") : "📦 " + tt("Product", "منتج")}</span>
       <b>${esc(pick(pr, "name"))}</b>${pr.price ? ` · ${esc(pr.price)} ${t("aed")}` : ""} ${pr.size ? "· " + esc(pr.size) : ""}
       <div class="muted">${esc(pick(pr, "desc"))}</div>
@@ -947,7 +970,8 @@ function renderSellerProducts(products) {
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
-    descAr: $("nDescAr").value.trim(), price: $("nPrice").value.trim(), size: $("nSize").value.trim(), photo: $("nPhoto").value.trim() };
+    descAr: $("nDescAr").value.trim(), price: $("nPrice").value.trim(), size: $("nSize").value.trim(), photo: $("nPhoto").value.trim(), video: $("nVideo").value.trim() };
+  if (VID_BUSY) return $("nMsg").textContent = tt("Wait until the video has finished uploading.", "انتظر حتى ينتهي رفع الفيديو.");
   if (!(product.nameEn || product.nameAr)) return $("nMsg").textContent = tt("Write the product name (English or Arabic).", "اكتب اسم المنتج (بالإنجليزية أو العربية).");
   try {
     $("nMsg").textContent = "⏳";
@@ -955,16 +979,69 @@ async function addProduct() {
     let key = r && r.key;
     await loadSeller();
     if (!key) { const ps = Object.entries((sellerHome && sellerHome.products) || {}).filter(([, p]) => (p.nameEn || "") === product.nameEn && (p.nameAr || "") === product.nameAr); key = ps.length ? ps[ps.length - 1][0] : ""; }
-    ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize","nPhoto"].forEach(i => $(i).value = ""); prevPhoto("nPhoto"); $("nMsg").textContent = "";
+    ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize"].forEach(i => $(i).value = ""); VID_UNSAVED = ""; resetDrops(); $("nMsg").textContent = "";
     showTagStep(key, product.nameEn || product.nameAr);
   } catch (e) { $("nMsg").textContent = errText(e); }
 }
+// ---------- photo and video: tap the + box, or drop a file on it ----------
+let VID_BUSY = false, VID_UNSAVED = "";
+const vidMaxMB = () => (sellerHome && sellerHome.videoMaxMB) || 25;
+function drawDrop(kind, state, extra) {
+  const el = $(kind === "photo" ? "dPhotoIn" : "dVideoIn"); if (!el) return;
+  const P = kind === "photo";
+  if (state === "empty") el.innerHTML = `<span class="plus">＋</span><b>${P ? tt("Add a photo", "أضف صورة") : tt("Add a video", "أضف فيديو")}</b><small>${P ? tt("Tap, or drop a photo here", "اضغط أو اسحب صورة هنا") : tt(`Tap, or drop a video here<br>Up to ${vidMaxMB()} MB (${vidMaxMB() > 30 ? "about 1 minute" : "about 20 seconds"})`, `اضغط أو اسحب فيديو هنا<br>حتى ${vidMaxMB()} ميغابايت (${vidMaxMB() > 30 ? "حوالي دقيقة" : "حوالي 20 ثانية"})`)}</small>`;
+  else if (state === "busy") el.innerHTML = `<b>⏳ ${P ? tt("Uploading photo…", "جارٍ رفع الصورة…") : tt("Uploading video…", "جارٍ رفع الفيديو…")}</b><div class="bar"><i id="${kind}Bar" style="width:${extra || 0}%"></i></div><small id="${kind}Pct">${extra || 0}%</small>`;
+  else if (state === "done") el.innerHTML = (P ? `<img src="${esc(imgUrl(extra))}" alt="">` : `<video src="${esc(extra)}" muted playsinline preload="metadata" controls></video>`) +
+    `<button type="button" class="rm" title="${tt("Remove", "إزالة")}" onclick="event.preventDefault();event.stopPropagation();clearMedia('${kind}')">✕</button>`;
+}
+function resetDrops() { $("nPhoto").value = ""; $("nVideo").value = ""; VID_UNSAVED = ""; drawDrop("photo", "empty"); drawDrop("video", "empty"); }
+function clearMedia(kind) {
+  if (kind === "video" && VID_UNSAVED) { api("s.vidDelete", { vid: VID_UNSAVED }, tok()).catch(() => {}); VID_UNSAVED = ""; }
+  $(kind === "photo" ? "nPhoto" : "nVideo").value = ""; drawDrop(kind, "empty");
+}
+function dropMedia(ev, kind) { ev.preventDefault(); ev.currentTarget.classList.remove("over"); const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) useMedia(f, kind); }
+function pickMedia(inp, kind) { const f = inp.files && inp.files[0]; inp.value = ""; if (f) useMedia(f, kind); }
+async function useMedia(f, kind) {
+  const m = $("nMsg"); m.textContent = "";
+  if (kind === "photo") {
+    if (!/^image\//.test(f.type || "") && !/\.(jpe?g|png|heic|webp|gif)$/i.test(f.name || "")) { m.textContent = tt("That is not a photo.", "هذا ليس صورة."); return; }
+    drawDrop("photo", "busy", 50);
+    try { const u = await uploadFile(f); $("nPhoto").value = u; drawDrop("photo", "done", u); }
+    catch (e) { drawDrop("photo", "empty"); m.textContent = tt("The photo could not be uploaded. Try another photo.", "تعذّر رفع الصورة. جرّب صورة أخرى."); }
+    return;
+  }
+  const ext = (f.name || "").split(".").pop().toLowerCase();
+  const type = /^video\/(mp4|quicktime|webm)$/.test(f.type) ? f.type : ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : ext === "mp4" || ext === "m4v" ? "video/mp4" : "";
+  if (!type) { m.textContent = tt("Please choose an MP4 or MOV video.", "اختر فيديو بصيغة MP4 أو MOV."); return; }
+  if (f.size > vidMaxMB() * 1024 * 1024) { m.textContent = tt(`This video is ${(f.size / 1048576).toFixed(0)} MB. Please use a shorter one, up to ${vidMaxMB()} MB. Tip: trim it in your phone's Photos app first.`, `حجم هذا الفيديو ${(f.size / 1048576).toFixed(0)} ميغابايت. استخدم فيديو أقصر حتى ${vidMaxMB()} ميغابايت. نصيحة: قصّه أولاً في تطبيق الصور.`); return; }
+  if (VID_BUSY) return; VID_BUSY = true;
+  if (VID_UNSAVED) clearMedia("video");
+  drawDrop("video", "busy", 0);
+  try {
+    const st = await api("s.vidStart", { size: f.size, type }, tok());
+    VID_UNSAVED = st.vid;
+    for (let n = 0; n < st.chunks; n++) {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(f.slice(n * st.chunk, Math.min(f.size, (n + 1) * st.chunk))); });
+      let ok = false;
+      for (let t = 0; t < 3 && !ok; t++) { try { await api("s.vidChunk", { vid: st.vid, n, data }, tok()); ok = true; } catch (e) { if (t === 2) throw e; await new Promise(r => setTimeout(r, 1200)); } }
+      const pct = Math.round((n + 1) / st.chunks * 100); if ($("videoBar")) $("videoBar").style.width = pct + "%"; if ($("videoPct")) $("videoPct").textContent = pct + "%";
+    }
+    const d = await api("s.vidDone", { vid: st.vid }, tok());
+    $("nVideo").value = d.url; drawDrop("video", "done", d.url);
+  } catch (e) {
+    if (VID_UNSAVED) clearMedia("video"); else drawDrop("video", "empty");
+    m.textContent = e.code === "tooMany" ? tt("You have reached the video limit. Delete an old product with a video first.", "وصلت إلى حد الفيديوهات. احذف منتجاً قديماً به فيديو أولاً.") : tt("The video could not be uploaded. Check your internet and try again.", "تعذّر رفع الفيديو. تحقق من الإنترنت وحاول مرة أخرى.");
+  }
+  VID_BUSY = false;
+}
 function openAddProduct() {
   $("prodListView").classList.add("hidden"); $("prodAddView").classList.remove("hidden");
-  $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = "";
+  $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = ""; resetDrops();
   $("prodAddView").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("nNameEn").focus(), 300);
 }
 function closeAddProduct() {
+  const stillOnForm = $("addStep2").classList.contains("hidden");
+  if (VID_UNSAVED && stillOnForm) clearMedia("video");                    // cancelled: the uploaded video isn't kept
   $("prodAddView").classList.add("hidden"); $("prodListView").classList.remove("hidden"); loadSeller();
   $("prodListView").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -1033,7 +1110,14 @@ async function unpairStation() {
 async function pairStation() {                 // the seller types the station ID printed on the back (ST + 6 digits)
   const code = $("lCode").value.replace(/\D/g, "");
   if (!/^\d{6}$/.test(code)) return $("stMsg").textContent = t("errStation");
-  try { await api("s.pair", { code }, tok()); $("lCode").value = ""; try { localStorage.removeItem("pairId"); } catch (e) {} history.replaceState(null, "", location.pathname); await loadSeller(); showSec("profile"); $("stMsg0").innerHTML = `<span class="ok">${t("linked")}</span>`; }
+  try { await api("s.pair", { code }, tok()); $("lCode").value = ""; try { localStorage.removeItem("pairId"); } catch (e) {} history.replaceState(null, "", location.pathname); await loadSeller(); showSec("profile"); $("stMsg0").innerHTML = `<span class="ok">${t("linked")}</span>`;
+    const st = (sellerHome && sellerHome.station) || ""; if ($("welcomeBox")) $("welcomeBox").remove();
+    document.querySelector('#sHome [data-sec="profile"]').insertAdjacentHTML("beforebegin", `<div id="welcomeBox" class="box" style="border:2px solid #2f6b3a;background:#EEF7EF;text-align:center">
+      <p style="font-size:44px;margin:0">✅</p><h2 style="margin:4px 0;border:0">${tt("Your station is connected!", "تم ربط جهازك!")}</h2>
+      <p style="font-size:18px;margin:4px 0">📟 <b>${esc(st)}</b></p>
+      <p style="margin:6px 0">${tt("It now shows your shop and products. Investors can scan it and contact you.", "يعرض الآن متجرك ومنتجاتك. يمكن للمستثمرين مسحه والتواصل معك.")}</p>
+      <button onclick="showSec('products');$('welcomeBox').remove()" style="margin-top:6px">📦 ${tt("Next: add your products", "التالي: أضف منتجاتك")}</button></div>`);
+    window.scrollTo({ top: 0, behavior: "smooth" }); toast("✅ " + tt("Station connected", "تم ربط الجهاز")); }
   catch (e) { $("stMsg").textContent = e.code === "nocode" ? t("errStation") : e.code === "stationtaken" ? tt("This station is already connected to another seller.", "هذا الجهاز مرتبط ببائع آخر.") : errText(e); }
 }
 
@@ -1550,8 +1634,7 @@ function drawCoach() {
   if (!d.pro) { el.innerHTML = `<h2>🚀 ${T("Want to use AI to get more investors’ attention at the festival?", "هل تريد استخدام الذكاء الاصطناعي لجذب انتباه المستثمرين في المهرجان؟")}</h2>
       <p class="muted">${T("Wasla Pro gives you an AI coach: market opportunities for your product right now, a 30-second pitch, an investor pitch, what to say when people stop, stall tips, a festival offer and a post for today.", "يمنحك Wasla Pro مدرباً بالذكاء الاصطناعي: فرص السوق لمنتجك الآن، عرض في 30 ثانية، عرض للمستثمرين، ماذا تقول لمن يتوقف، نصائح للكشك، عرض للمهرجان ومنشور لليوم.")}</p>
       <div class="acard lock" style="text-align:center"><p style="font-size:28px;margin:0">🔒</p><b>Wasla Pro · AED __ / ${T("month", "شهر")}</b>
-      ${d.subAsked ? `<p class="ok">✅ ${T("Request sent. Wasla will contact you to activate Pro.", "أُرسل الطلب. سيتواصل معك فريق Wasla لتفعيل الاشتراك.")}</p>` : `<div class="row" style="justify-content:center"><button onclick="sellerSubscribe()">⭐ ${T("Subscribe", "اشترك")}</button></div>`}
-      <p class="muted" style="font-size:13px">${T("Try it free: press “Try the seller demo” on the seller sign-in.", "جرّبه مجاناً: اضغط «جرّب عرض البائع» في تسجيل دخول البائع.")}</p></div>`; return; }
+      ${d.subAsked ? `<p class="ok">✅ ${T("Request sent. Wasla will contact you to activate Pro.", "أُرسل الطلب. سيتواصل معك فريق Wasla لتفعيل الاشتراك.")}</p>` : `<div class="row" style="justify-content:center"><button onclick="sellerSubscribe()">⭐ ${T("Subscribe", "اشترك")}</button></div>`}</div>`; return; }
   const L = a => Array.isArray(a) && a.length ? `<ul>${a.map(x => `<li>${esc(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul>` : "";
   const copy = (txt, id) => `<div style="display:flex;gap:8px;align-items:flex-start"><p id="${id}" style="margin:4px 0;flex:1;white-space:pre-line">${esc(txt || "")}</p><button class="light" style="padding:6px 10px" onclick="navigator.clipboard&&navigator.clipboard.writeText($('${id}').textContent)">📋</button></div>`;
   el.innerHTML = `<h2>🚀 ${T("AI festival coach", "مدرب المهرجان بالذكاء الاصطناعي")}</h2>
@@ -1924,7 +2007,7 @@ function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be 
 // ================= SELLER MENU: Profile / Products / Investors =================
 function showSec(name) {
   if (!["profile", "products", "investors"].includes(name)) name = "profile";
-  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && !!(sellerHome && sellerHome.station))));
+  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station || !((sellerHome.profile || {}).nameEn || (sellerHome.profile || {}).nameAr)))));
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   try { localStorage.setItem("sSec", name); } catch (e) {}
 }
@@ -1992,6 +2075,7 @@ function scanTop(x, nm) {
   return `<div class="box spage"><h2 style="margin-bottom:4px">🏪 ${esc(nm)}</h2>
       <p style="margin:0 0 10px">${x.verified ? `<span class="pill2">✅ ${tt("You are at this stall", "أنت عند هذا الكشك")}</span>` : ""} ${x.place ? `<span class="muted">${esc(x.place)}</span>` : ""}</p>
       ${x.photo ? `<img class="hero" src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer">` : ""}
+      ${x.video ? `<video src="${esc(x.video)}" controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:14px;background:#000;margin:8px 0"></video>` : ""}
       ${x.about ? `<p>${esc(lang === "ar" && x.aboutAr ? x.aboutAr : x.about)}</p>` : ""}</div>`;
 }
 function drawLeadPage() {
@@ -2084,6 +2168,7 @@ function drawProductPage() {
       <span class="pill2">${x.type === "service" ? "🛠️ " + tt("Service", "خدمة") : "📦 " + tt("Product", "منتج")}</span>
       <h2 style="margin:6px 0">${esc(nm)}</h2>
       ${x.photo ? `<img class="hero" src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer">` : ""}
+      ${x.video ? `<video src="${esc(x.video)}" controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:14px;background:#000;margin:8px 0"></video>` : ""}
       <p style="font-size:18px;margin:8px 0">${x.price ? `<b>${esc(x.price)} AED</b>` : ""}${x.size ? ` · ${esc(x.size)}` : ""}</p>
       ${x.desc ? `<p>${esc(lang === "ar" && x.descAr ? x.descAr : x.desc)}</p>` : ""}
       <p class="muted">🏪 ${esc(shop)}${x.place ? " · " + esc(x.place) : ""} · <a href="?seller=${encodeURIComponent(x.seller)}">${tt("Seller page", "صفحة البائع")}</a></p></div>
@@ -2193,6 +2278,7 @@ applyLang();
 try {
   session = JSON.parse(localStorage.getItem("session"));
   if (session && !session.token) { session = null; localStorage.removeItem("session"); }   // old login from the previous version
+  if (session && /^demo-/.test(String(session.id || ""))) { session = null; localStorage.removeItem("session"); }   // the old demo seller: gone
   if (session && session.type !== "seller") { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
   if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} } }
   else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
