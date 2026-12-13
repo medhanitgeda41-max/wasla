@@ -213,6 +213,8 @@
   .about b { color:#FFF6E8; font:700 18px "Reem Kufi", Tahoma, sans-serif; margin:6px 0 4px; }
   .about svg { width:42px; height:42px; fill:none; stroke:var(--saffron); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   @media (max-width:620px){ .about div + div { border-inline-start:0; border-top:1.5px dashed rgba(244,233,214,.25); padding-top:14px; } }
+  .about div { color:#3B3A33 !important; } .about b { color:var(--madder, #1D5A44) !important; }
+  .about div + div { border-color:rgba(29,90,68,.25) !important; }
   footer { color:#BFB3A0; } .credits { font-size:11.5px; color:#9C927F; margin-top:6px; } .credits a { color:#BFB3A0; }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 
@@ -250,6 +252,8 @@
     body.printing-qr #qrPrint { position:fixed; left:0; top:0; width:9cm; max-width:none; } }
 
   .upl { display:flex; gap:8px; align-items:center; } .upl input { flex:1; margin:0; } .upl img { width:52px; height:52px; object-fit:cover; border-radius:8px; }
+  .mgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; margin:6px 0 12px; }
+  .mgrid .drop, .mgrid .drop .dropIn { min-height:120px; } .mgrid .drop img, .mgrid .drop video { height:120px; }
   .drops { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 4px; }
   .drop { position:relative; display:block; border:2px dashed #b9c9bf; border-radius:14px; background:#F6F9F7; min-height:150px; cursor:pointer; overflow:hidden; text-align:center; }
   .drop.over { border-color:var(--madder,#1D5A44); background:#E9F2EC; }
@@ -425,7 +429,7 @@
         </div>
       </div>
       <div class="box" data-sec="investors"><h2>📇 <span class="lx" data-en="Investors who contacted you" data-ar="المستثمرون الذين تواصلوا معك"></span></h2>
-        <p class="muted lx" data-en="People who scanned your station and sent you an email or WhatsApp (their message is in your Gmail or WhatsApp). ✅ = they were really at your stall." data-ar="الأشخاص الذين مسحوا جهازك وأرسلوا لك بريداً أو واتساب (الرسالة في Gmail أو واتساب). ✅ = كانوا عند كشكك فعلاً."></p>
+        <p class="muted lx" data-en="People who scanned your station and messaged you. ✅ = they were at your stall." data-ar="الأشخاص الذين مسحوا جهازك وراسلوك. ✅ = كانوا عند كشكك."></p>
         <div id="sContacts"></div></div>
 
       <!-- profile -->
@@ -442,15 +446,19 @@
         <label data-t="website"></label><input id="pWeb" placeholder="https://..." inputmode="url">
         <label id="pLinksL">Other links (Instagram, online shop, menu, Google Maps), one per line</label><textarea id="pLinks" rows="3" placeholder="https://instagram.com/..."></textarea>
         <div class="hint" id="pLinksH">The AI reads your links to match you with the right investors and buyers.</div>
-        <label data-t="photo"></label>
-        <div class="upl"><img id="pPhotoPrev" alt="" class="hidden"><input id="pPhoto" placeholder="https://..." oninput="prevPhoto('pPhoto')"><label class="upbtn">📷 <span class="upT">Upload</span><input type="file" accept="image/*" class="hidden" onchange="uploadInto(this, 'pPhoto')"></label></div>
+        <label class="lx" data-en="Shop photo" data-ar="صورة المتجر"></label>
+        <div class="drops" style="grid-template-columns:1fr"><label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');profPhoto((event.dataTransfer.files||[])[0])">
+          <input type="file" accept="image/*" class="hidden" onchange="profPhoto(this.files[0]);this.value=''"><div class="dropIn" id="ppIn"></div></label></div>
+        <input type="hidden" id="pPhoto">
         <label class="lx" data-en="Your story / history (how you started, your family, what makes you special)" data-ar="قصتك / تاريخك (كيف بدأت، عائلتك، ما يميزك)"></label>
         <div class="two"><div><textarea id="pStoryEn" rows="4" placeholder="English"></textarea></div><div><textarea id="pStoryAr" rows="4" dir="rtl" placeholder="العربية"></textarea></div></div>
-        <label class="lx" data-en="Videos (YouTube, Instagram or TikTok links), one per line" data-ar="فيديوهات (روابط يوتيوب أو إنستغرام أو تيك توك)، رابط في كل سطر"></label>
-        <textarea id="pVideos" rows="2" placeholder="https://youtube.com/watch?v=..."></textarea>
         <label class="lx" data-en="Photo gallery (your farm, workshop, stall, team)" data-ar="معرض الصور (مزرعتك، ورشتك، كشكك، فريقك)"></label>
-        <div id="pGallery" class="gal"></div>
-        <label class="upbtn">📷 <span class="lx" data-en="Add photos" data-ar="أضف صوراً"></span><input type="file" accept="image/*" multiple class="hidden" onchange="uploadGallery(this)"></label>
+        <div id="pGallery" class="mgrid"></div>
+        <label class="lx" data-en="Videos" data-ar="الفيديوهات"></label>
+        <div id="pVidList" class="mgrid"></div>
+        <label class="lx" for="pVideos" style="font-weight:500;font-size:14px" data-en="Or paste YouTube, Instagram or TikTok links, one per line" data-ar="أو الصق روابط يوتيوب أو إنستغرام أو تيك توك، رابط في كل سطر"></label>
+        <textarea id="pVideos" rows="2" placeholder="https://youtube.com/watch?v=..."></textarea>
+        <div class="msg" id="pMediaMsg"></div>
         <div class="row"><button onclick="saveProfile()" data-t="save"></button></div>
         <div class="msg" id="pMsg"></div>
       </div>
@@ -824,8 +832,9 @@ async function loadSeller() {
   $("pAboutEn").value = p.aboutEn || ""; $("pAboutAr").value = p.aboutAr || "";
   $("pPlaceEn").value = p.placeEn || ""; $("pPlaceAr").value = p.placeAr || "";
   $("pWa").value = p.whatsapp || ""; $("pCEmail").value = p.contactEmail || ""; $("pWeb").value = p.website || ""; $("pPhoto").value = p.photo || ""; $("pLinks").value = (p.links || []).join("\n");
-  $("pStoryEn").value = p.storyEn || ""; $("pStoryAr").value = p.storyAr || ""; $("pVideos").value = (p.videos || []).join("\n");
-  GALLERY = (p.gallery || []).slice(); drawGallery(); prevPhoto("pPhoto");
+  $("pStoryEn").value = p.storyEn || ""; $("pStoryAr").value = p.storyAr || "";
+  PVIDS = (p.videos || []).filter(isOwnVideo); $("pVideos").value = (p.videos || []).filter(u => !isOwnVideo(u)).join("\n");
+  GALLERY = (p.gallery || []).slice(); drawGallery(); drawProfPhoto(); drawProfVideos();
   $("sWhoAmI").textContent = S.email || S.id;
   $("sStation").textContent = S.station || "-";
   $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
@@ -918,8 +927,8 @@ async function saveProfile() {
     whatsapp: $("pWa").value.replace(/\D/g, ""), contactEmail: $("pCEmail").value.trim(), website: web ? safeLink(web) : "", photo: $("pPhoto").value.trim(),
     links: $("pLinks").value.split(/\s+/).map(x => x.trim()).filter(Boolean).slice(0, 5),
     storyEn: $("pStoryEn").value.trim(), storyAr: $("pStoryAr").value.trim(),
-    videos: $("pVideos").value.split(/\s+/).map(x => x.trim()).filter(Boolean).slice(0, 5), gallery: GALLERY.slice(0, 12) };
-  if (profile.videos.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
+    videos: [...PVIDS, ...$("pVideos").value.split(/\s+/).map(x => x.trim()).filter(Boolean)].slice(0, 8), gallery: GALLERY.slice(0, 12) };
+  if (profile.videos.some(u => !safeLink(u))) return $("pMsg").textContent = tt("A video link doesn't look right. It must start with https://", "رابط فيديو غير صحيح. يجب أن يبدأ بـ https://");
   profile.videos = profile.videos.map(safeLink);
   if (profile.links.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
   profile.links = profile.links.map(safeLink);
@@ -1001,6 +1010,25 @@ function clearMedia(kind) {
 }
 function dropMedia(ev, kind) { ev.preventDefault(); ev.currentTarget.classList.remove("over"); const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) useMedia(f, kind); }
 function pickMedia(inp, kind) { const f = inp.files && inp.files[0]; inp.value = ""; if (f) useMedia(f, kind); }
+async function uploadVideoFile(f, onPct) {
+  const ext = (f.name || "").split(".").pop().toLowerCase();
+  const type = /^video\/(mp4|quicktime|webm)$/.test(f.type) ? f.type : ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : ext === "mp4" || ext === "m4v" ? "video/mp4" : "";
+  const fail = msg => { const e = new Error("video"); e.userMsg = msg; throw e; };
+  if (!type) fail(tt("Please choose an MP4 or MOV video.", "اختر فيديو بصيغة MP4 أو MOV."));
+  if (f.size > vidMaxMB() * 1048576) fail(tt(`This video is ${(f.size / 1048576).toFixed(0)} MB. Please use a shorter one, up to ${vidMaxMB()} MB. Tip: trim it in your phone's Photos app first.`, `حجم هذا الفيديو ${(f.size / 1048576).toFixed(0)} ميغابايت. استخدم فيديو أقصر حتى ${vidMaxMB()} ميغابايت. نصيحة: قصّه أولاً في تطبيق الصور.`));
+  let st;
+  try { st = await api("s.vidStart", { size: f.size, type }, tok()); } catch (e) { if (e.code === "tooMany") fail(tt("You have reached the video limit. Remove an old video first.", "وصلت إلى حد الفيديوهات. احذف فيديو قديماً أولاً.")); throw e; }
+  try {
+    for (let n = 0; n < st.chunks; n++) {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(f.slice(n * st.chunk, Math.min(f.size, (n + 1) * st.chunk))); });
+      let ok = false;
+      for (let t = 0; t < 3 && !ok; t++) { try { await api("s.vidChunk", { vid: st.vid, n, data }, tok()); ok = true; } catch (e) { if (t === 2) throw e; await new Promise(r => setTimeout(r, 1200)); } }
+      if (onPct) onPct(Math.round((n + 1) / st.chunks * 100));
+    }
+    const d = await api("s.vidDone", { vid: st.vid }, tok());
+    return { url: d.url, vid: st.vid };
+  } catch (e) { api("s.vidDelete", { vid: st.vid }, tok()).catch(() => {}); throw e; }
+}
 async function useMedia(f, kind) {
   const m = $("nMsg"); m.textContent = "";
   if (kind === "photo") {
@@ -1631,14 +1659,14 @@ if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
 function drawCoach() {
   const d = sellerData, el = $("sCoach"); if (!el || !d) return;
   const T = (en, ar) => lang === "ar" ? ar : en, c = d.coach;
-  if (!d.pro) { el.innerHTML = `<h2>🚀 ${T("Want to use AI to get more investors’ attention at the festival?", "هل تريد استخدام الذكاء الاصطناعي لجذب انتباه المستثمرين في المهرجان؟")}</h2>
+  if (false) { el.innerHTML = `<h2>🚀 ${T("Want to use AI to get more investors’ attention at the festival?", "هل تريد استخدام الذكاء الاصطناعي لجذب انتباه المستثمرين في المهرجان؟")}</h2>
       <p class="muted">${T("Wasla Pro gives you an AI coach: market opportunities for your product right now, a 30-second pitch, an investor pitch, what to say when people stop, stall tips, a festival offer and a post for today.", "يمنحك Wasla Pro مدرباً بالذكاء الاصطناعي: فرص السوق لمنتجك الآن، عرض في 30 ثانية، عرض للمستثمرين، ماذا تقول لمن يتوقف، نصائح للكشك، عرض للمهرجان ومنشور لليوم.")}</p>
       <div class="acard lock" style="text-align:center"><p style="font-size:28px;margin:0">🔒</p><b>Wasla Pro · AED __ / ${T("month", "شهر")}</b>
       ${d.subAsked ? `<p class="ok">✅ ${T("Request sent. Wasla will contact you to activate Pro.", "أُرسل الطلب. سيتواصل معك فريق Wasla لتفعيل الاشتراك.")}</p>` : `<div class="row" style="justify-content:center"><button onclick="sellerSubscribe()">⭐ ${T("Subscribe", "اشترك")}</button></div>`}</div>`; return; }
   const L = a => Array.isArray(a) && a.length ? `<ul>${a.map(x => `<li>${esc(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul>` : "";
   const copy = (txt, id) => `<div style="display:flex;gap:8px;align-items:flex-start"><p id="${id}" style="margin:4px 0;flex:1;white-space:pre-line">${esc(txt || "")}</p><button class="light" style="padding:6px 10px" onclick="navigator.clipboard&&navigator.clipboard.writeText($('${id}').textContent)">📋</button></div>`;
   el.innerHTML = `<h2>🚀 ${T("AI festival coach", "مدرب المهرجان بالذكاء الاصطناعي")}</h2>
-    ${d.demo ? `<p class="pill2" style="display:inline-block">🎁 ${T("Demo: Pro is free", "تجربة: الاشتراك مجاني")}</p>` : ""}
+    <p class="muted" style="margin-top:0">${T("Free for every seller: market opportunities for your product, a 30-second pitch, an investor pitch, what to say when people stop, stall tips, a festival offer and a post for today.", "مجاني لكل البائعين: فرص السوق لمنتجك، عرض في 30 ثانية، عرض للمستثمرين، ماذا تقول عندما يتوقف الناس، نصائح للكشك، عرض للمهرجان ومنشور لليوم.")}</p>
     <p class="muted">${T("Groq AI reads your page, products, links and the investors who saved you, looks at the market now, and coaches you to get more attention.", "يقرأ ذكاء Groq صفحتك ومنتجاتك وروابطك والمستثمرين الذين حفظوك، وينظر إلى السوق الآن، ويدربك لجذب انتباه أكبر.")}</p>
     <label style="color:#BFD2C8">${T("Ask the coach (optional)", "اسأل المدرب (اختياري)")}</label>
     <textarea id="coachQ" rows="2" placeholder="${T("e.g. How do I get hotels to buy my dates?", "مثال: كيف أجعل الفنادق تشتري تموري؟")}"></textarea>
@@ -1693,7 +1721,54 @@ async function uploadGallery(inp) {
   for (const f of files) { upMsg("⏳ " + (GALLERY.length + 1)); try { GALLERY.push(await uploadFile(f)); drawGallery(); } catch (e) { alert(errText(e)); break; } }
   upMsg(lang === "ar" ? "اضغط حفظ لحفظ المعرض." : "Press Save to keep the gallery."); inp.value = "";
 }
-function drawGallery() { const g = $("pGallery"); if (!g) return; g.innerHTML = GALLERY.map((u, i) => `<span><img src="${esc(imgUrl(u))}" alt="" referrerpolicy="no-referrer"><button type="button" onclick="GALLERY.splice(${i},1);drawGallery()">✕</button></span>`).join(""); }
+function dropTile(onfiles, label, accept, multiple) {          // a "+" box you can tap or drop files on
+  return `<label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');${onfiles}([...(event.dataTransfer.files||[])])">
+    <input type="file" accept="${accept}" ${multiple ? "multiple" : ""} class="hidden" onchange="${onfiles}([...this.files]);this.value=''"><div class="dropIn"><span class="plus">＋</span><b>${label}</b><small>${tt("Tap, or drop here", "اضغط أو اسحب هنا")}</small></div></label>`;
+}
+function mediaTile(inner, onremove) { return `<div class="drop" style="cursor:default">${inner}<button type="button" class="rm" title="${tt("Remove", "إزالة")}" onclick="${onremove}">✕</button></div>`; }
+function drawGallery() {
+  const g = $("pGallery"); if (!g) return;
+  g.innerHTML = GALLERY.map((u, i) => mediaTile(`<img src="${esc(imgUrl(u))}" alt="" referrerpolicy="no-referrer">`, `GALLERY.splice(${i},1);drawGallery();pMediaNote()`)).join("")
+    + (GALLERY.length < 12 ? dropTile("addGallery", tt("Add photos", "أضف صوراً"), "image/*", true) : "");
+}
+async function addGallery(files) {
+  files = files.filter(f => /^image\//.test(f.type || "") || /\.(jpe?g|png|heic|webp)$/i.test(f.name || "")).slice(0, 12 - GALLERY.length);
+  for (const f of files) { $("pMediaMsg").textContent = "⏳ " + tt("Uploading photo…", "جارٍ رفع الصورة…"); try { GALLERY.push(await uploadFile(f)); drawGallery(); } catch (e) { $("pMediaMsg").textContent = tt("A photo could not be uploaded.", "تعذّر رفع صورة."); return; } }
+  pMediaNote();
+}
+function pMediaNote() { $("pMediaMsg").innerHTML = `<b>${tt("Press Save to keep the changes.", "اضغط حفظ لحفظ التغييرات.")}</b>`; }
+// shop photo
+function drawProfPhoto() {
+  const u = $("pPhoto").value, el = $("ppIn"); if (!el) return;
+  el.innerHTML = u ? `<img src="${esc(imgUrl(u))}" alt="" referrerpolicy="no-referrer" style="height:180px"><button type="button" class="rm" onclick="event.preventDefault();event.stopPropagation();$('pPhoto').value='';drawProfPhoto();pMediaNote()">✕</button>`
+    : `<span class="plus">＋</span><b>${tt("Add your shop photo", "أضف صورة متجرك")}</b><small>${tt("Tap, or drop a photo here", "اضغط أو اسحب صورة هنا")}</small>`;
+}
+async function profPhoto(f) {
+  if (!f) return; const el = $("ppIn"); el.innerHTML = `<b>⏳ ${tt("Uploading photo…", "جارٍ رفع الصورة…")}</b>`;
+  try { $("pPhoto").value = await uploadFile(f); pMediaNote(); } catch (e) { $("pMediaMsg").textContent = tt("The photo could not be uploaded. Try another photo.", "تعذّر رفع الصورة. جرّب صورة أخرى."); }
+  drawProfPhoto();
+}
+// uploaded videos (YouTube links stay in the box below)
+let PVIDS = [];
+const isOwnVideo = u => /\/vid\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(mp4|mov|webm)$/.test(String(u || ""));
+function drawProfVideos() {
+  const g = $("pVidList"); if (!g) return;
+  g.innerHTML = PVIDS.map((u, i) => mediaTile(`<video src="${esc(u)}" muted playsinline preload="metadata" controls></video>`, `removeProfVideo(${i})`)).join("")
+    + (PVIDS.length < 5 ? (PVID_BUSY ? `<div class="drop"><div class="dropIn"><b>⏳ ${tt("Uploading video…", "جارٍ رفع الفيديو…")}</b><div class="bar"><i id="pvBar"></i></div><small id="pvPct">0%</small></div></div>` : dropTile("addProfVideos", tt("Add a video", "أضف فيديو"), "video/*", false)) : "");
+}
+let PVID_BUSY = false;
+async function addProfVideos(files) {
+  const f = files[0]; if (!f || PVID_BUSY) return;
+  PVID_BUSY = true; drawProfVideos(); $("pMediaMsg").textContent = "";
+  try { const r = await uploadVideoFile(f, pct => { if ($("pvBar")) $("pvBar").style.width = pct + "%"; if ($("pvPct")) $("pvPct").textContent = pct + "%"; }); PVIDS.push(r.url); pMediaNote(); }
+  catch (e) { $("pMediaMsg").textContent = e.userMsg || tt("The video could not be uploaded. Check your internet and try again.", "تعذّر رفع الفيديو. تحقق من الإنترنت وحاول مرة أخرى."); }
+  PVID_BUSY = false; drawProfVideos();
+}
+function removeProfVideo(i) {
+  const u = PVIDS[i], m = u.match(/\/vid\/[^/]+\/([A-Za-z0-9_-]+)\./); PVIDS.splice(i, 1); drawProfVideos();
+  if (m) api("s.vidDelete", { vid: m[1] }, tok()).catch(() => {});
+  saveProfile();                                   // keep the profile in step (the file is gone)
+}
 function prevPhoto(id) { const v = ($(id).value || "").trim(), im = $(id + "Prev"); if (!im) return; im.classList.toggle("hidden", !v); if (v) im.src = imgUrl(v); }
 function applyLx() { document.querySelectorAll(".lx").forEach(e => e.textContent = lang === "ar" ? e.dataset.ar : e.dataset.en); document.querySelectorAll(".lxh").forEach(e => e.innerHTML = lang === "ar" ? e.dataset.ar : e.dataset.en); document.querySelectorAll(".upT").forEach(e => { if (e.textContent !== "⏳") e.textContent = lang === "ar" ? "رفع" : "Upload"; }); }
 // ================= INVESTOR + AI AGENT (human in the loop) =================
@@ -1786,6 +1861,7 @@ async function loadInvestor() {
 // ================= SELLER PAGE FOR INVESTORS + AI MARKET ANALYSIS =================
 let SP = null;
 function videoEmbed(u) {
+  if (/\/vid\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(mp4|mov|webm)$/.test(u)) return `<video src="${esc(u)}" controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:14px;background:#000;margin:6px 0"></video>`;
   const y = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
   return y ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(y[1])}" allowfullscreen loading="lazy" title="video"></iframe></div>` : `<p><a target="_blank" rel="noopener" href="${esc(u)}">🎬 ${esc(u.replace(/^https?:\/\//, "").slice(0, 50))}</a></p>`;
 }
@@ -2205,15 +2281,15 @@ async function sendLead() {
 
 // ================= SELLER: contacts (investors and buyers) + AI =================
 let ADD_OPEN = false, DRAFT = {};
-const proOnly = () => { if (sellerData && sellerData.pro) return true; const c = $("sCoach"); if (c) c.scrollIntoView({ behavior: "smooth" }); toast(tt("This AI tool is part of Wasla Pro.", "هذه الأداة من Wasla Pro.")); return false; };
+const proOnly = () => { return true; const c = $("sCoach"); if (c) c.scrollIntoView({ behavior: "smooth" }); toast(tt("This AI tool is part of Wasla Pro.", "هذه الأداة من Wasla Pro.")); return false; };
 function renderContacts() {
   const d = sellerData, el = $("sContacts"); if (!d || !el) return;
   const ai = {}; ((d.contactsAI && d.contactsAI.list) || []).forEach(x => ai[x.id] = x);
   const list = (d.contacts || []).slice().sort((a, b) => ((ai[b.id] || {}).fit || -1) - ((ai[a.id] || {}).fit || -1) || (b.verified ? 1 : 0) - (a.verified ? 1 : 0) || String(b.time).localeCompare(String(a.time)));
-  const met = list.filter(c => c.verified).length, lock = d.pro ? "" : "🔒 ";
+  const met = list.filter(c => c.verified).length, lock = "";
   const src = c => c.verified ? `✅ ${tt("Met at your stall", "قابلته عند كشكك")}` : c.source === "card" ? `📇 ${tt("Business card", "بطاقة عمل")}` : c.source === "hand" ? `✍️ ${tt("Added by you", "أضفته أنت")}` : `🔗 ${tt("From your link", "من رابطك")}`;
   const fitLab = f => f >= 70 ? `🔥 ${tt("Hot", "ساخن")}` : f >= 40 ? `🌤️ ${tt("Warm", "دافئ")}` : `🌱 ${tt("Later", "لاحقاً")}`;
-  el.innerHTML = `<p class="muted" style="margin-top:0">${tt(`${list.length} contacts · ${met} met at your stall (live code)`, `${list.length} جهة اتصال · ${met} قابلتهم عند كشكك (رمز مباشر)`)}</p>
+  el.innerHTML = `<p class="muted" style="margin-top:0">${tt(`${list.length} contacts · ${met} at your stall`, `${list.length} جهة اتصال · ${met} عند كشكك`)}</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">
       <button onclick="rankContacts()">${lock}🤖 ${tt("Who will buy? (AI)", "من سيشتري؟ (ذكاء اصطناعي)")}</button>
       <label class="upbtn" style="margin:0">${lock}📇 ${tt("Scan a business card", "امسح بطاقة عمل")}<input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanCard(this)"></label>
@@ -2235,7 +2311,7 @@ function renderContacts() {
         <button class="light" style="padding:7px 12px" onclick="draftFollow('${esc(c.id)}')">${lock}✍️ ${tt("AI message", "رسالة بالذكاء الاصطناعي")}</button>
         <button class="ghost" style="padding:7px 12px" aria-label="${tt("Delete", "حذف")}" onclick="delContact('${esc(c.id)}')">🗑</button></div>
       ${dr ? `<textarea rows="4" style="margin-top:8px" oninput="DRAFT['${esc(c.id)}']=this.value">${esc(dr)}</textarea><small class="muted">${tt("Edit it, then press WhatsApp or Email above: the message is filled in.", "عدّلها ثم اضغط واتساب أو البريد أعلاه: الرسالة مكتوبة.")}</small>` : ""}
-    </div>`; }).join("") : `<p>${tt("No contacts yet. When an investor scans the live code on your station and sends the form, they appear here. You can also scan business cards.", "لا توجد جهات اتصال بعد. عندما يمسح مستثمر الرمز المباشر على جهازك ويرسل النموذج يظهر هنا. يمكنك أيضاً مسح بطاقات العمل.")}</p>`}`;
+    </div>`; }).join("") : `<p class="muted">${tt("No contacts yet. Investors who scan your station and send you a message will show here.", "لا توجد جهات اتصال بعد. سيظهر هنا المستثمرون الذين يمسحون جهازك ويرسلون لك رسالة.")}</p>`}`;
 }
 async function rankContacts() {
   if (!proOnly()) return; if (!(sellerData.contacts || []).length) return toast(tt("No contacts yet.", "لا توجد جهات اتصال بعد."));
