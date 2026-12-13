@@ -537,6 +537,36 @@ const PHOTOS = [
   { src: "https://commons.wikimedia.org/wiki/Special:FilePath/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg?width=900", en: "Dhafeer Fort palms", ar: "نخيل قلعة ظفير",
     credit: "Palm trees around Dhafeer Fort, Liwa", page: "https://commons.wikimedia.org/wiki/File:Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg" },
 ];
+
+// drawn pictures for the photo boxes on the home page (part of the page, so they always load)
+const svgUrl = svg => "data:image/svg+xml," + encodeURIComponent(svg);
+const PIC_FESTIVAL = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'>
+<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#F4B860'/><stop offset='1' stop-color='#FBE3B4'/></linearGradient></defs>
+<rect width='400' height='240' fill='url(#s)'/><circle cx='320' cy='62' r='28' fill='#FFF3D6'/>
+<path d='M0 150 C 80 120 160 160 240 135 S 360 120 400 140 L400 240 L0 240Z' fill='#E2B877'/><path d='M0 185 C 100 160 200 200 300 178 S 380 170 400 180 L400 240 L0 240Z' fill='#D49E58'/>
+<g><path d='M40 170 L95 120 L150 170Z' fill='#9B2A1F'/><path d='M95 120 L95 170' stroke='#6E1D15' stroke-width='3'/><rect x='40' y='170' width='110' height='8' fill='#6E1D15'/>
+<path d='M55 170 l8-10 l8 10 l8-10 l8 10 l8-10 l8 10 l8-10 l8 10 l8-10 l8 10' fill='none' stroke='#F2D38A' stroke-width='2'/></g>
+<g><path d='M170 172 L235 112 L300 172Z' fill='#F2E6CC'/><path d='M235 112 L235 172' stroke='#B89A6A' stroke-width='3'/><rect x='170' y='172' width='130' height='8' fill='#B89A6A'/>
+<rect x='222' y='148' width='26' height='24' fill='#5A4636'/></g>
+<path d='M95 120 L95 96' stroke='#3E2F24' stroke-width='2'/><path d='M95 96 L115 102 L95 108Z' fill='#1F5E47'/><path d='M235 112 L235 86' stroke='#3E2F24' stroke-width='2'/><path d='M235 86 L255 92 L235 98Z' fill='#9B2A1F'/>
+<g fill='#7A4E2A'><path d='M318 196 c0-14 8-22 18-22 c4-10 14-12 20-4 l10 0 l6-12 l6 2 l-4 14 l0 22 l-5 0 l-2-12 l-22 0 l-3 12 l-5 0 l0-12 l-12 0 l-2 12 l-5 0z'/></g>
+<g fill='#3E2F24'><circle cx='170' cy='200' r='5'/><rect x='166' y='205' width='8' height='18' rx='3'/><circle cx='190' cy='202' r='5'/><rect x='186' y='207' width='8' height='16' rx='3' fill='#1F5E47'/></g></svg>`);
+const PIC_FORT = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'>
+<rect width='400' height='240' fill='#BFE0EA'/><path d='M0 175 C 100 150 220 185 400 160 L400 240 L0 240Z' fill='#E6C38A'/>
+<g fill='#C99A5B'><rect x='120' y='95' width='160' height='90'/><rect x='100' y='70' width='44' height='115'/><rect x='256' y='70' width='44' height='115'/>
+<path d='M100 70 h44 v-8 h-8 v-6 h-8 v6 h-12 v-6 h-8 v6 h-8z'/><path d='M256 70 h44 v-8 h-8 v-6 h-8 v6 h-12 v-6 h-8 v6 h-8z'/></g>
+<g fill='#8A6238'><rect x='186' y='140' width='28' height='45' rx='14'/><rect x='114' y='95' width='8' height='14'/><rect x='270' y='95' width='8' height='14'/><rect x='150' y='118' width='10' height='14'/><rect x='240' y='118' width='10' height='14'/></g>
+<g><path d='M48 200 C 52 160 50 130 56 100' stroke='#6B4A2B' stroke-width='7' fill='none'/><g fill='#3F7A3A'><path d='M56 100 C 30 92 14 104 8 116 C 26 104 42 104 56 100Z'/><path d='M56 100 C 80 88 100 96 108 110 C 88 100 72 100 56 100Z'/><path d='M56 100 C 46 80 50 66 60 58 C 56 74 58 86 56 100Z'/><path d='M56 100 C 70 82 86 78 96 82 C 80 86 68 92 56 100Z'/><path d='M56 100 C 38 84 22 82 14 88 C 32 88 44 92 56 100Z'/></g></g>
+<g><path d='M350 205 C 346 170 350 140 344 112' stroke='#6B4A2B' stroke-width='7' fill='none'/><g fill='#3F7A3A'><path d='M344 112 C 320 102 304 112 296 124 C 314 114 330 114 344 112Z'/><path d='M344 112 C 368 102 386 110 394 124 C 376 114 360 114 344 112Z'/><path d='M344 112 C 336 92 342 78 352 70 C 346 86 348 98 344 112Z'/><path d='M344 112 C 358 94 374 90 384 96 C 368 98 356 104 344 112Z'/></g></g></svg>`);
+const PIC_DATES = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'>
+<rect width='400' height='240' fill='#EFE0C2'/><rect y='0' width='400' height='240' fill='#E4CFA6' opacity='.5'/><path d='M0 30 h400 M0 60 h400' stroke='#D9BE8C' stroke-width='2' opacity='.6'/>
+<ellipse cx='200' cy='175' rx='150' ry='38' fill='#9C6B3A'/><ellipse cx='200' cy='165' rx='150' ry='38' fill='#C68B4E'/><ellipse cx='200' cy='160' rx='128' ry='28' fill='#A9733F'/>
+<g fill='#5A2A12' stroke='#3A1A0A' stroke-width='1.5'>
+<ellipse cx='130' cy='150' rx='22' ry='12' transform='rotate(-15 130 150)'/><ellipse cx='170' cy='140' rx='22' ry='12' transform='rotate(10 170 140)'/><ellipse cx='212' cy='146' rx='22' ry='12' transform='rotate(-5 212 146)'/>
+<ellipse cx='254' cy='140' rx='22' ry='12' transform='rotate(18 254 140)'/><ellipse cx='150' cy='162' rx='22' ry='12' transform='rotate(8 150 162)'/><ellipse cx='192' cy='164' rx='22' ry='12' transform='rotate(-12 192 164)'/>
+<ellipse cx='234' cy='162' rx='22' ry='12' transform='rotate(6 234 162)'/><ellipse cx='272' cy='156' rx='22' ry='12' transform='rotate(-20 272 156)'/><ellipse cx='190' cy='126' rx='22' ry='12' transform='rotate(25 190 126)'/></g>
+<g fill='#8B4A22' opacity='.55'><ellipse cx='126' cy='146' rx='8' ry='3'/><ellipse cx='166' cy='136' rx='8' ry='3'/><ellipse cx='208' cy='142' rx='8' ry='3'/><ellipse cx='250' cy='136' rx='8' ry='3'/><ellipse cx='186' cy='122' rx='8' ry='3'/></g>
+<g><circle cx='330' cy='60' r='26' fill='#fff' stroke='#9B2A1F' stroke-width='4'/><text x='330' y='65' font-family='Tahoma' font-size='14' font-weight='700' fill='#9B2A1F' text-anchor='middle'>NFC</text></g></svg>`);
 const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dunes)
 // --------------------------------------------------
 
@@ -702,7 +732,7 @@ function toast(msg, ms = 3200) {          // small message at the bottom of the 
   el.textContent = msg; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", ms);
 }
 const tok = () => session && session.token;
-function expired() { if (session) { logout(); $("vMsg").textContent = $("sMsg").textContent = t("errAuth"); } }
+function expired() { if (session) { logout(); const m = document.getElementById("sMsg"); if (m) m.textContent = t("errAuth"); } }
 
 // ---- UAE local time (same format as the station: YYYY-MM-DDTHH:MM:SS) ----
 function uaeNow() {
@@ -725,11 +755,11 @@ function dunesSvg() {
   <g transform='translate(760 330)'><path d='M0 0 c6-14 22-16 30-6 c6-10 18-10 24 0 l10 0 l6 -10 l6 2 l-4 12 l0 26 l-5 0 l-2-16 l-26 0 l-2 16 l-5 0 l0-16 l-26 0 l-2 16 l-5 0z'/></g></g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
-$("hero").style.setProperty("--bg", `url("${(BG_IMAGE || HERO_PHOTO).replace(/"/g, "%22")}"), ${dunesSvg()}`);
+$("hero").style.setProperty("--bg", BG_IMAGE ? `url("${BG_IMAGE.replace(/"/g, "%22")}"), ${dunesSvg()}` : dunesSvg());
 function drawCollage() {
-  const snap = (p, k) => `<div class="snap s${k}"><i style="background-image:url('${p.src.replace(/'/g, "%27")}')"></i><b>${esc(lang === "ar" ? p.ar : p.en)}</b></div>`;
-  $("collage").innerHTML = snap(PHOTOS[0], 1) + snap(PHOTOS[3], 2) + snap(PHOTOS[1], 3);
-  $("photoCredits").innerHTML = (lang === "ar" ? "الصور: " : "Photos: ") + PHOTOS.map(p => `<a href="${p.page}" target="_blank" rel="noopener">${esc(p.credit)}</a>`).join(", ") + " (Wikimedia Commons)";
+  const snap = (src, k, en, ar) => `<div class="snap s${k}"><i style="background-image:url('${src.replace(/'/g, "%27")}')"></i><b>${esc(lang === "ar" ? ar : en)}</b></div>`;
+  $("collage").innerHTML = snap(PIC_FESTIVAL, 1, "Al Dhafra festival", "مهرجان الظفرة") + snap(PIC_FORT, 2, "Dhafeer Fort palms", "نخيل قلعة ظفير") + snap(PIC_DATES, 3, "Liwa dates", "تمور ليوا");
+  $("photoCredits").innerHTML = "";
 }
 drawCollage();
 
@@ -757,10 +787,18 @@ function showTab(which) {
   if (false) {
   }
 }
-function logout() { session = null; localStorage.removeItem("session"); stopPolling(); visitorData = sellerData = sellerHome = null;
-  openCard = null; $("aiLog").innerHTML = ""; $("sLog").innerHTML = ""; $("sThread").classList.add("hidden"); $("vList").innerHTML = "";
-  INV = AG = null; $("sHome").classList.add("hidden");
-  ["sLogin","sRegister"].forEach(i => $(i).classList.remove("hidden")); }
+function logout() {
+  session = null; try { localStorage.removeItem("session"); localStorage.removeItem("sSec"); } catch (e) {}
+  try { if (typeof stopPolling === "function") stopPolling(); } catch (e) {}
+  visitorData = sellerData = sellerHome = null; openCard = null; INV = AG = null;
+  const el = id => document.getElementById(id);
+  ["aiLog", "sLog", "vList"].forEach(id => { const x = el(id); if (x) x.innerHTML = ""; });
+  const th = el("sThread"); if (th) th.classList.add("hidden");
+  const h = el("sHome"); if (h) h.classList.add("hidden");
+  ["sLogin", "sRegister"].forEach(id => { const x = el(id); if (x) x.classList.remove("hidden"); });
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  window.scrollTo(0, 0);
+}
 
 // ---------- chat refresh (every few seconds while a chat is open) ----------
 let pollTimer = null;
