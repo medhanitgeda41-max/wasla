@@ -453,8 +453,13 @@
       <!-- products -->
       <div class="box" data-sec="products"><h2>📦 <span class="lx" data-en="Products and services" data-ar="المنتجات والخدمات"></span></h2>
         <p class="muted lx" data-en="Add what you sell. Stick one NFC sticker from the box under each product and write its link with “📲 Write NFC tag” (iPhone: copy the link and write it with the free NFC Tools app). Then investors tap the product on your station or with their phone to see it and ask the AI." data-ar="أضف ما تبيعه. ألصق ملصق NFC من العلبة أسفل كل منتج واكتب رابطه بزر «📲 اكتب ملصق NFC» (آيفون: انسخ الرابط واكتبه بتطبيق NFC Tools المجاني). بعدها يلمس المستثمرون المنتج على جهازك أو بهاتفهم ليروه ويسألوا الذكاء الاصطناعي."></p>
-        <div id="sProductList"></div>
-        <h3 style="margin-top:12px" data-t="addProduct"></h3>
+        <div id="prodListView">
+          <button id="addProdBtn" onclick="openAddProduct()" style="width:100%;padding:14px;font-size:17px;margin:4px 0 12px">➕ <span class="lx" data-en="Add product" data-ar="أضف منتجاً"></span></button>
+          <div id="sProductList"></div>
+        </div>
+        <div id="prodAddView" class="hidden">
+          <div id="addStep1">
+        <h3 style="margin-top:0">➕ <span class="lx" data-en="Add a product" data-ar="أضف منتجاً"></span></h3>
         <label for="nType" class="lx" data-en="Type" data-ar="النوع"></label>
         <select id="nType"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
         <p class="hint" data-t="eitherLang"></p>
@@ -466,8 +471,11 @@
                          <div><label data-t="size"></label><input id="nSize" placeholder="500 g"></div></div>
         <label data-t="photo"></label>
         <div class="upl"><img id="nPhotoPrev" alt="" class="hidden"><input id="nPhoto" placeholder="https://..." oninput="prevPhoto('nPhoto')"><label class="upbtn">📷 <span class="upT">Upload</span><input type="file" accept="image/*" class="hidden" onchange="uploadInto(this, 'nPhoto')"></label></div>
-        <div class="row"><button onclick="addProduct()" data-t="add"></button></div>
+        <div class="row"><button onclick="addProduct()">✅ <span class="lx" data-en="Save product" data-ar="احفظ المنتج"></span></button><button class="ghost" onclick="closeAddProduct()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button></div>
         <div class="msg" id="nMsg"></div>
+          </div>
+          <div id="addStep2" class="hidden"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -776,7 +784,12 @@ async function sellerRegister() {
 let sellerData = null, sellerHome = null;
 async function loadSeller() {
   let S;
-  try { S = sellerHome = await api("s.home", {}, tok()); } catch (e) { return; }
+  try { S = sellerHome = await api("s.home", {}, tok()); if ($("loadErr")) $("loadErr").remove(); }
+  catch (e) {
+    if (e.code === "expired" || e.code === "auth") { toast(tt("Please log in again.", "سجّل الدخول مرة أخرى.")); logout(); return; }
+    if (!$("loadErr")) $("sHome").insertAdjacentHTML("afterbegin", `<div id="loadErr" class="box" style="border:2px solid #A8232B"><b>⚠️ ${tt("Could not load your stall from the server.", "تعذّر تحميل كشكك من الخادم.")}</b><p class="muted" style="margin:4px 0">${esc(errText(e))}</p><button class="light" onclick="loadSeller()">${tt("Try again", "حاول مرة أخرى")}</button></div>`);
+    return;
+  }
   const p = S.profile || {};
   $("pNameEn").value = p.nameEn || ""; $("pNameAr").value = p.nameAr || "";
   $("pAboutEn").value = p.aboutEn || ""; $("pAboutAr").value = p.aboutAr || "";
@@ -920,17 +933,64 @@ function renderSellerProducts(products) {
         <a class="btnlink" style="padding:6px 10px;font-size:13px" target="_blank" rel="noopener" href="${esc(prodLink(key))}">👁️ ${tt("Preview", "معاينة")}</a>
         <button class="red" style="padding:6px 10px;font-size:13px" onclick="delProduct('${esc(key)}')">${t("del")}</button></div></div></div>`;
   }
-  $("sProductList").innerHTML = html;
+  $("sProductList").innerHTML = html || `<p class="muted" style="text-align:center">📦 ${tt("No products yet. Press “Add product”.", "لا توجد منتجات بعد. اضغط «أضف منتجاً».")}</p>`;
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
     descAr: $("nDescAr").value.trim(), price: $("nPrice").value.trim(), size: $("nSize").value.trim(), photo: $("nPhoto").value.trim() };
-  if (!(product.nameEn || product.nameAr) || !product.price) return $("nMsg").textContent = t("errProduct");
+  if (!(product.nameEn || product.nameAr)) return $("nMsg").textContent = tt("Write the product name (English or Arabic).", "اكتب اسم المنتج (بالإنجليزية أو العربية).");
   try {
-    await api("s.addProduct", { product }, tok());
-    ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize","nPhoto"].forEach(i => $(i).value = ""); prevPhoto("nPhoto");
-    $("nMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; loadSeller();
+    $("nMsg").textContent = "⏳";
+    const r = await api("s.addProduct", { product }, tok());
+    let key = r && r.key;
+    await loadSeller();
+    if (!key) { const ps = Object.entries((sellerHome && sellerHome.products) || {}).filter(([, p]) => (p.nameEn || "") === product.nameEn && (p.nameAr || "") === product.nameAr); key = ps.length ? ps[ps.length - 1][0] : ""; }
+    ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize","nPhoto"].forEach(i => $(i).value = ""); prevPhoto("nPhoto"); $("nMsg").textContent = "";
+    showTagStep(key, product.nameEn || product.nameAr);
   } catch (e) { $("nMsg").textContent = errText(e); }
+}
+function openAddProduct() {
+  $("prodListView").classList.add("hidden"); $("prodAddView").classList.remove("hidden");
+  $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = "";
+  $("prodAddView").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("nNameEn").focus(), 300);
+}
+function closeAddProduct() {
+  $("prodAddView").classList.add("hidden"); $("prodListView").classList.remove("hidden"); loadSeller();
+  $("prodListView").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+const IS_IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const NFC_TOOLS_IOS = "https://apps.apple.com/app/nfc-tools/id1252962749", NFC_TOOLS_ANDROID = "https://play.google.com/store/apps/details?id=com.wakdev.wdnfc";
+// step 2 of "Add product": put the product's link on an NFC sticker
+function showTagStep(key, name) {
+  $("addStep1").classList.add("hidden"); const b = $("addStep2"); b.classList.remove("hidden");
+  const link = key ? prodLink(key) : "", canWrite = "NDEFReader" in window;
+  b.innerHTML = `<p style="font-size:40px;margin:0;text-align:center">✅</p>
+    <h3 style="text-align:center;margin:4px 0 2px">${tt("Product added!", "تمت إضافة المنتج!")}</h3>
+    <p style="text-align:center;margin:0 0 14px"><b>${esc(name || "")}</b></p>
+    <div style="background:var(--sand2,#E9F0EB);border-radius:12px;padding:14px">
+      <h3 style="margin:0 0 6px">🏷️ ${tt("Now add an NFC tag to this product", "الآن أضف ملصق NFC لهذا المنتج")}</h3>
+      <p class="muted" style="margin:0 0 10px">${tt("Take one sticker from the box and stick it on the sample (bottom or back, not on metal).", "خذ ملصقاً من العلبة وألصقه على العينة (من الأسفل أو الخلف، وليس على معدن).")}</p>
+      ${!key ? `<p class="msg">${tt("Open your product list to write the tag.", "افتح قائمة منتجاتك لكتابة الملصق.")}</p>` : `
+      ${canWrite ? `<button onclick="writeTag('${esc(key)}')" style="width:100%;padding:14px;font-size:17px;margin:0 0 8px">📲 ${tt("Write NFC tag", "اكتب ملصق NFC")}</button>
+        <p class="muted" style="font-size:13px;margin:0 0 12px">${tt("Press it, then hold the sticker against the back of your phone.", "اضغط عليه ثم قرّب الملصق من ظهر هاتفك.")}</p>` : ""}
+      <div style="background:#fff;border-radius:10px;padding:12px;border:1px solid var(--line,#E4E1DA)">
+        <b>🍏 ${tt("iPhone? (or no Write button)", "آيفون؟ (أو لا يوجد زر الكتابة)")}</b>
+        <ol style="padding-inline-start:20px;margin:6px 0;line-height:1.6;font-size:15px">
+          <li>${tt("Press <b>Copy link</b>.", "اضغط <b>انسخ الرابط</b>.")}</li>
+          <li>${tt("Open the free app <b>NFC Tools</b> (button below).", "افتح التطبيق المجاني <b>NFC Tools</b> (الزر بالأسفل).")}</li>
+          <li>${tt("<b>Write</b> → <b>Add a record</b> → <b>URL</b> → paste → <b>OK</b>.", "<b>Write</b> ← <b>Add a record</b> ← <b>URL</b> ← الصق ← <b>OK</b>.")}</li>
+          <li>${tt("Press <b>Write</b> and hold the top of the iPhone near the sticker.", "اضغط <b>Write</b> وقرّب أعلى الآيفون من الملصق.")}</li></ol>
+        <input readonly value="${esc(link)}" onclick="this.select()" style="font-size:13px">
+        <div class="row" style="flex-wrap:wrap;gap:8px">
+          <button onclick="copyText('${esc(link)}')">🔗 ${tt("Copy link", "انسخ الرابط")}</button>
+          <a class="btnlink" target="_blank" rel="noopener" href="${NFC_TOOLS_IOS}">⬇️ ${tt("NFC Tools on the App Store", "NFC Tools في App Store")}</a>
+          ${!IS_IPHONE ? `<a class="btnlink" target="_blank" rel="noopener" href="${NFC_TOOLS_ANDROID}">⬇️ ${tt("NFC Tools on Google Play", "NFC Tools في Google Play")}</a>` : ""}
+        </div></div>`}
+    </div>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:14px">
+      <button onclick="closeAddProduct()" style="padding:13px">⬅️ ${tt("Done: back to my products", "تم: ارجع إلى منتجاتي")}</button>
+      <button class="light" onclick="openAddProduct()">➕ ${tt("Add another product", "أضف منتجاً آخر")}</button></div>`;
+  b.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 async function delProduct(key) { try { await api("s.delProduct", { key }, tok()); } catch (e) {} loadSeller(); }
 // the link phones open when they tap the station's NFC sticker
