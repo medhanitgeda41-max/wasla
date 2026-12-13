@@ -45,13 +45,14 @@ let gTok = null, gTokExp = 0;
 async function googleToken(env) {
   if (gTok && Date.now() < gTokExp - 120000) return gTok;
   if (!env.FIREBASE_SA) throw new ApiError(500, "setup");
-  const sa = JSON.parse(env.FIREBASE_SA);
+  let sa; try { sa = JSON.parse(env.FIREBASE_SA); } catch { throw new ApiError(500, "dbauth"); }
+  if (!sa || !sa.private_key || !sa.client_email) throw new ApiError(500, "dbauth");
   const now = Math.floor(Date.now() / 1000);
   const head = b64uStr(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64uStr(JSON.stringify({ iss: sa.client_email, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
     scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email" }));
-  const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s/g, "")), c => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  let der; try { der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s/g, "")), c => c.charCodeAt(0)); } catch { throw new ApiError(500, "dbauth"); }
+  let key; try { key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]); } catch { throw new ApiError(500, "dbauth"); }
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(head + "." + claim));
   const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + head + "." + claim + "." + b64u(sig) });
@@ -204,46 +205,23 @@ function metricsOf(S) {
                     savedPct: t.stops ? Math.min(100, Math.round(savesToday / t.stops * 100)) : 0, busiestHour: busiest ? +busiest[0] : null, hours },
            week: days, fans: Object.keys(S.fans || {}).length };
 }
+// one broken old record must never stop the whole dashboard: each part falls back to an empty value
+const safe = async (what, fn, dflt) => { try { return await fn(); } catch (e) { if (e instanceof ApiError && e.code !== "db") throw e; console.log("s.home part failed:", what, e && (e.stack || e.message)); return dflt; } };
 A["s.home"] = async (env, b, req) => {
   const id = await who(env, req, "s");
-  const [S0, allowed0] = await Promise.all([fb(env, `sellers/${id}`), fb(env, `chatAllow/${id}`)]);
-  const S = S0 || {}, allowed = allowed0 || {};
-  const returnPending = false;
-  const unread = {}, allowedOut = {};
-  await Promise.all(Object.keys(allowed).slice(0, 40).map(async card => {
-    const c = await fb(env, `chats/${id}__${card}`) || {};
-    allowedOut[ref(card)] = allowed[card];
-    unread[ref(card)] = msgsOf(c).filter(m => m.from === "v" && String(m.time) > String(c.readS || "")).length;
-  }));
-  const fanCards = Object.keys(S.fans || {}).slice(0, 300);
-  const invs = (await Promise.all(fanCards.map(async c => { const p = await fb(env, `cards/${c}/investor`); if (!p || !(p.name || p.company)) return null;
-    const ch = await fb(env, `chats/${id}__${c}`) || {}, msgs = msgsOf(ch);
-    const viewed = Object.keys((S.views || {})[c] || {}).map(k => S.products && S.products[k] ? (cleanProduct(S.products[k]).nameEn || cleanProduct(S.products[k]).nameAr) : "").filter(Boolean);
-    return { ref: ref(c), ...cleanInvestor(p), viewed, tappedAt: S.fans[c], unread: msgs.filter(m => m.from === "v" && String(m.time) > String(ch.readS || "")).length, last: msgs.length ? msgs[msgs.length - 1].time : "" }; }))).filter(Boolean)
-    .sort((a, b) => String(b.last || b.tappedAt).localeCompare(String(a.last || a.tappedAt)));
-  invs.forEach(x => { delete allowedOut[x.ref]; delete unread[x.ref]; });           // investors get their own list
-  // ---- likely buyers: ranked from what LiwaLoop already knows (taps, return visits at the station, chats, investor accounts) ----
-  const nowT = Date.now(), invRefs = new Set(invs.map(x => x.ref));
-  const recentFans = Object.entries(S.fans || {}).map(([c, t]) => [c, String(((S.returns || {})[c] || {}).last || t)]).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 60);
-  const leads = (await Promise.all(recentFans.map(async ([c, last]) => {
-    const r = ref(c), visits = 1 + (((S.returns || {})[c] || {}).n || 0);
-    const [savedAll, ch] = await Promise.all([fb(env, `cards/${c}/saved`), allowed[c] ? fb(env, `chats/${id}__${c}`) : null]);
-    const others = Math.max(0, Object.keys(savedAll || {}).length - 1), wrote = msgsOf(ch || {}).filter(m => m.from === "v").length;
-    const hrs = (nowT - Date.parse(last + "Z")) / 36e5, investor = invRefs.has(r);
-    const why = []; let score = 0;
-    if (investor) { score += 50; why.push("investor"); }
-    if (visits >= 2) { score += Math.min(40, 15 * (visits - 1)); why.push("visits:" + visits); }
-    if (wrote) { score += 25; why.push("wrote:" + wrote); } else if (allowed[c]) { score += 12; why.push("chat"); }
-    if (hrs <= 24) { score += 15; why.push("today"); } else if (hrs <= 72) { score += 8; why.push("recent"); }
-    if (others >= 3) { score += 5; why.push("shopper:" + others); }
-    return { ref: r, score, level: score >= 45 ? "hot" : score >= 20 ? "warm" : "browsing", why, visits, last, investor, chat: !!allowed[c] || investor };
-  }))).sort((a, b) => b.score - a.score || b.last.localeCompare(a.last)).slice(0, 25);
-  return { id, email: S.email || "", station: S.station || "", returnPending, profile: cleanProfile(S.profile), investors: invs, leads, aiLeads: S.aiLeads || null,
-           products: Object.fromEntries(Object.entries(S.products || {}).map(([k, p]) => [k, { ...cleanProduct(p), tags: Object.fromEntries(Object.keys((p && p.tags) || {}).slice(0, 10).map(u => [u, true])) }])),
-           fans: Object.keys(S.fans || {}).length,
-           taps: tapsOf(S).map(x => ({ card: ref(x.card), time: x.time })), allowed: allowedOut, unread, metrics: metricsOf(S),
-           contacts: contactsOf(S), contactsAI: S.contactsAI || null,
-           pro: sellerPro(env, id, S), demo: isDemoSeller(id, S), coach: S.coach || null, subAsked: !!(await fb(env, `subRequests/seller_${id}`)) };
+  const S0 = await fb(env, `sellers/${id}`);
+  const S = S0 && typeof S0 === "object" ? S0 : {};
+  const prods = await safe("products", () => Object.fromEntries(Object.entries(S.products && typeof S.products === "object" ? S.products : {})
+    .filter(([, p]) => p && typeof p === "object").map(([k, p]) => [k, { ...cleanProduct(p), tags: Object.fromEntries(Object.keys((p && p.tags) || {}).slice(0, 10).map(u => [u, true])) }])), {});
+  return { id, email: S.email || "", station: typeof S.station === "string" ? S.station : "", returnPending: false,
+           profile: await safe("profile", () => cleanProfile(S.profile && typeof S.profile === "object" ? S.profile : {}), cleanProfile({})),
+           investors: [], leads: [], aiLeads: null, products: prods,
+           fans: await safe("fans", () => Object.keys(S.fans || {}).length, 0),
+           taps: await safe("taps", () => tapsOf(S).map(x => ({ card: ref(x.card), time: x.time })), []), allowed: {}, unread: {},
+           metrics: await safe("metrics", () => metricsOf(S), null),
+           contacts: await safe("contacts", () => contactsOf(S), []), contactsAI: S.contactsAI || null,
+           pro: await safe("pro", () => sellerPro(env, id, S), false), demo: await safe("demo", () => isDemoSeller(id, S), false), coach: S.coach || null,
+           subAsked: await safe("sub", async () => !!(await fb(env, `subRequests/seller_${id}`)), false) };
 };
 A["s.profile"] = async (env, b, req) => {
   const id = await who(env, req, "s"), p = b.profile || {};
@@ -1109,7 +1087,7 @@ export default {
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 500;
       if (!(e instanceof ApiError)) console.log("error", e && e.stack);
-      return json({ ok: false, error: e instanceof ApiError ? e.code : "server" }, status, cors);
+      return json({ ok: false, error: e instanceof ApiError ? e.code : "server", ...(e instanceof ApiError ? {} : { detail: String((e && e.name) || "Error") + ": " + String((e && e.message) || "").slice(0, 140) }) }, status, cors);
     }
   },
 };
