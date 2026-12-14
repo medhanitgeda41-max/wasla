@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<div id="demoBar" class="hidden" style="background:#FFC93C;text-align:center;padding:6px;font-weight:600">Demo: you can make QR codes, mark them sold and print. Blocking and banning need the station controller code.</div>
+<div id="demoBar" class="hidden" style="background:#FFC93C;text-align:center;padding:6px;font-weight:600">Demo: everything works here. Seller emails are hidden.</div>
 <header><b>Wasla</b><span>Station controller</span><button class="ghost sm hidden" id="outBtn" onclick="logout()">Log out</button></header>
 <main>
   <div class="box" id="loginBox" style="max-width:440px;margin:40px auto">
@@ -140,9 +140,9 @@ function draw(d) {
     || `<p class="muted">No available stations. Press “Make a new station QR code”.</p>`;
   $("frauds").innerHTML = F.map(f => `<div class="fr"><b>🚨 ${esc(f.station)}</b> · <span class="muted">${esc(String(f.time || "").replace("T", " ").slice(0, 16))}</span><br>
       ${esc((f.attacker && (f.attacker.name || f.attacker.email)) || "Someone")} tried to connect this station, but it belongs to ${esc((f.owner && (f.owner.name || f.owner.email)) || "another seller")}${f.tries > 1 ? ` (${f.tries} tries)` : ""}.
-      ${f.status === "new" ? `<div class="row" style="margin-top:6px">${DEMO ? "" : `<button class="red sm" onclick="fraud('${esc(f.id)}','ban')">Ban account</button>`}<button class="ghost sm" onclick="fraud('${esc(f.id)}','checked')">OK, checked</button></div>` : `<div class="muted">${f.status === "banned" ? "Account banned" : "Checked"}</div>`}</div>`).join("")
+      ${f.status === "new" ? `<div class="row" style="margin-top:6px"><button class="red sm" onclick="fraud('${esc(f.id)}','ban')">Ban account</button><button class="ghost sm" onclick="fraud('${esc(f.id)}','checked')">OK, checked</button></div>` : `<div class="muted">${f.status === "banned" ? "Account banned" : "Checked"}</div>`}</div>`).join("")
     || `<p class="muted" style="margin:0">✅ No fraud detected.</p>`;
-  $("blocked").innerHTML = bl.map(x => `<li><span><b>${esc(x.id)}</b> <span class="muted">${esc(x.blockReason || "")}</span></span>${DEMO ? "" : `<button class="ghost sm" onclick="unblock('${esc(x.id)}')">Unblock</button>`}</li>`).join("");
+  $("blocked").innerHTML = bl.map(x => `<li><span><b>${esc(x.id)}</b> <span class="muted">${esc(x.blockReason || "")}</span></span><button class="ghost sm" onclick="unblock('${esc(x.id)}')">Unblock</button></li>`).join("");
   $("sold").innerHTML = sold.map(x => `<li><b>${esc(x.id)}</b><span class="muted">${x.seller ? "connected" : "not connected yet"}</span></li>`).join("") || `<li class="muted">None yet.</li>`;
   $("soldN").textContent = sold.length;
 }
