@@ -311,8 +311,8 @@
   body.leadmode .heroGrid, body.leadmode .about, body.leadmode .tabs, body.leadmode #investor { display:none !important; }
   select { width:100%; padding:12px; border-radius:10px; border:1px solid var(--thread, #D8DED9); font:inherit; background:#fff; } body.leadmode .hero { padding-bottom:12px; }
 
-  .snav { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px; margin-bottom:14px; }
-  .snav button { background:transparent; color:var(--muted); border:0; border-radius:10px; padding:10px 4px; font-weight:700; font-size:14px; margin:0; }
+  .snav { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px; margin-bottom:14px; }
+  .snav button { background:transparent; color:var(--muted); border:0; border-radius:10px; padding:10px 2px; font-weight:700; font-size:13px; margin:0; }
   .snav button.on { background:var(--madder); color:#fff; }
   .nfcsheet { position:fixed; inset:0; background:rgba(10,30,24,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:60; }
   .bubble { padding:10px 14px; border-radius:14px; margin:6px 0; max-width:88%; line-height:1.45; white-space:pre-line; }
@@ -348,6 +348,40 @@
   @media (prefers-reduced-motion:reduce) { #vMic.rec { animation:none; } }
   .vlangs { display:flex; flex-direction:column; gap:12px; align-items:center; padding:20px; }
   .vlangs button { width:240px; font-size:20px; padding:16px; }
+  /* ===== NFC sticker page: <site>/?shop=<seller id> ===== */
+  #tagPage { max-width:560px; margin:0 auto; padding:0 0 30px; }
+  .tg-hero { position:relative; border-radius:0 0 26px 26px; overflow:hidden; background:#1E2541; color:#fff; }
+  .tg-hero img { width:100%; height:230px; object-fit:cover; display:block; }
+  .tg-hero .tg-fade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(30,37,65,0) 35%, rgba(30,37,65,.92)); }
+  .tg-hero .tg-name { position:absolute; left:18px; right:18px; bottom:16px; }
+  .tg-hero.nophoto { padding:34px 18px 20px; } .tg-hero.nophoto .tg-name { position:static; }
+  .tg-name h1 { margin:0; font:700 28px/1.15 "Reem Kufi","Readex Pro",sans-serif; color:#fff; }
+  .tg-place { display:inline-flex; gap:6px; align-items:center; margin-top:8px; padding:5px 12px; border-radius:20px; background:rgba(255,255,255,.16); color:#fff; text-decoration:none; font-size:14px; }
+  .tg-about { padding:14px 18px 0; font-size:16px; color:#2B1D14; margin:0; }
+  .tg-acts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:16px 18px 4px; }
+  .tg-acts a { display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 4px; border-radius:16px; text-decoration:none; color:#fff; font-weight:600; font-size:15px; }
+  .tg-acts a span { font-size:24px; }
+  .tg-wa { background:#1F8F4E; } .tg-call { background:#1E2541; } .tg-mail { background:#9B2A1F; }
+  .tg-h { margin:22px 18px 8px; font:600 18px "Reem Kufi","Readex Pro",sans-serif; color:#2B1D14; }
+  .tg-prods { display:flex; gap:10px; overflow-x:auto; padding:0 18px 6px; scroll-snap-type:x mandatory; }
+  .tg-prod { flex:0 0 150px; scroll-snap-align:start; background:#fff; border:1px solid #E6D8C0; border-radius:16px; overflow:hidden; }
+  .tg-prod img, .tg-prod .tg-noimg { width:100%; height:110px; object-fit:cover; display:block; background:#F1E6D2; }
+  .tg-prod .tg-noimg { display:flex; align-items:center; justify-content:center; font-size:34px; }
+  .tg-prod b { display:block; padding:8px 10px 0; font-size:15px; color:#2B1D14; }
+  .tg-prod i { display:block; padding:2px 10px 10px; font-style:normal; color:#9B2A1F; font-weight:600; font-size:14px; }
+  .tg-chat { margin:22px 12px 0; background:#fff; border:1px solid #E6D8C0; border-radius:22px; padding:14px; }
+  .tg-chat h2 { margin:0 0 10px; font:600 18px "Reem Kufi","Readex Pro",sans-serif; color:#2B1D14; }
+  .tg-msgs { display:flex; flex-direction:column; gap:8px; }
+  .tg-m { max-width:88%; padding:10px 13px; border-radius:16px; font-size:16px; line-height:1.5; white-space:pre-wrap; }
+  .tg-m.ai { background:#F6EFE3; color:#2B1D14; align-self:flex-start; }
+  .tg-m.me { background:#1E2541; color:#fff; align-self:flex-end; }
+  .tg-chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .tg-chips button { margin:0; padding:9px 13px; font-size:14px; border-radius:20px; background:#FBF4E8; color:#7A1F17; border:1px solid #E6D8C0; }
+  .tg-ask { display:flex; gap:8px; margin-top:8px; } .tg-ask input { flex:1; } .tg-ask button { margin:0; padding:0 18px; }
+  .tg-foot { text-align:center; color:#6E5E4E; font-size:13px; margin-top:18px; }
+  .sprod { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #E6D8C0; border-radius:16px; padding:12px; margin-bottom:10px; }
+  .sprodText { flex:1; min-width:0; } .sprodText b { font-size:17px; }
+  .sprod img, .sprodNo { width:88px; height:88px; border-radius:12px; object-fit:cover; flex:none; background:#F1E6D2; display:flex; align-items:center; justify-content:center; font-size:30px; }
 </style>
 </head>
 <body>
@@ -381,27 +415,19 @@
 
   <!-- ================= SELLER ================= -->
   <section id="seller">
-    <div class="box vcard">
-      <h2>🎙️ <span data-t="vTitle"></span></h2>
-      <p class="muted" data-t="vHelp"></p>
-      <div class="row" style="justify-content:center"><button onclick="vOpen()" data-t="vStart"></button></div>
-    </div>
-
     <div id="sLogin" class="box">
       <h2 data-t="sLoginTitle"></h2>
-      <label data-t="emailOrId"></label><input id="sId" type="email" placeholder="name@email.com" autocomplete="username">
+      <label>Username</label><input id="sId" autocapitalize="none" placeholder="umahmed" autocomplete="username">
       <label data-t="password"></label><input id="sPass" type="password" autocomplete="current-password">
       <div class="row"><button onclick="sellerLogin()" data-t="login"></button></div>
       <div class="msg" id="sMsg"></div>
     </div>
 
-    <div id="sRegister" class="box" style="display:none">
+    <div id="sRegister" class="box">
       <h2 data-t="regTitle"></h2>
-      <p class="muted" data-t="regHelp"></p>
       <div id="regFields">
-        <label data-t="email"></label><input id="rEmail" type="email" placeholder="name@email.com" autocomplete="email">
+        <label>Username</label><input id="rUser" autocomplete="username" autocapitalize="none" placeholder="umahmed">
         <label data-t="newPassword"></label><input id="rPass" type="password" autocomplete="new-password">
-        <label data-t="shopName"></label><input id="rName" placeholder="Um Ahmed's Honey / عسل أم أحمد">
         <div class="row"><button onclick="sellerRegister()" data-t="register"></button></div>
       </div>
       <div class="msg" id="rMsg"></div>
@@ -412,6 +438,7 @@
         <button type="button" data-go="profile" onclick="showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
         <button type="button" data-go="products" onclick="showSec('products')">📦 <span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
         <button type="button" data-go="investors" onclick="showSec('investors')">📇 <span class="lx" data-en="Contacts" data-ar="جهات الاتصال"></span> <span id="navBadge"></span></button>
+        <button type="button" data-go="station" onclick="showSec('station')">📊 <span class="lx" data-en="Station" data-ar="الجهاز"></span></button>
       </nav>
       <div id="sNewMsgs" class="hidden" role="button" tabindex="0" onclick="openFirstUnread()" style="background:#7a2a1f;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:700;cursor:pointer"></div>
       <!-- assistant: removed from the simple version -->
@@ -436,24 +463,26 @@
       </div>
 
       <!-- stats + station -->
-      <div class="box" data-sec="profile"><h2 data-t="sStats"></h2>
+      <div class="box hidden" id="stationAsk" style="border:2px solid #2F6B4A;text-align:center">
+        <h2>📟 Do you have a Wasla station?</h2><p class="muted">Connect it now with the ID on its back (ST + 6 numbers), or skip and do it later here.</p>
+        <div class="row" style="justify-content:center"><button class="ghost" onclick="$('stationAsk').classList.add('hidden');showSec('profile')">Skip for now</button></div></div>
+      <div class="box" data-sec="station"><h2 data-t="sStats"></h2>
         <div class="stats">
           <div class="stat"><b id="sFans">0</b><span data-t="statFans"></span></div>
           <div class="stat"><b id="sToday">0</b><span data-t="statToday"></span></div>
           <div class="stat"><b id="sAllowed">0</b><span data-t="statAllowed"></span></div>
         </div>
-        <div id="sMetrics" class="hidden"></div>
+        <div id="sMetrics"></div>
         <p><span data-t="yourStation"></span> <b id="sStation">-</b> · <span class="muted" id="sWhoAmI"></span></p>
         <div id="tapLinkBox" class="hidden"></div>
         <div id="hasStation" class="row hidden" style="margin-top:0"><button class="red" onclick="unpairStation()" data-t="returnBtn"></button><button class="ghost" onclick="reportStation()">🚨 <span data-t="reportBtn"></span></button></div>
         <div class="msg" id="stMsg0"></div>
         <div id="sTaps" class="hidden"></div>
-        <div class="row"><button class="light" onclick="loadSeller()" data-t="refresh"></button>
-          <button class="ghost" onclick="logout()" data-t="logout"></button></div>
+        <div class="row"><button class="light" onclick="loadSeller()" data-t="refresh"></button></div>
       </div>
 
       <!-- AI festival coach (Pro) -->
-      <div class="box coach" id="sCoach" data-sec="investors"></div>
+      <div class="box coach" id="sCoach" data-sec="investors" style="display:none"></div>
 
       <!-- messages -->
       <div class="box hidden" id="oldPeopleBox"><h2>🤝 <span class="lx" data-en="Connected investors" data-ar="المستثمرون المتصلون"></span> <span id="msgBadge"></span></h2>
@@ -470,40 +499,29 @@
         <div id="sContacts"></div></div>
 
       <!-- profile -->
-      <div class="box vcard" data-sec="profile"><div class="row" style="justify-content:center"><button onclick="vOpen()" data-t="vTalk"></button></div></div>
-      <div class="box" data-sec="profile"><h2 data-t="sProfile"></h2>
-        <p class="hint" data-t="eitherLang"></p>
-        <div class="two"><div><label data-t="nameEn"></label><input id="pNameEn"></div>
-                         <div><label data-t="nameAr"></label><input id="pNameAr" dir="rtl"></div></div>
-        <div class="two"><div><label data-t="aboutEn"></label><textarea id="pAboutEn"></textarea></div>
-                         <div><label data-t="aboutAr"></label><textarea id="pAboutAr" dir="rtl"></textarea></div></div>
-        <div class="two"><div><label data-t="placeEn"></label><input id="pPlaceEn" readonly tabindex="-1" style="background:#f3ede3"></div>
-                         <div><label data-t="placeAr"></label><input id="pPlaceAr" dir="rtl" readonly tabindex="-1" style="background:#f3ede3"></div></div>
-        <div class="row"><button class="ghost" onclick="profileGPS()" data-t="useGps"></button></div>
-        <label data-t="whatsapp"></label><input id="pWa" placeholder="971501234567" inputmode="numeric">
-        <label class="lx" data-en="Contact email (shown to investors and on your station; empty = your account email)" data-ar="بريد التواصل (يظهر للمستثمرين وعلى جهازك؛ فارغ = بريد حسابك)"></label><input id="pCEmail" type="email" placeholder="hello@yourshop.ae">
-        <label data-t="website"></label><input id="pWeb" placeholder="https://..." inputmode="url">
-        <label id="pLinksL">Other links (Instagram, online shop, menu, Google Maps), one per line</label><textarea id="pLinks" rows="3" placeholder="https://instagram.com/..."></textarea>
-        <div class="hint" id="pLinksH">The AI reads your links to match you with the right investors and buyers.</div>
-        <label class="lx" data-en="Shop photo" data-ar="صورة المتجر"></label>
+      <div class="box" data-sec="profile">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" data-t="sProfile"></h2><button class="ghost" style="margin:0" onclick="logout()" data-t="logout"></button></div>
+        <label for="pNameEn">Full name</label><input id="pNameEn" autocomplete="name">
+        <label for="pPlaceEn">Business location</label><input id="pPlaceEn" placeholder="Liwa, Al Dhafra">
+        <div class="row" style="margin-top:6px"><button class="ghost" style="margin:0" onclick="profileGPS()">📍 Use my location</button></div>
+        <label for="pCEmail">Business email address</label><input id="pCEmail" type="email" placeholder="name@email.com" autocomplete="email">
+        <label for="pWa">WhatsApp number</label><input id="pWa" placeholder="971501234567" inputmode="numeric">
+        <label>Shop photo</label>
         <div class="drops" style="grid-template-columns:1fr"><label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');profPhoto((event.dataTransfer.files||[])[0])">
           <input type="file" accept="image/*" class="hidden" onchange="profPhoto(this.files[0]);this.value=''"><div class="dropIn" id="ppIn"></div></label></div>
         <input type="hidden" id="pPhoto">
-        <label class="lx" data-en="Your story / history (how you started, your family, what makes you special)" data-ar="قصتك / تاريخك (كيف بدأت، عائلتك، ما يميزك)"></label>
-        <div class="two"><div><textarea id="pStoryEn" rows="4" placeholder="English"></textarea></div><div><textarea id="pStoryAr" rows="4" dir="rtl" placeholder="العربية"></textarea></div></div>
-        <label class="lx" data-en="Photo gallery (your farm, workshop, stall, team)" data-ar="معرض الصور (مزرعتك، ورشتك، كشكك، فريقك)"></label>
-        <div id="pGallery" class="mgrid"></div>
-        <label class="lx" data-en="Videos" data-ar="الفيديوهات"></label>
+        <label>Description video</label>
         <div id="pVidList" class="mgrid"></div>
-        <label class="lx" for="pVideos" style="font-weight:500;font-size:14px" data-en="Or paste YouTube, Instagram or TikTok links, one per line" data-ar="أو الصق روابط يوتيوب أو إنستغرام أو تيك توك، رابط في كل سطر"></label>
-        <textarea id="pVideos" rows="2" placeholder="https://youtube.com/watch?v=..."></textarea>
+        <label for="pAboutEn">Small business description</label><textarea id="pAboutEn" rows="3" placeholder="What you sell and what makes it special"></textarea>
         <div class="msg" id="pMediaMsg"></div>
         <div class="row"><button onclick="saveProfile()" data-t="save"></button></div>
         <div class="msg" id="pMsg"></div>
+        <div style="display:none"><input id="pNameAr"><textarea id="pAboutAr"></textarea><input id="pPlaceAr"><input id="pWeb"><span id="pLinksL"></span><textarea id="pLinks"></textarea><span id="pLinksH"></span>
+          <textarea id="pStoryEn"></textarea><textarea id="pStoryAr"></textarea><div id="pGallery"></div><textarea id="pVideos"></textarea></div>
       </div>
 
       <!-- connect the station: at the bottom, after the profile -->
-      <div class="box hidden" id="noStationBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
+      <div class="box hidden" id="noStationBox" data-sec="station" style="border:2px solid var(--saffron,#C9963F)">
         <h2>📟 <span class="lx" data-en="Connect your station" data-ar="اربط جهازك"></span></h2>
         <label for="lCode" data-t="stationId"></label><input id="lCode" maxlength="12" autocapitalize="characters" placeholder="ST482913" style="font-size:20px;letter-spacing:2px">
         <div class="hint" data-t="stationHelp"></div>
@@ -513,7 +531,7 @@
 
       <!-- products -->
       <div class="box" data-sec="products"><h2>📦 <span class="lx" data-en="Products and services" data-ar="المنتجات والخدمات"></span></h2>
-        <p class="muted lx" data-en="Add what you sell. Stick one NFC sticker from the box under each product and write its link with “📲 Write NFC tag” (iPhone: copy the link and write it with the free NFC Tools app). Then investors tap the product on your station or with their phone to see it and ask the AI." data-ar="أضف ما تبيعه. ألصق ملصق NFC من العلبة أسفل كل منتج واكتب رابطه بزر «📲 اكتب ملصق NFC» (آيفون: انسخ الرابط واكتبه بتطبيق NFC Tools المجاني). بعدها يلمس المستثمرون المنتج على جهازك أو بهاتفهم ليروه ويسألوا الذكاء الاصطناعي."></p>
+        
         <div id="prodListView">
           <button id="addProdBtn" onclick="openAddProduct()" style="width:100%;padding:14px;font-size:17px;margin:4px 0 12px">➕ <span class="lx" data-en="Add product" data-ar="أضف منتجاً"></span></button>
           <div id="sProductList"></div>
@@ -521,21 +539,18 @@
         <div id="prodAddView" class="hidden">
           <div id="addStep1">
         <h3 style="margin-top:0">➕ <span class="lx" data-en="Add a product" data-ar="أضف منتجاً"></span></h3>
-        <label for="nType" class="lx" data-en="Type" data-ar="النوع"></label>
-        <select id="nType"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
-        <p class="hint" data-t="eitherLang"></p>
-        <div class="two"><div><label data-t="nameEn"></label><input id="nNameEn"></div>
-                         <div><label data-t="nameAr"></label><input id="nNameAr" dir="rtl"></div></div>
-        <div class="two"><div><label data-t="descEn"></label><input id="nDescEn"></div>
-                         <div><label data-t="descAr"></label><input id="nDescAr" dir="rtl"></div></div>
-        <div class="two"><div><label data-t="price"></label><input id="nPrice" inputmode="decimal" placeholder="optional"></div>
-                         <div><label data-t="size"></label><input id="nSize" placeholder="500 g"></div></div>
-        <div class="drops">
+        <label for="nType" class="lx hidden" data-en="Type" data-ar="النوع"></label>
+        <select id="nType" class="hidden"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
+        <label for="nNameEn">Product name</label><input id="nNameEn" placeholder="Sidr honey">
+        <label for="nDescEn">Product description</label><textarea id="nDescEn" rows="3" placeholder="What it is, how it is made, price"></textarea>
+        <label>Product photo</label>
+        <div style="display:none"><input id="nNameAr"><input id="nDescAr"><input id="nPrice"><input id="nSize"></div>
+        <div class="drops" style="grid-template-columns:1fr">
           <label class="drop" id="dPhoto" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'photo')">
             <input type="file" accept="image/*" class="hidden" onchange="pickMedia(this,'photo')">
             <div class="dropIn" id="dPhotoIn"></div>
           </label>
-          <label class="drop" id="dVideo" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'video')">
+          <label class="drop" id="dVideo" style="display:none" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'video')">
             <input type="file" accept="video/*" class="hidden" onchange="pickMedia(this,'video')">
             <div class="dropIn" id="dVideoIn"></div>
           </label>
@@ -628,7 +643,7 @@ const T = {
    sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
    eitherLang:"Fill in English, Arabic or both. One is enough.",
    nameEn:"Name (English)", nameAr:"Name (Arabic)", aboutEn:"About (English)", aboutAr:"About (Arabic)",
-   vTitle:"Set up your shop by talking", vHelp:"No forms. Talk to Wasla in English, العربية or हिन्दी: it signs you up, writes your shop page and adds your products.", vStart:"🎤 Start talking", vTalk:"🎙️ Tell Wasla about your shop and products", useGps:"📍 Use my location",
+   vTitle:"Set up your shop by talking", vHelp:"No forms. Talk to Wasla in English, العربية or हिन्दी: it signs you up, writes your shop page and adds your products.", vStart:"🎤 Start talking", vTalk:"🎙️ Tell Wasla about your shop and products", useGps:"📍 Use my location", nfcH:"Your NFC sticker link", nfcHelp:"Write this one link on all your NFC stickers (NFC Tools → Write → Add a record → URL). Anyone who taps a product sees your shop, contacts and the AI chat.", nfcCopy:"📋 Copy link", nfcOpen:"👀 See the page",
    placeEn:"Location (English)", placeAr:"Location (Arabic)", whatsapp:"WhatsApp number (with 971, no +)",
    website:"Website link (optional)", photo:"Photo link (optional)", save:"Save", saved:"Saved ✓", sProducts:"Your products", addProduct:"Add a product",
    descEn:"Description (English)", descAr:"Description (Arabic)", price:"Price (AED)", size:"Size",
@@ -682,7 +697,7 @@ const T = {
    sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
    eitherLang:"اكتب بالعربية أو الإنجليزية أو الاثنتين. لغة واحدة تكفي.",
    nameEn:"الاسم (إنجليزي)", nameAr:"الاسم (عربي)", aboutEn:"نبذة (إنجليزي)", aboutAr:"نبذة (عربي)",
-   vTitle:"جهّز متجرك بالكلام", vHelp:"بدون استمارات. تكلم مع وصلة بالعربية أو English أو हिन्दी: تسجّلك وتكتب صفحة متجرك وتضيف منتجاتك.", vStart:"🎤 ابدأ الكلام", vTalk:"🎙️ أخبر وصلة عن متجرك ومنتجاتك", useGps:"📍 استخدم موقعي",
+   vTitle:"جهّز متجرك بالكلام", vHelp:"بدون استمارات. تكلم مع وصلة بالعربية أو English أو हिन्दी: تسجّلك وتكتب صفحة متجرك وتضيف منتجاتك.", vStart:"🎤 ابدأ الكلام", vTalk:"🎙️ أخبر وصلة عن متجرك ومنتجاتك", useGps:"📍 استخدم موقعي", nfcH:"رابط ملصق NFC الخاص بك", nfcHelp:"اكتب هذا الرابط الواحد على كل ملصقات NFC (NFC Tools ← Write ← Add a record ← URL). من يلمس منتجك يرى متجرك ووسائل التواصل ومحادثة الذكاء الاصطناعي.", nfcCopy:"📋 انسخ الرابط", nfcOpen:"👀 شاهد الصفحة",
    placeEn:"الموقع (إنجليزي)", placeAr:"الموقع (عربي)", whatsapp:"رقم واتساب (يبدأ بـ 971 بدون +)",
    website:"رابط الموقع الإلكتروني (اختياري)", photo:"رابط صورة (اختياري)", save:"حفظ", saved:"تم الحفظ ✓", sProducts:"منتجاتك", addProduct:"إضافة منتج",
    descEn:"الوصف (إنجليزي)", descAr:"الوصف (عربي)", price:"السعر (درهم)", size:"الحجم",
@@ -932,17 +947,17 @@ function setBorrowed(yes) {
   $("noStation").classList.toggle("hidden", yes);
 }
 async function sellerRegister() {
-  const email = $("rEmail").value.trim().toLowerCase(), password = $("rPass").value, name = $("rName").value.trim();
-  if (!validEmail(email)) return $("rMsg").textContent = t("errEmail");
+  const username = $("rUser").value.trim().toLowerCase(), password = $("rPass").value;
+  if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) return $("rMsg").textContent = "Username: at least 3 letters or numbers (no spaces).";
   if (password.length < 8) return $("rMsg").textContent = t("errPassShort");
-  try { const r = await api("s.register", { email, password, name }); $("rMsg").textContent = ""; $("rPass").value = ""; startSellerSession(r);
-    try { localStorage.setItem("sSec", "profile"); } catch (e) {}
-    setTimeout(() => { showSec("profile"); const box = document.querySelector('[data-sec="profile"]'); if (box && !$("welcomeBox")) box.insertAdjacentHTML("beforebegin", `<div id="welcomeBox" class="box" style="border:2px solid var(--madder,#1D5A44)"><b>🎉 ${tt("Your account is ready!", "حسابك جاهز!")}</b><p style="margin:6px 0 0">${tt("1. Fill in your profile below and press Save.  2. Then connect your station at the bottom with the ID on its back.", "1. املأ ملفك بالأسفل واضغط حفظ.  2. ثم اربط جهازك في الأسفل بالرقم المكتوب على ظهره.")}</p></div>`); }, 600); }
-  catch (e) { $("rMsg").textContent = errText(e); }
+  try { const r = await api("s.register", { username, password }); $("rMsg").textContent = ""; $("rPass").value = ""; startSellerSession(r);
+    setTimeout(() => { showSec("station"); $("stationAsk").classList.remove("hidden"); }, 400); }
+  catch (e) { $("rMsg").textContent = e.code === "exists" ? "This username is taken. Try another one." : errText(e); }
 }
 
 let sellerData = null, sellerHome = null;
 async function loadSeller() {
+  try { if ($("nfcLink") && session && session.id) $("nfcLink").value = tagLink(session.id); } catch (e) {}
   let S;
   try { S = sellerHome = await api("s.home", {}, tok()); if ($("loadErr")) $("loadErr").remove(); }
   catch (e) {
@@ -962,7 +977,7 @@ async function loadSeller() {
   $("sStation").textContent = S.station || "-";
   $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
   const hasProfile = !!((S.profile || {}).nameEn || (S.profile || {}).nameAr);
-  $("noStationBox").classList.toggle("hidden", !!S.station || !hasProfile || (localStorage.getItem("sSec") || "profile") !== "profile");
+  $("noStationBox").classList.toggle("hidden", !!S.station || (localStorage.getItem("sSec") || "profile") !== "station");
   if (!S.station && !$("lCode").value) { let pid = ""; try { pid = localStorage.getItem("pairId") || ""; } catch (e) {} if (pid) $("lCode").value = "ST" + pid; }
   drawTapLink(S.station);
   $("stMsg").textContent = S.returnPending ? t("pendingReturn") : "";
@@ -1056,8 +1071,7 @@ async function saveProfile() {
   if (profile.links.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
   profile.links = profile.links.map(safeLink);
   try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`;
-    await loadSeller();
-    if (sellerHome && !sellerHome.station) { $("pMsg").innerHTML += `<br><b>📟 ${tt("Now connect your station below.", "الآن اربط جهازك بالأسفل.")}</b>`; $("noStationBox").classList.remove("hidden"); $("noStationBox").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("lCode").focus(), 500); } }
+    await loadSeller(); }
   catch (e) { $("pMsg").textContent = errText(e); }
 }
 // simple numbers from the station's ultrasonic sensor + saves
@@ -1069,7 +1083,8 @@ function renderMetrics(M) {
                  : { h: "Today at your stall", near: "people passed close", stops: "stopped (3 s+)", stay: "average stay", saves: "saved your shop", pct: "of people who stopped saved you", busy: "busiest hour", week: "Last 7 days", none: "No sensor data yet. Make sure your station is on.", sec: "s" };
   const max = Math.max(1, ...M.week.map(d => d.stops));
   const hr = h => h == null ? "–" : `${h}:00–${(h + 1) % 24}:00`;
-  el.innerHTML = `<h3 style="margin-top:12px">📊 ${L.h}</h3>
+  const sum = T.near || T.stops ? `${T.near} people passed your stall today and ${T.stops} stopped to look${T.stops ? ` (about ${T.avgStaySec} seconds each)` : ""}.${T.busiestHour != null ? ` Your busiest time was ${hr(T.busiestHour)}.` : ""}` : "";
+  el.innerHTML = `${sum ? `<p style="background:#EEF7EF;border-radius:12px;padding:10px 12px;margin:10px 0 0">🧠 ${sum}</p>` : ""}<h3 style="margin-top:12px">📊 ${L.h}</h3>
     ${T.near || T.stops ? `<div class="stats">
       <div class="stat"><b>${T.near}</b><span>👣 ${L.near}</span></div>
       <div class="stat"><b>${T.stops}</b><span>🧍 ${L.stops}</span></div>
@@ -1106,24 +1121,13 @@ async function showQuestions(pk) {
   } catch (e) { $("qSum").innerHTML = `<p class="msg">${esc(errText(e))}</p>`; }
 }
 function renderSellerProducts(products) {
-  let html = "";
-  for (const [key, pr] of Object.entries(products || {})) {
-    html += `<div class="product">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : ""}<div style="flex:1">${pr.video ? `<span class="pill2" style="margin-inline-end:4px">🎬 ${tt("Video", "فيديو")}</span>` : ""}
-      <span class="pill2">${pr.type === "service" ? "🛠️ " + tt("Service", "خدمة") : "📦 " + tt("Product", "منتج")}</span>
-      <b>${esc(pick(pr, "name"))}</b>${pr.price ? ` · ${esc(pr.price)} ${t("aed")}` : ""} ${pr.size ? "· " + esc(pr.size) : ""}
-      <div class="muted">${esc(pick(pr, "desc"))}</div>
-      ${Object.keys(pr.tags || {}).length ? `<div style="font-size:14px;margin-top:4px">🏷️ ${Object.keys(pr.tags).length} ${tt("station tag(s)", "ملصق مرتبط")} ${Object.keys(pr.tags).map(u => `<button class="ghost" style="padding:2px 8px;font-size:12px;margin:0 2px" onclick="unlinkTag('${esc(u)}')" title="${esc(u)}">✕ …${esc(u.slice(-4))}</button>`).join("")}</div>` : ""}
-      ${(() => { const n = ((sellerHome && sellerHome.qCounts) || {})[key] || 0; return `<button class="qbtn" onclick="showQuestions('${esc(key)}')">💬 <b>${n}</b> ${n === 1 ? tt("question asked by buyers", "سؤال من المشترين") : tt("questions asked by buyers", "أسئلة من المشترين")}${n ? " · " + tt("see what they ask", "شاهد ما يسألون") : ""}</button>`; })()}
-      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">
-        <button style="padding:6px 10px;font-size:13px" onclick="writeTag('${esc(key)}')">📲 ${tt("Write NFC tag", "اكتب ملصق NFC")}</button>
-        <button class="light" style="padding:6px 10px;font-size:13px" onclick="linkStationTag('${esc(key)}')">🏷️ ${tt("Link by tapping", "اربط باللمس")}</button>
-        <button class="light" style="padding:6px 10px;font-size:13px" onclick="copyText(prodLink('${esc(key)}'))">🔗 ${tt("Copy link", "انسخ الرابط")}</button>
-        <a class="btnlink" style="padding:6px 10px;font-size:13px" target="_blank" rel="noopener" href="${esc(prodLink(key))}">👁️ ${tt("Preview", "معاينة")}</a>
-        <button class="red" style="padding:6px 10px;font-size:13px" onclick="delProduct('${esc(key)}')">${t("del")}</button></div></div></div>`;
-  }
-  const gq = ((sellerHome && sellerHome.qCounts) || {})._general || 0;
-  if (gq) html += `<button class="qbtn" style="margin-top:4px" onclick="showQuestions('_general')">💬 <b>${gq}</b> ${tt("general questions at your stall (not about one product)", "أسئلة عامة في كشكك (ليست عن منتج واحد)")}</button>`;
-  $("sProductList").innerHTML = html || `<p class="muted" style="text-align:center">📦 ${tt("No products yet. Press “Add product”.", "لا توجد منتجات بعد. اضغط «أضف منتجاً».")}</p>`;
+  const html = Object.entries(products || {}).map(([key, pr]) => `<div class="sprod">
+      <div class="sprodText"><b>${esc(pick(pr, "name"))}</b>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <button style="margin:0;padding:8px 12px;font-size:14px" onclick="writeTag('${esc(key)}')">📲 Write NFC tag</button>
+          <button class="red" style="margin:0;padding:8px 12px;font-size:14px" onclick="if(confirm('Delete this product?'))delProduct('${esc(key)}')">🗑️ Delete</button></div></div>
+      ${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : `<div class="sprodNo">📦</div>`}</div>`).join("");
+  $("sProductList").innerHTML = html || `<p class="muted" style="text-align:center">📦 No products yet. Press “Add product”.</p>`;
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
@@ -1137,7 +1141,7 @@ async function addProduct() {
     await loadSeller();
     if (!key) { const ps = Object.entries((sellerHome && sellerHome.products) || {}).filter(([, p]) => (p.nameEn || "") === product.nameEn && (p.nameAr || "") === product.nameAr); key = ps.length ? ps[ps.length - 1][0] : ""; }
     ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize"].forEach(i => $(i).value = ""); VID_UNSAVED = ""; resetDrops(); $("nMsg").textContent = "";
-    showTagStep(key, product.nameEn || product.nameAr);
+    closeAddProduct();
   } catch (e) { $("nMsg").textContent = errText(e); }
 }
 // ---------- photo and video: tap the + box, or drop a file on it ----------
@@ -2257,8 +2261,9 @@ async function sendDraft(id) {
 function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be cleared.", "بدء تحليل جديد؟ سيُمسح الحالي."))) return; AG = { step: 0, picked: INV.sellers.slice(0, 6).map(s => s.id), results: {}, notes: {}, logs: {}, sent: {} }; saveAG(); drawStalls(); drawAgent(); }
 // ================= SELLER MENU: Profile / Products / Investors =================
 function showSec(name) {
-  if (!["profile", "products", "investors"].includes(name)) name = "profile";
-  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station || !((sellerHome.profile || {}).nameEn || (sellerHome.profile || {}).nameAr)))));
+  if (!["profile", "products", "investors", "station"].includes(name)) name = "profile";
+  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station))));
+  if (name !== "station" && $("stationAsk")) $("stationAsk").classList.add("hidden");
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   try { localStorage.setItem("sSec", name); } catch (e) {}
 }
@@ -2524,11 +2529,59 @@ try {
   if (session && session.type !== "seller") { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
   if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} } }
   else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
-  if (QS.get("ps") && QS.get("pk")) openProductPage();
+  if (QS.get("shop")) openTagPage();
+  else if (QS.get("ps") && QS.get("pk")) openProductPage();
   else if (QS.get("seller")) openSellerLink();
   else if (LEAD_Q) openLeadPage();
 } catch (e) { session = null; }
 setInterval(() => { if (session?.type === "seller" && !document.hidden) loadSeller().catch(() => {}); }, 60000);
+
+// ================= NFC STICKER PAGE: <site>/?shop=<seller id> =================
+// One link for all the seller's NFC stickers: the shop at the top, call / WhatsApp / email with a ready message, the products, and the AI chat at the bottom.
+let TAG = null, TCHAT = [];
+const tagLink = id => `${location.origin}${location.pathname}?shop=${encodeURIComponent(id)}`;
+async function openTagPage() {
+  document.body.classList.add("leadmode", "tagmode"); $("seller").classList.add("hidden");
+  const lp = $("leadPage"); lp.classList.remove("hidden"); lp.innerHTML = `<div class="box"><p>⏳</p></div>`;
+  try { TAG = await api("seller.page", { seller: QS.get("shop") }); drawTagPage(); }
+  catch (e) { lp.innerHTML = `<div class="box"><p>⚠️ ${tt("This shop was not found.", "لم يتم العثور على هذا المتجر.")}</p></div>`; }
+}
+function tagMsg() {
+  const nm = TAG.name;
+  return { wa: tt(`Hello ${nm}! I tapped your product on Wasla and I'd like to know more about your products. Thank you!`, `مرحباً ${nm}! لمست منتجك على وصلة وأود معرفة المزيد عن منتجاتكم. شكراً!`),
+           subject: tt(`Interested in your products: ${nm}`, `مهتم بمنتجاتكم: ${nm}`),
+           body: tt(`Hello ${nm},\n\nI found your products through Wasla and I'm interested in buying / working with you.\nCould you please send me more details (prices, quantities and delivery)?\n\nThank you,\n`, `مرحباً ${nm}،\n\nوجدت منتجاتكم عبر وصلة وأنا مهتم بالشراء / العمل معكم.\nهل يمكنكم إرسال تفاصيل أكثر (الأسعار والكميات والتوصيل)؟\n\nشكراً،\n`) };
+}
+function drawTagPage() {
+  const x = TAG, nm = lang === "ar" && x.nameAr ? x.nameAr : x.name, about = lang === "ar" && x.aboutAr ? x.aboutAr : x.about, m = tagMsg(), e = encodeURIComponent;
+  const map = x.place ? `https://www.google.com/maps/search/?api=1&query=${e(x.place)}` : "";
+  const acts = [x.whatsapp ? `<a class="tg-wa" href="https://wa.me/${esc(x.whatsapp)}?text=${e(m.wa)}"><span>💬</span>WhatsApp</a>` : "",
+                x.whatsapp ? `<a class="tg-call" href="tel:+${esc(x.whatsapp)}"><span>📞</span>${tt("Call", "اتصال")}</a>` : "",
+                x.email ? `<a class="tg-mail" href="mailto:${esc(x.email)}?subject=${e(m.subject)}&body=${e(m.body)}"><span>✉️</span>${tt("Email", "بريد")}</a>` : ""].filter(Boolean);
+  const prods = (x.products || []).map(p => `<button class="tg-prod" style="padding:0;margin:0;text-align:start" onclick="tagAsk(${esc(JSON.stringify(tt("Tell me about ", "حدثني عن ") + p.name))})">
+      ${p.photo ? `<img src="${esc(imgUrl(p.photo))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="tg-noimg">🛍️</div>`}<b>${esc(p.name)}</b><i>${esc(p.price || "")}</i></button>`).join("");
+  const chips = [tt("What do you sell?", "ماذا تبيعون؟"), tt("How are your products made?", "كيف تُصنع منتجاتكم؟"), tt("What market opportunities are there in the UAE?", "ما فرص السوق في الإمارات؟")];
+  $("leadPage").innerHTML = `<div id="tagPage">
+    <div class="tg-hero${x.photo ? "" : " nophoto"}">${x.photo ? `<img src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer"><div class="tg-fade"></div>` : ""}
+      <div class="tg-name"><h1>${esc(nm)}</h1>${x.place ? `<a class="tg-place" href="${map}" target="_blank" rel="noopener">📍 ${esc(x.place)}</a>` : ""}</div></div>
+    ${about ? `<p class="tg-about">${esc(about)}</p>` : ""}
+    ${acts.length ? `<div class="tg-acts" style="grid-template-columns:repeat(${acts.length},1fr)">${acts.join("")}</div>` : ""}
+    ${prods ? `<h2 class="tg-h">🛍️ ${tt("Products", "المنتجات")}</h2><div class="tg-prods">${prods}</div>` : ""}
+    <div class="tg-chat" id="tgChat"><h2>✨ ${tt("Ask Wasla AI about", "اسأل ذكاء وصلة عن")} ${esc(nm)}</h2>
+      <div class="tg-msgs" id="tgMsgs">${TCHAT.map(c => `<div class="tg-m ${c.role === "user" ? "me" : "ai"}">${esc(c.content)}</div>`).join("") || `<div class="tg-m ai">${tt(`Hi! Ask me anything about ${nm}, their products, or the market.`, `أهلاً! اسألني أي شيء عن ${nm} ومنتجاتهم أو السوق.`)}</div>`}</div>
+      ${TCHAT.length ? "" : `<div class="tg-chips">${chips.map(c => `<button onclick="tagAsk(${esc(JSON.stringify(c))})">${esc(c)}</button>`).join("")}</div>`}
+      <div class="tg-ask"><input id="tgQ" placeholder="${tt("Type your question…", "اكتب سؤالك…")}" onkeydown="if(event.key==='Enter')tagAsk()"><button onclick="tagAsk()" aria-label="Send">➤</button></div>
+    </div>
+    </div>`;
+}
+async function tagAsk(q) {
+  q = (q || ($("tgQ") || {}).value || "").trim(); if (!q || TAG.busy) return;
+  TAG.busy = true; TCHAT.push({ role: "user", content: q }); TCHAT.push({ role: "assistant", content: "…" }); drawTagPage(); tagScroll();
+  try { const r = await api("prod.ask", { ps: TAG.seller, q, history: TCHAT.slice(0, -2).slice(-6), lang }); TCHAT[TCHAT.length - 1].content = r.answer; }
+  catch (e) { TCHAT[TCHAT.length - 1].content = e.code === "ai_busy" ? tt("The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة.") : tt("Sorry, I couldn't answer. Check your internet and try again.", "عذراً، لم أستطع الإجابة. تحقق من الإنترنت وحاول مرة أخرى."); }
+  TAG.busy = false; drawTagPage(); tagScroll();
+}
+function tagScroll() { const c = $("tgChat"); if (c) c.scrollIntoView({ block: "end", behavior: "smooth" }); }
 </script>
 <script>
 /* qrcode-generator by Kazuhiko Arase, MIT licence */
@@ -5007,17 +5060,5 @@ async function profileGPS() {                           // the Profile tab: loca
   catch (e) { $("pMsg").textContent = lang === "ar" ? "لم أستطع معرفة موقعك. اسمح للموقع وحاول مرة أخرى." : "Couldn't get your location. Allow location and try again."; }
 }
 </script>
-<!-- ================= VOICE SET-UP: the seller talks, Wasla fills the page ================= -->
-<div id="vSheet" class="vsheet hidden" role="dialog" aria-label="Wasla voice assistant">
-  <div class="vtop"><b>🎙️ Wasla</b><button id="vMute" onclick="vMuteToggle()" aria-label="Sound on or off">🔊</button><button onclick="vClose()" aria-label="Close">✕</button></div>
-  <div id="vLog"></div>
-  <div id="vActs"></div>
-  <div class="vbar" id="vBar">
-    <div id="vMicLbl"></div>
-    <button id="vMic" onclick="vMicTap()" aria-label="Talk">🎤</button>
-    <input id="vText" placeholder="…" onkeydown="if(event.key==='Enter')vSendText()">
-    <button onclick="vSendText()" aria-label="Send">➤</button>
-  </div>
-</div>
 </body>
 </html>
