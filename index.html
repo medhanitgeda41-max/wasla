@@ -145,7 +145,7 @@
   .brand { font-size:24px; font-weight:700; letter-spacing:.5px; }
   .brand svg { width:40px; height:24px; } .brand svg circle { stroke:var(--saffron); }
   .pill { background:transparent; border:1.5px dashed rgba(255,248,236,.6); backdrop-filter:none; font-weight:600; }
-  .heroGrid { max-width:1040px; margin:34px auto 0; display:block; }
+  .heroGrid { max-width:1040px; margin:34px auto 0; display:grid; grid-template-columns:1.05fr .95fr; gap:28px; align-items:center; }
   .heroText { margin:0; max-width:none; }
   .heroText h1 { font-size:clamp(34px, 5.2vw, 56px); line-height:1.08; font-weight:700; margin:0; text-shadow:0 2px 18px rgba(10,12,30,.45); }
   .scribble { display:block; width:min(300px, 70%); height:18px; margin:8px 0 14px; }
@@ -337,6 +337,7 @@
       <p data-t="heroText"></p>
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
     </div>
+    <div class="collage" id="collage" aria-hidden="true"></div>
   </div>
 </div>
 <div class="sadu"></div>
@@ -759,12 +760,51 @@ $("hero").style.setProperty("--bg", BG_IMAGE ? `url("${BG_IMAGE.replace(/"/g, "%
 // real photos: first your own copy in the repo (photos/festival.jpg, photos/fort.jpg, photos/dates.jpg), then Wikimedia Commons,
 // and the drawn picture behind them if neither can load
 const REAL = {
-  fest:  { local: "photos/festival.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_International_Festival.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Liwa_International_Festival.jpg/960px-Liwa_International_Festival.jpg",  page: "https://commons.wikimedia.org/wiki/File:Liwa_International_Festival.jpg",  credit: "Liwa International Festival" },
-  fort:  { local: "photos/fort.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg/960px-Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg",  page: "https://commons.wikimedia.org/wiki/File:Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg",  credit: "Palm trees around Dhafeer Fort – Nasser Ali Alkhlaifi" },
-  dates: { local: "photos/dates.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_dates_festival_2017.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Liwa_dates_festival_2017.jpg/960px-Liwa_dates_festival_2017.jpg", page: "https://commons.wikimedia.org/wiki/File:Liwa_dates_festival_2017.jpg", credit: "Liwa dates festival 2017" },
+ "fest": {
+  "srcs": [
+   "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_International_Festival.jpg?width=900",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Liwa_International_Festival.jpg/500px-Liwa_International_Festival.jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Liwa_International_Festival.jpg/330px-Liwa_International_Festival.jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Liwa_International_Festival.jpg/960px-Liwa_International_Festival.jpg",
+   "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_International_Festival.jpg?width=960",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Liwa_International_Festival.jpg/1280px-Liwa_International_Festival.jpg"
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:Liwa_International_Festival.jpg",
+  "credit": "Liwa International Festival"
+ },
+ "fort": {
+  "srcs": [
+   "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_Oasis_-_panoramio_(1).jpg?width=900",
+   "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_Oasis_-_panoramio_(1).jpg?width=900",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Liwa_Oasis_-_panoramio_(1).jpg/500px-Liwa_Oasis_-_panoramio_(1).jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Liwa_Oasis_-_panoramio_(1).jpg/330px-Liwa_Oasis_-_panoramio_(1).jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Liwa_Oasis_-_panoramio_(1).jpg/960px-Liwa_Oasis_-_panoramio_(1).jpg",
+   "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_Oasis_-_panoramio_(1).jpg?width=960",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Liwa_Oasis_-_panoramio_(1).jpg/1280px-Liwa_Oasis_-_panoramio_(1).jpg"
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:Liwa_Oasis_-_panoramio_(1).jpg",
+  "credit": "Liwa Oasis – Xiaotong Gao, CC BY-SA 3.0"
+ },
+ "dates": {
+  "srcs": [
+   "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_dates_festival_2017.jpg?width=900",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Liwa_dates_festival_2017.jpg/500px-Liwa_dates_festival_2017.jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Liwa_dates_festival_2017.jpg/330px-Liwa_dates_festival_2017.jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Liwa_dates_festival_2017.jpg/960px-Liwa_dates_festival_2017.jpg",
+   "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_dates_festival_2017.jpg?width=960",
+   "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Liwa_dates_festival_2017.jpg/1280px-Liwa_dates_festival_2017.jpg"
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:Liwa_dates_festival_2017.jpg",
+  "credit": "Liwa dates festival 2017"
+ }
 };
-function drawCollage() {                      // no photos: drawn desert background only
-  $("photoCredits").innerHTML = "";
+function drawCollage() {                      // the three photo cards with real photos (no background photo)
+  const q = u => String(u).replace(/'/g, "%27");
+  // each card tries its own copy (photos/...), then several Wikimedia sizes; the first one that loads is shown
+  const local = { fest: "photos/festival.jpg", fort: "photos/fort.jpg", dates: "photos/dates.jpg" };
+  const snap = (k, art, n, en, ar) => `<div class="snap s${n}"><i style="background-image:${[local[k], ...REAL[k].srcs].map(u => `url('${q(u)}')`).join(",")},url('${q(art)}')"></i><b>${esc(lang === "ar" ? ar : en)}</b></div>`;
+  $("collage").innerHTML = snap("fest", PIC_FESTIVAL, 1, "Al Dhafra festival", "مهرجان الظفرة") + snap("fort", PIC_FORT, 2, "Liwa Oasis palms", "نخيل واحة ليوا") + snap("dates", PIC_DATES, 3, "Liwa dates festival", "مهرجان ليوا للرطب");
+  $("photoCredits").innerHTML = (lang === "ar" ? "الصور: " : "Photos: ") + Object.values(REAL).map(p => `<a href="${p.page}" target="_blank" rel="noopener">${esc(p.credit)}</a>`).join(", ") + " (Wikimedia Commons)";
 }
 drawCollage();
 
