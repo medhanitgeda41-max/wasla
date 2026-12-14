@@ -157,20 +157,21 @@
   .steps span::before { content:""; position:absolute; inset:3px; border:1px dashed rgba(155,42,31,.45); border-radius:2px; pointer-events:none; }
   .steps span:nth-child(2) { transform:rotate(-1.5deg); } .steps span:nth-child(3) { transform:rotate(1deg); }
 
-  .collage { position:relative; height:330px; }
-  .snap { position:absolute; background:#fff; padding:8px 8px 30px; box-shadow:0 14px 30px rgba(5,8,25,.45); }
+  .collage { position:relative; height:430px; }
+  .snap { position:absolute; background:#fff; padding:8px 8px 32px; box-shadow:0 14px 30px rgba(5,8,25,.45); }
   .snap i { display:block; width:100%; height:100%; background:#3a2a20 center/cover no-repeat; }
-  .snap b { position:absolute; left:0; right:0; bottom:6px; text-align:center; font:600 13px "Reem Kufi", Tahoma, sans-serif; color:var(--ink); }
+  .snap b { position:absolute; left:0; right:0; bottom:7px; text-align:center; font:600 13px "Reem Kufi", Tahoma, sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 6px; }
   .snap::before { content:""; position:absolute; top:-12px; left:50%; width:76px; height:24px; margin-left:-38px; background:rgba(233,214,170,.78);
                   transform:rotate(-4deg); box-shadow:0 1px 2px rgba(0,0,0,.15); }
-  .snap.s1 { width:58%; height:210px; left:2%; top:10px; transform:rotate(-5deg); }
-  .snap.s2 { width:50%; height:185px; right:0; top:0; transform:rotate(4deg); }
-  .snap.s3 { width:52%; height:170px; left:26%; top:150px; transform:rotate(-1.5deg); z-index:2; }
+  /* spread out: two photos on top, one below; no photo covers another photo's name */
+  .snap.s1 { width:47%; height:180px; left:0; top:14px; transform:rotate(-4deg); }
+  .snap.s2 { width:47%; height:180px; right:0; top:0; transform:rotate(3.5deg); }
+  .snap.s3 { width:52%; height:165px; left:24%; top:238px; transform:rotate(-1.5deg); }
   .snap.s3::before { transform:rotate(3deg); }
   @media (max-width:760px) {
     .heroGrid { grid-template-columns:1fr; margin-top:22px; gap:18px; }
-    .collage { height:230px; }
-    .snap.s1 { height:150px; } .snap.s2 { height:135px; } .snap.s3 { height:125px; top:100px; }
+    .collage { height:330px; }
+    .snap.s1 { height:125px; } .snap.s2 { height:125px; } .snap.s3 { height:120px; top:180px; }
   }
 
   /* Sadu band */
@@ -407,7 +408,7 @@
         <div id="sMetrics" class="hidden"></div>
         <p><span data-t="yourStation"></span> <b id="sStation">-</b> · <span class="muted" id="sWhoAmI"></span></p>
         <div id="tapLinkBox" class="hidden"></div>
-        <div id="hasStation" class="row hidden" style="margin-top:0"><button class="red" onclick="unpairStation()" data-t="returnBtn"></button></div>
+        <div id="hasStation" class="row hidden" style="margin-top:0"><button class="red" onclick="unpairStation()" data-t="returnBtn"></button><button class="ghost" onclick="reportStation()">🚨 <span data-t="reportBtn"></span></button></div>
         <div class="msg" id="stMsg0"></div>
         <div id="sTaps" class="hidden"></div>
         <div class="row"><button class="light" onclick="loadSeller()" data-t="refresh"></button>
@@ -604,7 +605,7 @@ const T = {
    errExists:"An account with this email already exists. Please log in.",
    errNoSeller:"No account found. Please register first.", errPass:"Wrong password.", errNet:"No connection to the database.",
    errProduct:"Add a name (English or Arabic) and a price.", errName:"Add your shop name in English or Arabic.", errWeb:"The website link doesn't look right.",
-   regTitle:"New seller? Create an account", regHelp:"Buy a Wasla station once, create your account, then connect the station with the code on its screen. Works at any festival or market.",
+   regTitle:"New seller? Create an account", regHelp:"Buy a Wasla station once and create your account. Then fill in your profile and connect your station with its station ID (ST + 6 numbers, printed on the back of the station). Works at any festival or market.",
    borrowQ:"Have you borrowed a Wasla station?", yes:"Yes", no:"No",
    
    stationId:"Station ID (printed on the back of your station)", stationHelp:"Turn your station on and connect it to Wi-Fi, then type its ID here, e.g. ST482913. The same ID is on its screen.",
@@ -612,7 +613,7 @@ const T = {
    pendingTitle:"Stations waiting to be returned", stationsTitle:"All stations", noPending:"No returns waiting.",
    noStations:"No stations in use.", confirmBtn:"Confirm returned", freeBtn:"Free station", requestedAt:"requested",
    inUseBy:"in use by", pendingReturn:"",
-   returnBtn:"Disconnect station", linkBtn:"Connect my station", returned:"Station disconnected. Your past buyers stay saved.",
+   returnBtn:"Disconnect station", reportBtn:"Report lost or stolen", linkBtn:"Connect my station", returned:"Station disconnected. Your past buyers stay saved.",
    linked:"Station connected ✓", confirmReturn:"Disconnect this station? It stops working until you connect it again.",
    tapsTitle:"Recent taps", visitor:"Visitor", noTaps:"No taps yet.", refresh:"Refresh",
    yourStation:"Station:", errStation:"Station ID not found. Check the ID on the back (e.g. ST482913), and make sure the station is ON and connected to Wi-Fi (its screen shows the same ID).",
@@ -657,14 +658,14 @@ const T = {
    errExists:"يوجد حساب بهذا البريد. يرجى تسجيل الدخول.",
    errNoSeller:"لا يوجد حساب. يرجى التسجيل أولاً.", errPass:"كلمة المرور غير صحيحة.", errNet:"لا يوجد اتصال بقاعدة البيانات.",
    errProduct:"أدخل اسم المنتج (عربي أو إنجليزي) والسعر.", errName:"أدخل اسم متجرك بالعربية أو الإنجليزية.", errWeb:"رابط الموقع غير صحيح.",
-   regTitle:"بائع جديد؟ أنشئ حسابًا", regHelp:"اشترِ جهاز Wasla مرة واحدة، أنشئ حسابك، ثم اربط الجهاز بالرمز الظاهر على شاشته. يعمل في أي مهرجان أو سوق.",
+   regTitle:"بائع جديد؟ أنشئ حسابًا", regHelp:"اشترِ جهاز وصلة مرة واحدة وأنشئ حسابك. ثم املأ ملفك واربط جهازك برقم الجهاز (ST و6 أرقام، مطبوع على ظهر الجهاز). يعمل في أي مهرجان أو سوق.",
    borrowQ:"هل استعرت جهاز Wasla؟", yes:"نعم", no:"لا",
    stationId:"رقم الجهاز (مطبوع على ظهر جهازك)", stationHelp:"شغّل جهازك واربطه بالواي فاي، ثم اكتب رقمه هنا، مثل ST482913. الرقم نفسه يظهر على شاشته.",
    staffTitle:"موظفو Wasla", staffCode:"رمز الموظف", errStaff:"رمز الموظف غير صحيح.",
    pendingTitle:"أجهزة بانتظار الإرجاع", stationsTitle:"كل الأجهزة", noPending:"لا توجد أجهزة بانتظار الإرجاع.",
    noStations:"لا توجد أجهزة مستخدمة.", confirmBtn:"تأكيد الاستلام", freeBtn:"تحرير الجهاز", requestedAt:"طُلب",
    inUseBy:"مستخدم من", pendingReturn:"",
-   returnBtn:"فصل الجهاز", linkBtn:"اربط جهازي", returned:"تم فصل الجهاز. يبقى مشتروك السابقون محفوظين.",
+   returnBtn:"فصل الجهاز", reportBtn:"أبلغ عن فقدان أو سرقة", linkBtn:"اربط جهازي", returned:"تم فصل الجهاز. يبقى مشتروك السابقون محفوظين.",
    linked:"تم ربط الجهاز ✓", confirmReturn:"فصل هذا الجهاز؟ سيتوقف عن العمل حتى تربطه مجدداً.",
    tapsTitle:"آخر التمريرات", visitor:"زائر", noTaps:"لا توجد تمريرات بعد.", refresh:"تحديث",
    yourStation:"الجهاز:", errStation:"لم يتم العثور على رقم الجهاز. تحقق من الرقم على الظهر (مثل ST482913)، وتأكد أن الجهاز يعمل ومتصل بالواي فاي (تظهر الشاشة الرقم نفسه).",
@@ -718,7 +719,7 @@ async function api(action, data = {}, token) {
 const ERR = { fill:"errFill", pin:"errPin", pin6:"errPin6", nocard:"errNoCard", locked:"errLocked", seller:"errSeller", email:"errEmail",
   passShort:"errPassShort", exists:"errExists", noseller:"errNoSeller", pass:"errPass", station:"errStation", taken:"errStationTaken",
   product:"errProduct", nocode:"errNoCode", name:"errName", web:"errWeb", staff:"errStaff", notallowed:"notAllowed", auth:"errAuth" };
-const ERR2 = { net: ["Can't reach the Wasla server. Check your internet. If it's fine: in Cloudflare, open the Worker and press Deploy.", "تعذّر الوصول إلى خادم Wasla. تحقق من الإنترنت، ثم في Cloudflare افتح الـWorker واضغط Deploy."],
+const ERR2 = { fraud: ["🚨 Fraud detected: this station belongs to another seller. This attempt has been reported to Wasla.", "🚨 تم اكتشاف احتيال: هذا الجهاز يخص بائعًا آخر. تم إبلاغ وصلة بهذه المحاولة."], banned: ["🚫 This account has been blocked by Wasla. Contact Wasla if you think this is a mistake.", "🚫 تم حظر هذا الحساب من قبل وصلة. تواصل مع وصلة إذا كان هذا خطأ."], invalidstation: ["❌ Not a valid station code.", "❌ رمز جهاز غير صالح."], blocked: ["⛔ This station is blocked. Please contact Wasla.", "⛔ هذا الجهاز محظور. يرجى التواصل مع وصلة."], net: ["Can't reach the Wasla server. Check your internet. If it's fine: in Cloudflare, open the Worker and press Deploy.", "تعذّر الوصول إلى خادم Wasla. تحقق من الإنترنت، ثم في Cloudflare افتح الـWorker واضغط Deploy."],
   setup: ["Server setup (1): the FIREBASE_SA secret is missing in Cloudflare (Worker → Settings → Variables and Secrets).", "إعداد الخادم (1): السر FIREBASE_SA غير موجود في Cloudflare."],
   dbauth: ["Server setup (2): the FIREBASE_SA secret is wrong. Paste the whole Firebase service-account JSON file again.", "إعداد الخادم (2): السر FIREBASE_SA غير صحيح. الصق ملف JSON كاملاً مرة أخرى."],
   db: ["Server setup (3): Firebase refused. Check the database is the LiwaLoop one (FIREBASE_DB) and is turned on.", "إعداد الخادم (3): رفضت Firebase. تأكد أن قاعدة البيانات هي قاعدة LiwaLoop وأنها مفعّلة."],
@@ -755,11 +756,19 @@ function dunesSvg() {
   <g transform='translate(760 330)'><path d='M0 0 c6-14 22-16 30-6 c6-10 18-10 24 0 l10 0 l6 -10 l6 2 l-4 12 l0 26 l-5 0 l-2-16 l-26 0 l-2 16 l-5 0 l0-16 l-26 0 l-2 16 l-5 0z'/></g></g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
-$("hero").style.setProperty("--bg", BG_IMAGE ? `url("${BG_IMAGE.replace(/"/g, "%22")}"), ${dunesSvg()}` : dunesSvg());
+$("hero").style.setProperty("--bg", `url("${(BG_IMAGE || HERO_PHOTO).replace(/"/g, "%22")}"), ${dunesSvg()}`);
+// real photos: first your own copy in the repo (photos/festival.jpg, photos/fort.jpg, photos/dates.jpg), then Wikimedia Commons,
+// and the drawn picture behind them if neither can load
+const REAL = {
+  fest:  { local: "photos/festival.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_International_Festival.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Liwa_International_Festival.jpg/960px-Liwa_International_Festival.jpg",  page: "https://commons.wikimedia.org/wiki/File:Liwa_International_Festival.jpg",  credit: "Liwa International Festival" },
+  fort:  { local: "photos/fort.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg/960px-Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg",  page: "https://commons.wikimedia.org/wiki/File:Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg",  credit: "Palm trees around Dhafeer Fort – Nasser Ali Alkhlaifi" },
+  dates: { local: "photos/dates.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_dates_festival_2017.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Liwa_dates_festival_2017.jpg/960px-Liwa_dates_festival_2017.jpg", page: "https://commons.wikimedia.org/wiki/File:Liwa_dates_festival_2017.jpg", credit: "Liwa dates festival 2017" },
+};
 function drawCollage() {
-  const snap = (src, k, en, ar) => `<div class="snap s${k}"><i style="background-image:url('${src.replace(/'/g, "%27")}')"></i><b>${esc(lang === "ar" ? ar : en)}</b></div>`;
-  $("collage").innerHTML = snap(PIC_FESTIVAL, 1, "Al Dhafra festival", "مهرجان الظفرة") + snap(PIC_FORT, 2, "Dhafeer Fort palms", "نخيل قلعة ظفير") + snap(PIC_DATES, 3, "Liwa dates", "تمور ليوا");
-  $("photoCredits").innerHTML = "";
+  const q = u => String(u).replace(/'/g, "%27");
+  const snap = (r, art, k, en, ar) => `<div class="snap s${k}"><i style="background-image:url('${q(r.local)}'),url('${q(r.src)}'),url('${q(r.alt)}'),url('${q(art)}')"></i><b>${esc(lang === "ar" ? ar : en)}</b></div>`;
+  $("collage").innerHTML = snap(REAL.fest, PIC_FESTIVAL, 1, "Al Dhafra festival", "مهرجان الظفرة") + snap(REAL.fort, PIC_FORT, 2, "Dhafeer Fort palms", "نخيل قلعة ظفير") + snap(REAL.dates, PIC_DATES, 3, "Liwa dates festival", "مهرجان ليوا للرطب");
+  $("photoCredits").innerHTML = (lang === "ar" ? "الصور: " : "Photos: ") + Object.values(REAL).map(p => `<a href="${p.page}" target="_blank" rel="noopener">${esc(p.credit)}</a>`).join(", ") + " (Wikimedia Commons)";
 }
 drawCollage();
 
@@ -1173,6 +1182,33 @@ async function unpairStation() {
   if (!confirm(t("confirmReturn"))) return;
   try { await api("s.unpair", {}, tok()); await loadSeller(); $("stMsg").innerHTML = `<span class="ok">${t("returned")}</span>`; } catch (e) { $("stMsg").textContent = errText(e); }
 }
+
+// ----- report a lost / stolen / broken station: the Wasla agent checks it and blocks it -----
+function reportStation() {
+  const st = (sellerHome && sellerHome.station) || "";
+  const box = document.createElement("div"); box.className = "nfcsheet"; box.id = "repSheet";
+  const opt = (v, en, ar) => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="repWhy" value="${v}" ${v === "stolen" ? "checked" : ""}> ${tt(en, ar)}</label>`;
+  box.innerHTML = `<div class="box" style="max-width:440px">
+    <h2 style="margin-top:0">🚨 ${tt("Report your station", "أبلغ عن جهازك")} ${st ? `<span class="muted" style="font-size:15px">${esc(st)}</span>` : ""}</h2>
+    <p class="muted">${tt("Wasla checks the report and blocks the station. A blocked station stops working at once and nobody can connect it again.", "تتحقق وصلة من البلاغ وتحظر الجهاز. يتوقف الجهاز المحظور فورًا ولا يمكن لأحد ربطه مرة أخرى.")}</p>
+    ${opt("stolen", "Stolen", "مسروق")}${opt("lost", "Lost", "مفقود")}${opt("broken", "Broken", "معطّل")}${opt("other", "Other", "أخرى")}
+    <textarea id="repNote" rows="2" placeholder="${tt("Where or when? (optional)", "أين أو متى؟ (اختياري)")}" style="margin-top:6px"></textarea>
+    <div class="msg" id="repMsg"></div>
+    <div class="row"><button class="red" id="repGo">⛔ ${tt("Report and block", "أبلغ واحظر")}</button><button class="ghost" onclick="document.getElementById('repSheet').remove()">${tt("Cancel", "إلغاء")}</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelector("#repGo").onclick = async () => {
+    const why = (box.querySelector('input[name="repWhy"]:checked') || {}).value || "other";
+    const b = box.querySelector("#repGo"); b.disabled = true; box.querySelector("#repMsg").textContent = tt("Checking…", "جارٍ التحقق…");
+    try {
+      const r = await api("s.blockReport", { why, note: box.querySelector("#repNote").value }, tok());
+      box.querySelector(".box").innerHTML = `<p style="font-size:44px;margin:0;text-align:center">${r.decision === "blocked" ? "⛔" : r.decision === "already" ? "ℹ️" : "📨"}</p>
+        <h2 style="text-align:center;border:0">${r.decision === "blocked" ? tt("Station blocked", "تم حظر الجهاز") : r.decision === "already" ? tt("Already blocked", "محظور مسبقًا") : tt("Report sent", "تم إرسال البلاغ")}</h2>
+        <p style="text-align:center">${esc(r.decision === "blocked" ? tt(`${r.station} has stopped working and nobody can connect it again. If you find it, contact Wasla to unblock it.`, `توقف ${r.station} عن العمل ولا يمكن لأحد ربطه. إذا وجدته، تواصل مع وصلة لإلغاء الحظر.`) : r.reply)}</p>
+        <ul class="muted" style="font-size:13px">${(r.checks || []).map(c => `<li>${c.ok ? "✅" : "❌"} ${esc(c.name)}</li>`).join("")}</ul>
+        <div class="row" style="justify-content:center"><button onclick="document.getElementById('repSheet').remove();loadSeller()">OK</button></div>`;
+    } catch (e) { b.disabled = false; box.querySelector("#repMsg").textContent = e.code === "nostation" ? tt("You don't have a station connected.", "لا يوجد جهاز مرتبط بحسابك.") : errText(e); }
+  };
+}
 async function pairStation() {                 // the seller types the station ID printed on the back (ST + 6 digits)
   const code = $("lCode").value.replace(/\D/g, "");
   if (!/^\d{6}$/.test(code)) return $("stMsg").textContent = t("errStation");
@@ -1184,7 +1220,7 @@ async function pairStation() {                 // the seller types the station I
       <p style="margin:6px 0">${tt("It now shows your shop and products. Investors can scan it and contact you.", "يعرض الآن متجرك ومنتجاتك. يمكن للمستثمرين مسحه والتواصل معك.")}</p>
       <button onclick="showSec('products');$('welcomeBox').remove()" style="margin-top:6px">📦 ${tt("Next: add your products", "التالي: أضف منتجاتك")}</button></div>`);
     window.scrollTo({ top: 0, behavior: "smooth" }); toast("✅ " + tt("Station connected", "تم ربط الجهاز")); }
-  catch (e) { $("stMsg").textContent = e.code === "nocode" ? t("errStation") : e.code === "stationtaken" ? tt("This station is already connected to another seller.", "هذا الجهاز مرتبط ببائع آخر.") : errText(e); }
+  catch (e) { $("stMsg").textContent = e.code === "fraud" ? tt("🚨 Fraud detected: this station belongs to another seller. This attempt has been reported to Wasla.", "🚨 تم اكتشاف احتيال: هذا الجهاز يخص بائعًا آخر. تم إبلاغ وصلة بهذه المحاولة.") : e.code === "banned" ? tt("🚫 This account has been blocked by Wasla.", "🚫 تم حظر هذا الحساب من قبل وصلة.") : e.code === "invalidstation" ? tt("❌ Not a valid station code. Check the ID on the back of your Wasla station (e.g. ST482913).", "❌ رمز جهاز غير صالح. تحقق من الرقم على ظهر جهاز وصلة (مثل ST482913).") : e.code === "blocked" ? tt("⛔ This station is blocked. Please contact Wasla.", "⛔ هذا الجهاز محظور. يرجى التواصل مع وصلة.") : e.code === "nocode" ? t("errStation") : e.code === "stationtaken" ? tt("This station is already connected to another seller.", "هذا الجهاز مرتبط ببائع آخر.") : errText(e); }
 }
 
 // ================= ASSISTANT HELPERS =================
