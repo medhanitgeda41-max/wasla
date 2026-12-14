@@ -6,213 +6,181 @@
 <meta name="robots" content="noindex">
 <title>Wasla station controller</title>
 <style>
-  :root { --ink:#1B2A24; --green:#1F5E47; --green2:#123F30; --sand:#F4EFE4; --card:#fff; --line:#E3DCCB; --red:#9B2A1F; --gold:#C9963F; --muted:#6B6A5E; }
+  :root { --ink:#1B2A24; --green:#1F5E47; --green2:#123F30; --sand:#F4EFE4; --line:#E3DCCB; --red:#9B2A1F; --gold:#C9963F; --muted:#6B6A5E; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; color:var(--ink); background:var(--sand); }
-  header { background:var(--green2); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:12px; }
-  header b { font-size:20px; } header span { opacity:.75; }
-  header button { margin-left:auto; }
-  main { max-width:1040px; margin:0 auto; padding:18px 14px 60px; }
-  .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 16px; }
-  h2 { margin:0 0 10px; font-size:19px; color:var(--green2); }
-  .muted { color:var(--muted); font-size:13.5px; }
-  input, textarea { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
-  button { font:600 14.5px system-ui, sans-serif; border:0; border-radius:10px; padding:9px 14px; background:var(--green); color:#fff; cursor:pointer; }
-  button.ghost { background:#EEF2EF; color:var(--green2); } button.red { background:var(--red); } button.sm { padding:5px 10px; font-size:13px; }
-  button:disabled { opacity:.55; cursor:default; }
-  button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
-  .stats { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
-  .stats div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; }
-  .stats b { display:block; font-size:30px; line-height:1.1; color:var(--green2); }
-  .stats .warn b { color:var(--red); }
-  @media (max-width:700px) { .stats { grid-template-columns:repeat(2,1fr); } }
-  #log { max-height:340px; overflow:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
-  .m { max-width:85%; padding:9px 12px; border-radius:12px; white-space:pre-wrap; }
-  .m.me { align-self:flex-end; background:var(--green); color:#fff; }
-  .m.bot { align-self:flex-start; background:#EEF2EF; }
-  .m .done { margin-top:6px; font-size:13px; color:var(--green2); }
-  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
-  .chips button { background:#fff; color:var(--green2); border:1px solid var(--line); font-weight:500; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { font-size:12.5px; color:var(--muted); font-weight:600; }
-  .st { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12.5px; font-weight:600; }
-  .st.ready { background:#EEF2EF; color:var(--green2); } .st.sold { background:#E7F0FA; color:#1D4E7A; } .st.blocked { background:#F8E3DF; color:var(--red); }
-  .st.review { background:#FFF1D6; color:#7A5310; } .st.fraud { background:#9B2A1F; color:#fff; } .st.banned { background:#3A1A14; color:#fff; } .st.checked { background:#EEE; color:#555; }
-  .alertbox { border:2px solid var(--red); } .st.rejected { background:#EEE; color:#555; }
-  .msg { min-height:20px; margin-top:6px; color:var(--red); font-size:14px; }
+  body { margin:0; font:16px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; color:var(--ink); background:var(--sand); }
+  header { background:var(--green2); color:#fff; padding:14px 18px; display:flex; align-items:center; gap:10px; }
+  header b { font-size:20px; } header span { opacity:.75; } header button { margin-left:auto; }
+  main { max-width:860px; margin:0 auto; padding:16px 12px 60px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin:0 0 16px; }
+  h2 { margin:0 0 10px; font-size:20px; color:var(--green2); }
+  .muted { color:var(--muted); font-size:14px; }
+  input { width:100%; font:inherit; padding:11px 12px; border:1px solid var(--line); border-radius:10px; }
+  button { font:600 15px system-ui, sans-serif; border:0; border-radius:10px; padding:10px 15px; background:var(--green); color:#fff; cursor:pointer; }
+  button.ghost { background:#EEF2EF; color:var(--green2); } button.red { background:var(--red); } button.gold { background:var(--gold); color:#1B2A24; }
+  button.sm { padding:6px 11px; font-size:14px; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .row { display:flex; gap:8px; align-items:center; margin-top:10px; }
+  .msg { min-height:20px; margin-top:6px; font-size:14px; color:var(--red); }
+  .ok { color:var(--green); }
   .hidden { display:none !important; }
-  .scroll { overflow-x:auto; }
+  .alert { border:2px solid var(--red); }
+  .fr { border-top:1px solid var(--line); padding:10px 0; }
+  .fr:first-of-type { border-top:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; margin-top:12px; }
+  .qr { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:14px; padding:10px; background:#FBF9F4; }
+  .qr svg { width:96px; height:96px; flex:none; background:#fff; }
+  .qr .id { font:800 18px ui-monospace, Menlo, Consolas, monospace; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  .chips button { background:#fff; color:var(--green2); border:1px solid var(--line); font-weight:500; }
+  #log { display:flex; flex-direction:column; gap:8px; max-height:260px; overflow:auto; }
+  .m { max-width:88%; padding:9px 12px; border-radius:12px; white-space:pre-wrap; }
+  .m.me { align-self:flex-end; background:var(--green); color:#fff; } .m.bot { align-self:flex-start; background:#EEF2EF; }
+  .list { margin:8px 0 0; padding:0; list-style:none; }
+  .list li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line); }
   #labels { display:none; }
   .lbl { width:62mm; height:38mm; border:1px dashed #999; border-radius:3mm; padding:3mm 3.5mm; display:inline-flex; gap:3mm; align-items:center; margin:0 2mm 3mm 0; break-inside:avoid; background:#fff; color:#000; vertical-align:top; }
-  .lbl .t { flex:1; font-family:system-ui, sans-serif; }
-  .lbl .b { font-size:9pt; font-weight:700; letter-spacing:.02em; }
-  .lbl .id { font:800 14.5pt ui-monospace, Menlo, Consolas, monospace; margin:1mm 0; }
-  .lbl .s { font-size:7pt; line-height:1.25; }
+  .lbl .t { flex:1; font-family:system-ui, sans-serif; } .lbl .b { font-size:9pt; font-weight:700; }
+  .lbl .id { font:800 14.5pt ui-monospace, Menlo, Consolas, monospace; margin:1mm 0; } .lbl .s { font-size:7pt; line-height:1.25; }
   .lbl svg { width:27mm; height:27mm; flex:none; }
   @media print { @page { margin:10mm; } body { background:#fff; } body > *:not(#labels) { display:none !important; } #labels { display:block !important; } }
 </style>
 </head>
 <body>
-<div id="demoBar" class="hidden" style="background:#FFC93C;color:#1B2A24;text-align:center;padding:6px;font-weight:600">Demo: you can add station numbers and print labels. Blocking, unblocking and banning need the station controller code.</div>
+<div id="demoBar" class="hidden" style="background:#FFC93C;text-align:center;padding:6px;font-weight:600">Demo: you can make QR codes, mark them sold and print. Blocking and banning need the station controller code.</div>
 <header><b>Wasla</b><span>Station controller</span><button class="ghost sm hidden" id="outBtn" onclick="logout()">Log out</button></header>
 <main>
   <div class="box" id="loginBox" style="max-width:440px;margin:40px auto">
     <h2>📟 Station controller</h2>
-    <p class="muted">Add station numbers, print their ID labels, and handle block reports and fraud alerts.</p>
-    <label class="muted" for="code" style="display:block;margin:10px 0 4px;font-weight:600;color:var(--ink)">Station controller code</label>
+    <label for="code" style="display:block;margin:6px 0 4px;font-weight:600">Station controller code</label>
     <input id="code" type="password" autocomplete="current-password" placeholder="Station controller code" onkeydown="if(event.key==='Enter')login()">
     <div class="row"><button onclick="login()">Log in</button></div>
     <div class="msg" id="loginMsg"></div>
-    <div style="margin-top:14px;border:2px dashed var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px">
-      <div style="flex:1"><b>Demo</b><div class="muted">Code: <b style="font-family:ui-monospace,monospace;color:var(--ink)">wasla2026</b>. Add station numbers and print labels. Blocking needs the real code.</div></div>
+    <div style="margin-top:12px;border:2px dashed var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px">
+      <div style="flex:1"><b>Demo</b><div class="muted">Code: <b style="font-family:ui-monospace,monospace;color:var(--ink)">wasla2026</b></div></div>
       <button class="ghost" onclick="$('code').value='wasla2026';login()">Try the demo</button>
     </div>
   </div>
 
   <div id="app" class="hidden">
-    <div class="stats" id="stats"></div>
-    <p class="muted" id="listNote" style="margin:8px 2px 16px"></p>
-
-    <div class="box alertbox" id="alertBox">
-      <h2>⚠️ Station alerts: fraud detected</h2>
-      <p class="muted">Someone tried to connect a station that already belongs to another seller, by typing that seller's station ID. The station stayed with its real owner.</p>
-      <div class="scroll"><table><thead><tr><th>Time</th><th>Station</th><th>Who tried</th><th>Real owner</th><th>Tries</th><th>Status</th><th></th></tr></thead><tbody id="frauds"></tbody></table></div>
+    <div class="box alert">
+      <h2>⚠️ Fraud alerts</h2>
+      <div id="frauds"></div>
     </div>
 
     <div class="box">
-      <h2>🤖 Admin agent</h2>
-      <p class="muted">Ask in plain words. The agent can add stations, mark them sold, block or unblock them, and handle block reports. It changes only what you ask for.</p>
+      <h2>🏷️ Available stations</h2>
+      <button class="gold" onclick="newStation()">➕ Make a new station QR code</button>
+      <div class="msg" id="avMsg"></div>
+      <div class="grid" id="avail"></div>
+    </div>
+
+    <div class="box">
+      <h2>🤖 Ask the AI</h2>
       <div class="chips">
-        <button onclick="ask('Handle the pending block reports')">Handle pending reports</button>
-        <button onclick="ask('Which stations are blocked and why?')">Which are blocked?</button>
-        <button onclick="ask('Explain the fraud alerts')">Explain fraud alerts</button>
-        <button onclick="ask('How many stations are sold, ready and blocked?')">Summary</button>
+        <button onclick="ask('Give me a QR code for a new station')">Give me a new QR code</button>
+        <button onclick="ask('Make 5 new station QR codes')">Make 5 QR codes</button>
       </div>
       <div id="log"></div>
-      <div class="row" style="flex-wrap:nowrap;margin-top:0">
-        <input id="q" placeholder="e.g. block ST482913, it was stolen at Liwa" onkeydown="if(event.key==='Enter')ask()">
-        <button id="qBtn" onclick="ask()">Send</button>
-      </div>
+      <div class="row"><input id="q" placeholder="e.g. give me 3 QR codes" onkeydown="if(event.key==='Enter')ask()"><button id="qBtn" onclick="ask()">Send</button></div>
     </div>
 
     <div class="box">
-      <h2>🚨 Block reports</h2>
-      <p class="muted">When an owner reports their own station, it is blocked straight away. Reports about someone else's station wait here for you or the agent.</p>
-      <div class="scroll"><table><thead><tr><th>Time</th><th>Station</th><th>Reason</th><th>Checks</th><th>Decision</th><th></th></tr></thead><tbody id="reports"></tbody></table></div>
+      <h2>⛔ Block a station</h2>
+      <p class="muted" style="margin:0">A blocked station stops working at once and nobody can connect it.</p>
+      <div class="row"><input id="blockId" placeholder="ST482913"><button class="red" onclick="block()">Block</button></div>
+      <div class="msg" id="blMsg"></div>
+      <ul class="list" id="blocked"></ul>
     </div>
 
-    <div class="box">
-      <h2>📟 Stations</h2>
-      <p class="muted">Add the ID of every station you build (printed on its back, e.g. ST482913). Once the list has a station, only listed stations can connect.</p>
-      <textarea id="newIds" rows="2" placeholder="ST482913, ST551207 …"></textarea>
-      <div class="row"><button onclick="addIds()">➕ Add to the list</button><button class="ghost" onclick="printLabels(LAST_ADDED)" id="printNewBtn" disabled>🖨️ Print labels for the new ones</button><button class="ghost" onclick="printLabels(STATIONS.filter(x => x.status === 'ready').map(x => x.id))">🖨️ Print all unsold labels</button></div>
-      <p class="muted" style="margin:6px 0 0">Each label shows the station ID and a QR code that opens the setup page. Print on sticker paper and stick it on the back of the station.</p>
-      <div class="msg" id="stMsg"></div>
-      <div class="scroll"><table><thead><tr><th>Station</th><th>Status</th><th>Details</th><th></th></tr></thead><tbody id="stations"></tbody></table></div>
-    </div>
+    <details class="box"><summary style="cursor:pointer;font-weight:700;color:var(--green2)">✅ Sold stations (<span id="soldN">0</span>)</summary><ul class="list" id="sold"></ul></details>
   </div>
 </main>
 <div id="labels"></div>
 
 <script>
-// ------------------ CHANGE THIS ------------------
-const API_URL = "https://liwaloop-ai.medhanitgeda41.workers.dev/";   // the same Wasla server as the website
-// -------------------------------------------------
+// ------------------ CHANGE THESE ------------------
+const API_URL = "https://liwaloop-ai.medhanitgeda41.workers.dev/";   // the Wasla server
+const SITE = "https://wasla-tgnv.onrender.com";                      // the Wasla website (each QR opens its setup page)
+// --------------------------------------------------
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let TOKEN = null, HIST = [], DEMO = false, STATIONS = [], LAST_ADDED = [];
-const SITE = "https://wasla-tgnv.onrender.com";   // the Wasla website (the QR on each label opens its setup page)
+let TOKEN = null, DEMO = false, HIST = [];
 try { TOKEN = sessionStorage.getItem("waslaAdmin"); DEMO = sessionStorage.getItem("waslaDemo") === "1"; } catch (e) {}
-const ERR = { login: "Wrong admin code.", locked: "Too many wrong tries. Wait 15 minutes.", auth: "Please log in again.", setup: "The server isn't set up: add the ADMIN_CODE secret in Cloudflare.",
+const ERR = { login: "Wrong code.", locked: "Too many wrong tries. Wait 15 minutes.", auth: "Please log in again.",
   bad: "The server doesn't have the station controller yet. In Cloudflare, paste the new Wasla server code into the liwaloop-ai worker and press Deploy.",
-  demo: "The demo can only add station numbers and print labels. Log in with the station controller code to block, unblock or ban.",
-  db: "The server can't reach the database. Check FIREBASE_SA in Cloudflare.", dbauth: "The server can't log in to the database. Paste the whole Firebase key again in FIREBASE_SA.",
-  server: "The server had a problem. In Cloudflare, check the worker is deployed with the newest code.", origin: "This page's address isn't allowed. Add it to ALLOWED_ORIGIN in Cloudflare.",
-  ai: "The AI didn't answer. Try again.", ai_busy: "The AI is busy. Try again in a minute.", ai_key: "The Groq key in Cloudflare isn't working.", net: "Can't reach the Wasla server. Check your internet." };
+  demo: "The demo can't do this. Log in with the station controller code.", setup: "The server isn't set up yet (Cloudflare secrets).",
+  db: "The server can't reach the database.", server: "The server had a problem. Check the worker is deployed with the newest code.",
+  ai: "The AI didn't answer. Try again.", ai_busy: "The AI is busy. Try again in a minute.", net: "Can't reach the Wasla server. Check your internet." };
 async function api(action, body = {}) {
   let r; try { r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) }, body: JSON.stringify({ action, ...body }) }); }
-  catch (e) { throw Object.assign(new Error(ERR.net), { code: "net" }); }
+  catch (e) { throw new Error(ERR.net); }
   const j = await r.json().catch(() => ({ ok: false, error: "server" }));
-  if (!j.ok) { if (j.error === "auth" && TOKEN) logout(); throw Object.assign(new Error((ERR[j.error] || ("Error: " + j.error)) + (j.detail ? " (" + j.detail + ")" : "")), { code: j.error }); }
+  if (!j.ok) { if (j.error === "auth" && TOKEN) logout(); throw new Error(ERR[j.error] || ("Error: " + j.error)); }
   return j;
 }
 async function login() {
   $("loginMsg").textContent = "";
-  try { const r = await api("a.login", { code: $("code").value.trim() }); TOKEN = r.token; DEMO = !!r.demo; try { sessionStorage.setItem("waslaAdmin", TOKEN); sessionStorage.setItem("waslaDemo", DEMO ? "1" : "0"); } catch (e) {} $("code").value = ""; start(); }
+  try { const r = await api("a.login", { code: $("code").value.trim() }); TOKEN = r.token; DEMO = !!r.demo;
+    try { sessionStorage.setItem("waslaAdmin", TOKEN); sessionStorage.setItem("waslaDemo", DEMO ? "1" : "0"); } catch (e) {} $("code").value = ""; start(); }
   catch (e) { $("loginMsg").textContent = e.message; }
 }
-function logout() { TOKEN = null; DEMO = false; $("demoBar").classList.add("hidden"); try { sessionStorage.removeItem("waslaAdmin"); sessionStorage.removeItem("waslaDemo"); } catch (e) {} $("app").classList.add("hidden"); $("outBtn").classList.add("hidden"); $("loginBox").classList.remove("hidden"); }
+function logout() { TOKEN = null; DEMO = false; try { sessionStorage.clear(); } catch (e) {} ["app", "outBtn", "demoBar"].forEach(i => $(i).classList.add("hidden")); $("loginBox").classList.remove("hidden"); }
 async function start() {
   $("loginBox").classList.add("hidden"); $("app").classList.remove("hidden"); $("outBtn").classList.remove("hidden"); $("demoBar").classList.toggle("hidden", !DEMO);
-  if (!$("log").children.length) say("bot", "Hi! I'm the Wasla admin agent. I check block reports and fraud alerts, and manage your station list. Try “Handle the pending block reports”.");
-  try { draw(await api("a.overview")); } catch (e) { $("stMsg").textContent = e.message; }
+  if (!$("log").children.length) say("bot", "Hi! Ask me for a QR code, e.g. “give me a new QR code”. It appears under Available stations.");
+  try { draw(await api("a.overview")); } catch (e) { $("avMsg").textContent = e.message; }
 }
+function qrSvg(id) { const q = qrcode(0, "M"); q.addData(`${SITE}/?pair=${id.replace(/\D/g, "")}`); q.make(); return q.createSvgTag({ cellSize: 3, margin: 1, scalable: true }); }
 function draw(d) {
-  const s = d.stats || {}; STATIONS = d.stations || []; if (d.demo) DEMO = true;
-  const full = !DEMO;
-  $("stats").innerHTML = [["Stations", s.total], ["Ready to sell", s.ready], ["Sold", s.sold], ["Blocked", s.blocked, s.blocked > 0], ["Reports to check", s.pending, s.pending > 0], ["Fraud alerts", s.fraud, s.fraud > 0]]
-    .map(([l, v, w]) => `<div class="${w ? "warn" : ""}"><b>${v ?? 0}</b><span class="muted">${l}</span></div>`).join("");
-  $("listNote").textContent = d.listOn ? "✅ Station check is on: only stations on your list can connect." : "ℹ️ Your list is empty, so any station can connect. Add your station IDs to turn the check on.";
-  const F = d.frauds || [];
-  $("alertBox").classList.toggle("hidden", !F.length);
-  $("frauds").innerHTML = F.map(f => `<tr><td>${esc(String(f.time || "").replace("T", " ").slice(0, 16))}</td><td><b>${esc(f.station)}</b></td>
-    <td>${esc((f.attacker && f.attacker.name) || "")}<div class="muted">${esc((f.attacker && f.attacker.email) || "")}</div></td>
-    <td>${esc((f.owner && f.owner.name) || "")}<div class="muted">${esc((f.owner && f.owner.email) || "")}</div></td>
-    <td>${esc(f.tries || 1)}</td>
-    <td><span class="st ${f.status === "new" ? "fraud" : esc(f.status)}">${esc({ new: "🚨 Fraud detected", banned: "Account banned", checked: "Checked" }[f.status] || f.status)}</span></td>
-    <td style="white-space:nowrap">${f.status === "new" && full ? `<button class="red sm" onclick="fraud('${esc(f.id)}','ban')">Ban account</button> <button class="ghost sm" onclick="fraud('${esc(f.id)}','checked')">Mark checked</button>` : ""}</td></tr>`).join("");
-  $("reports").innerHTML = (d.reports || []).map(r => `<tr><td>${esc(String(r.time || "").replace("T", " ").slice(0, 16))}</td><td><b>${esc(r.station)}</b></td>
-    <td>${esc({ stolen: "Stolen", lost: "Lost", broken: "Broken" }[r.why] || "Other")}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}</td>
-    <td class="muted">${(r.checks || []).map(c => `${c.ok ? "✅" : "❌"} ${esc(c.name)}`).join("<br>")}</td>
-    <td><span class="st ${r.decision === "review" ? "review" : r.decision === "rejected" ? "rejected" : "blocked"}">${esc({ review: "Needs a check", blocked: "Blocked", already: "Was already blocked", rejected: "Rejected" }[r.decision] || r.decision)}</span></td>
-    <td>${r.decision === "review" && full ? `<button class="red sm" onclick="report('${esc(r.id)}','block')">Block</button> <button class="ghost sm" onclick="report('${esc(r.id)}','reject')">Reject</button>` : ""}</td></tr>`).join("")
-    || `<tr><td colspan="6" class="muted">No reports yet.</td></tr>`;
-  $("stations").innerHTML = (d.stations || []).map(x => `<tr><td><b>${esc(x.id)}</b></td><td><span class="st ${esc(x.status)}">${esc({ ready: "Ready", sold: "Sold", blocked: "Blocked" }[x.status] || x.status)}</span></td>
-    <td class="muted">${x.status === "blocked" ? esc(x.blockReason || "") : x.buyer ? "Buyer: " + esc(x.buyer) : x.seller ? "Connected to a seller" : ""}</td>
-    <td style="white-space:nowrap"><button class="ghost sm" onclick="printLabels(['${esc(x.id)}'])">🖨️ Label</button> ${!full ? "" : x.status === "blocked" ? `<button class="ghost sm" onclick="op('unblock','${esc(x.id)}')">Unblock</button>`
-      : `${x.status === "ready" ? `<button class="ghost sm" onclick="op('sold','${esc(x.id)}')">Mark sold</button> ` : ""}<button class="red sm" onclick="op('block','${esc(x.id)}')">Block</button>`}</td></tr>`).join("")
-    || `<tr><td colspan="4" class="muted">No stations yet. Add the IDs of the stations you build.</td></tr>`;
+  const S = d.stations || [], F = d.frauds || [];
+  const av = S.filter(x => x.status === "ready"), sold = S.filter(x => x.status === "sold"), bl = S.filter(x => x.status === "blocked");
+  $("avail").innerHTML = av.map(x => `<div class="qr"><button class="sm" onclick="sold('${esc(x.id)}')">✅ Sold</button>${qrSvg(x.id)}
+      <div><div class="id">${esc(x.id)}</div><button class="ghost sm" style="margin-top:6px" onclick="printLabels(['${esc(x.id)}'])">🖨️ Print</button></div></div>`).join("")
+    || `<p class="muted">No available stations. Press “Make a new station QR code”.</p>`;
+  $("frauds").innerHTML = F.map(f => `<div class="fr"><b>🚨 ${esc(f.station)}</b> · <span class="muted">${esc(String(f.time || "").replace("T", " ").slice(0, 16))}</span><br>
+      ${esc((f.attacker && (f.attacker.name || f.attacker.email)) || "Someone")} tried to connect this station, but it belongs to ${esc((f.owner && (f.owner.name || f.owner.email)) || "another seller")}${f.tries > 1 ? ` (${f.tries} tries)` : ""}.
+      ${f.status === "new" ? `<div class="row" style="margin-top:6px">${DEMO ? "" : `<button class="red sm" onclick="fraud('${esc(f.id)}','ban')">Ban account</button>`}<button class="ghost sm" onclick="fraud('${esc(f.id)}','checked')">OK, checked</button></div>` : `<div class="muted">${f.status === "banned" ? "Account banned" : "Checked"}</div>`}</div>`).join("")
+    || `<p class="muted" style="margin:0">✅ No fraud detected.</p>`;
+  $("blocked").innerHTML = bl.map(x => `<li><span><b>${esc(x.id)}</b> <span class="muted">${esc(x.blockReason || "")}</span></span>${DEMO ? "" : `<button class="ghost sm" onclick="unblock('${esc(x.id)}')">Unblock</button>`}</li>`).join("");
+  $("sold").innerHTML = sold.map(x => `<li><b>${esc(x.id)}</b><span class="muted">${x.seller ? "connected" : "not connected yet"}</span></li>`).join("") || `<li class="muted">None yet.</li>`;
+  $("soldN").textContent = sold.length;
 }
-async function addIds() {
-  $("stMsg").textContent = "";
-  try { const r = await api("a.stations", { op: "add", ids: $("newIds").value }); $("newIds").value = ""; draw(r);
-    LAST_ADDED = r.done.map(x => x.replace(/^\S+\s/, "")); $("printNewBtn").disabled = !LAST_ADDED.length; $("stMsg").innerHTML = r.done.length ? `<span style="color:var(--green)">Added: ${esc(r.done.join(" "))}</span>` : "Nothing added: use IDs like ST482913 (or they are already on the list)."; }
-  catch (e) { $("stMsg").textContent = e.message; }
+async function newStation() {
+  $("avMsg").textContent = "";
+  try { const r = await api("a.stations", { op: "new", count: 1 }); draw(r); $("avMsg").innerHTML = `<span class="ok">New station: <b>${esc(r.created[0])}</b></span>`; }
+  catch (e) { $("avMsg").textContent = e.message; }
 }
-async function op(o, id) {
-  let reason = "", buyer = "";
-  if (o === "block") { reason = prompt(`Block ${id}? It stops working at once and can't be connected. Reason:`, "Blocked by admin"); if (reason === null) return; }
-  if (o === "sold") { buyer = prompt(`Who bought ${id}? (optional)`, "") ?? ""; }
-  try { draw(await api("a.stations", { op: o, ids: [id], reason, buyer })); } catch (e) { $("stMsg").textContent = e.message; }
+async function sold(id) {
+  try { draw(await api("a.stations", { op: "sold", ids: [id] })); $("avMsg").innerHTML = `<span class="ok">${esc(id)} marked sold.</span>`; } catch (e) { $("avMsg").textContent = e.message; }
 }
-function printLabels(ids) {
-  ids = (ids || []).filter(Boolean); if (!ids.length) return alert("No stations to print.");
-  $("labels").innerHTML = ids.map(id => { const q = qrcode(0, "M"); q.addData(`${SITE}/?pair=${id.replace(/\D/g, "")}`); q.make();
-    return `<div class="lbl">${q.createSvgTag({ cellSize: 3, margin: 0, scalable: true })}<div class="t"><div class="b">WASLA STATION</div><div class="id">${esc(id)}</div>
-      <div class="s">Scan to set up, or open<br><span style="white-space:nowrap">wasla-tgnv.onrender.com</span><br>and type this station ID.</div></div></div>`; }).join("");
-  setTimeout(() => window.print(), 150);
+async function block() {
+  const id = $("blockId").value.trim(); $("blMsg").textContent = "";
+  if (!/^(ST)?\d{6}$/i.test(id.replace(/\s/g, ""))) return $("blMsg").textContent = "Type a station ID like ST482913.";
+  if (!confirm(`Block ${id}? It stops working at once.`)) return;
+  try { const r = await api("a.stations", { op: "block", ids: [id], reason: "Blocked by Wasla" }); draw(r); $("blockId").value = "";
+    $("blMsg").innerHTML = r.done.length ? `<span class="ok">${esc(id.toUpperCase())} is blocked.</span>` : "Nothing changed: this station isn't on the list or is already blocked."; }
+  catch (e) { $("blMsg").textContent = e.message; }
 }
+async function unblock(id) { try { draw(await api("a.stations", { op: "unblock", ids: [id] })); } catch (e) { $("blMsg").textContent = e.message; } }
 async function fraud(id, decision) {
   if (decision === "ban" && !confirm("Ban this account? It can't log in or connect stations any more.")) return;
   try { draw(await api("a.fraud", { id, decision })); } catch (e) { alert(e.message); }
 }
-async function report(id, decision) {
-  if (decision === "block" && !confirm("Block this station? It stops working at once.")) return;
-  try { draw(await api("a.report", { id, decision })); } catch (e) { alert(e.message); }
+function printLabels(ids) {
+  $("labels").innerHTML = ids.map(id => `<div class="lbl">${qrSvg(id)}<div class="t"><div class="b">WASLA STATION</div><div class="id">${esc(id)}</div>
+    <div class="s">Scan to set up, or open<br><span style="white-space:nowrap">wasla-tgnv.onrender.com</span><br>and type this station ID.</div></div></div>`).join("");
+  setTimeout(() => window.print(), 150);
 }
-function say(role, text, done) {
-  const d = document.createElement("div"); d.className = "m " + role; d.textContent = text;
-  if (done && done.length) { const x = document.createElement("div"); x.className = "done"; x.textContent = "Done: " + done.join("  "); d.appendChild(x); }
-  $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
-}
+function say(role, text) { const d = document.createElement("div"); d.className = "m " + role; d.textContent = text; $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight; }
 async function ask(text) {
   const msg = (text || $("q").value).trim(); if (!msg) return;
   $("q").value = ""; say("me", msg); $("qBtn").disabled = true;
-  try { const r = await api("a.agent", { msg, history: HIST }); HIST.push({ role: "me", text: msg }, { role: "bot", text: r.reply }); HIST = HIST.slice(-8); say("bot", r.reply, r.done); draw(r); }
+  try { const r = await api("a.agent", { msg, history: HIST }); HIST.push({ role: "me", text: msg }, { role: "bot", text: r.reply }); HIST = HIST.slice(-8);
+    say("bot", r.reply + (r.created && r.created.length ? `\n🏷️ New: ${r.created.join(", ")}` : "")); draw(r);
+    if (r.created && r.created.length) $("avail").scrollIntoView({ behavior: "smooth", block: "start" }); }
   catch (e) { say("bot", e.message); }
-  $("qBtn").disabled = false; $("q").focus();
+  $("qBtn").disabled = false;
 }
 if (TOKEN) start();
 </script>
