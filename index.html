@@ -1067,7 +1067,6 @@ async function showQuestions(pk) {
     $("qSum").innerHTML = !r.total ? `<p class="muted">${tt("No questions yet. When buyers tap this product and ask the AI, their questions appear here.", "لا توجد أسئلة بعد. عندما يلمس المشترون هذا المنتج ويسألون الذكاء الاصطناعي، تظهر أسئلتهم هنا.")}</p>`
       : `<p style="margin:0 0 6px"><b>${r.total}</b> ${tt("questions", "سؤال")}. ${S && S.headline ? esc(S.headline) : ""}</p>
          ${S && Array.isArray(S.topics) ? S.topics.map(x => `<div class="qtopic"><span><b>${esc(x.topic)}</b><br><span class="muted" style="font-size:13px">“${esc(x.example || "")}”</span></span><b>${esc(x.count)} ✋</b></div>`).join("") : ""}
-         ${S && S.tip ? `<p style="margin:8px 0 0">💡 ${esc(S.tip)}</p>` : ""}
          <p class="muted" style="margin:10px 0 0;font-size:13px">📟 ${tt("asked on the station", "على الجهاز")} · 📱 ${tt("asked on a phone", "على الهاتف")}</p>`;
   } catch (e) { $("qSum").innerHTML = `<p class="msg">${esc(errText(e))}</p>`; }
 }
@@ -2318,7 +2317,6 @@ function contactButtons(x, productName) {
   if (!x || !(x.email || x.whatsapp)) return "";
   CT = { x, product: productName || "" }; const d = myDetails();
   return `<div class="box"><h2>👋 ${tt("Say hi to the seller", "قل مرحباً للبائع")}</h2>
-    <p class="muted" style="margin-top:0">${tt("Write your details once. Your Gmail or WhatsApp opens with a message already written, you just press send.", "اكتب بياناتك مرة واحدة. يفتح Gmail أو واتساب برسالة مكتوبة، فقط اضغط إرسال.")}</p>
     <label for="ctName">${tt("Full name *", "الاسم الكامل *")}</label><input id="ctName" autocomplete="name" value="${esc(d.name || "")}">
     <label for="ctCo">${tt("Company name", "اسم الشركة")}</label><input id="ctCo" autocomplete="organization" value="${esc(d.company || "")}">
     <label for="ctEmail">${tt("Email address *", "البريد الإلكتروني *")}</label><input id="ctEmail" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(d.email || "")}">
@@ -2329,7 +2327,7 @@ function contactButtons(x, productName) {
     <div class="msg" id="ctMsg"></div>
     <p class="muted" style="font-size:13px;margin:10px 0 0">${x.email ? `✉️ ${esc(x.email)}` : ""}${x.email && x.whatsapp ? " &nbsp; " : ""}${x.whatsapp ? `💬 <span dir="ltr">+${esc(x.whatsapp)}</span>` : ""}
       ${x.email ? `<br><a href="#" onclick="sendTemplate('other');return false">${tt("Use another email app", "استخدم تطبيق بريد آخر")}</a>` : ""}</p>
-    <p class="muted" style="font-size:12px;margin:6px 0 0">🔒 ${tt("Your details go to this seller only.", "تذهب بياناتك إلى هذا البائع فقط.")}</p></div>`;
+    </div>`;
 }
 async function sendTemplate(kind) {
   const v = id => (($(id) || {}).value || "").trim();
@@ -2380,7 +2378,7 @@ async function openProductPage() {
 function drawProductPage() {
   const x = PROD, nm = lang === "ar" && x.nameAr ? x.nameAr : x.name, shop = lang === "ar" && x.shopAr ? x.shopAr : x.shop;
   const sug = x.type === "service" ? [tt("What do I get?", "ماذا أحصل؟"), tt("Who is it for?", "لمن هذه الخدمة؟"), tt("How long does it take?", "كم تستغرق؟")]
-    : [tt("How is it made?", "كيف يُصنع؟"), tt("What makes it special?", "ما الذي يميزه؟"), tt("What market opportunities are there for it in the UAE?", "ما فرصه في سوق الإمارات؟")];
+    : [tt("How is it made?", "كيف يُصنع؟"), tt("What market opportunities are there for it in the UAE?", "ما فرصه في سوق الإمارات؟")];
   $("leadPage").innerHTML = `<div class="box spage">
       <span class="pill2">${x.type === "service" ? "🛠️ " + tt("Service", "خدمة") : "📦 " + tt("Product", "منتج")}</span>
       <h2 style="margin:6px 0">${esc(nm)}</h2>
@@ -2388,9 +2386,8 @@ function drawProductPage() {
       ${x.video ? `<video src="${esc(x.video)}" controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:14px;background:#000;margin:8px 0"></video>` : ""}
       <p style="font-size:18px;margin:8px 0">${x.price ? `<b>${esc(x.price)} AED</b>` : ""}${x.size ? ` · ${esc(x.size)}` : ""}</p>
       ${x.desc ? `<p>${esc(lang === "ar" && x.descAr ? x.descAr : x.desc)}</p>` : ""}
-      <p class="muted">🏪 ${esc(shop)}${x.place ? " · " + esc(x.place) : ""} · <a href="?seller=${encodeURIComponent(x.seller)}">${tt("Seller page", "صفحة البائع")}</a></p></div>
+      <p class="muted">🏪 ${esc(shop)}${x.place ? " · " + esc(x.place) : ""}</p></div>
     <div class="box"><h2>🤖 ${tt("Ask the AI anything", "اسأل الذكاء الاصطناعي أي شيء")}</h2>
-      <p class="muted">${tt("Groq AI answers from the seller's details and expert knowledge about this kind of product.", "يجيب ذكاء Groq من بيانات البائع ومعرفة الخبراء بهذا النوع من المنتجات.")}</p>
       <div id="pLog">${PCHAT.map(m => `<div class="bubble ${m.role === "user" ? "me" : "ai"}">${esc(m.content)}</div>`).join("")}</div>
       <div class="row" style="flex-wrap:wrap;gap:6px">${sug.map(q => `<button type="button" class="light" style="padding:6px 10px;font-size:13px;margin:0" onclick="askProduct(this.textContent)">${esc(q)}</button>`).join("")}</div>
       <div class="chatIn" style="margin-top:8px"><input id="pQ" placeholder="${tt("Type your question…", "اكتب سؤالك…")}" onkeydown="if(event.key==='Enter')askProduct()"><button id="pBtn" onclick="askProduct()">${tt("Ask", "اسأل")}</button></div></div>
