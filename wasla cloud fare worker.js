@@ -218,6 +218,7 @@ A["s.home"] = async (env, b, req) => {
   return { id, email: S.email || "", station: typeof S.station === "string" ? S.station : "", returnPending: false,
            profile: await safe("profile", () => cleanProfile(S.profile && typeof S.profile === "object" ? S.profile : {}), cleanProfile({})),
            investors: [], leads: [], aiLeads: null, products: prods,
+           qCounts: await safe("qcounts", async () => (await fb(env, `prodQn/${id}`)) || {}, {}),
            fans: await safe("fans", () => Object.keys(S.fans || {}).length, 0),
            taps: await safe("taps", () => tapsOf(S).map(x => ({ card: ref(x.card), time: x.time })), []), allowed: {}, unread: {},
            metrics: await safe("metrics", () => metricsOf(S), null),
@@ -351,26 +352,94 @@ async function voiceQuota(env, sid, kind, max) {
   if (n >= max) throw new ApiError(429, "ai_busy");
   await fb(env, k, "PUT", n + 1);
 }
-A["ai.hear"] = async (env, b, req) => {
-  const sid = await who(env, req, "s");
+async function hearAudio(env, b) {                 // Groq Whisper: speech -> text (English, Arabic, Hindi and 99+ more)
   if (!env.GROQ_API_KEY) throw new ApiError(500, "setup");
   const audio = String(b.audio || ""), mime = String(b.mime || "audio/webm").split(";")[0].slice(0, 40);
   if (!audio || audio.length > 2900000) throw bad("bad");
-  await voiceQuota(env, sid, "hear", 400);
   const bytes = Uint8Array.from(atob(audio), c => c.charCodeAt(0));
   const ext = /mp4|m4a|aac/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : /wav/.test(mime) ? "wav" : /mpeg|mp3/.test(mime) ? "mp3" : "webm";
   const fd = new FormData();
   fd.append("file", new Blob([bytes], { type: mime }), "speech." + ext);
-  fd.append("model", env.STT_MODEL || "whisper-large-v3-turbo");
+  fd.append("model", env.STT_MODEL || "whisper-large-v3");
   fd.append("response_format", "verbose_json");
   fd.append("temperature", "0");
-  fd.append("prompt", "LiwaLoop, Liwa, Al Dhafra, الظفرة, ليوا, مهرجان");
-  if (b.lang === "ar" || b.lang === "en") fd.append("language", b.lang);
+  fd.append("prompt", "Wasla, وصلة, Liwa, Al Dhafra, الظفرة, ليوا, honey, dates, gmail.com, hotmail.com");
+  if (["ar", "en", "hi"].includes(b.lang)) fd.append("language", b.lang);
   const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${env.GROQ_API_KEY}` }, body: fd });
   if (r.status === 401 || r.status === 403) throw new ApiError(502, "ai_key");
   if (!r.ok) { console.log("stt", r.status, (await r.text()).slice(0, 200)); throw new ApiError(502, r.status === 429 ? "ai_busy" : "ai"); }
   const j = await r.json();
   return { text: String(j.text || "").trim().slice(0, 1000), language: j.language || "" };
+}
+A["ai.hear"] = async (env, b, req) => { const sid = await who(env, req, "s"); await voiceQuota(env, sid, "hear", 400); return hearAudio(env, b); };
+// the voice sign-up: before the seller has an account (limited per internet address)
+A["v.hear"] = async (env, b, req) => {
+  const ip = req.headers.get("CF-Connecting-IP") || "x";
+  const k = hex(await crypto.subtle.digest("SHA-256", enc.encode("ip|" + ip))).slice(0, 16);
+  await voiceQuota(env, "ip" + k, "hear", 40);
+  return hearAudio(env, b);
+};
+
+// ================= VOICE SET-UP: the seller just talks; the AI fills the profile and adds the products =================
+const VOICE_LANG = { en: "English", ar: "Arabic (Gulf, simple)", hi: "Hindi" };
+const VOICE_AGENT = `You are Wasla's friendly voice assistant. You help a small seller at UAE festivals and markets set up their Wasla page just by talking.
+You speak like a kind, patient person: short sentences, ONE question at a time, max 2 sentences per reply. Reply ONLY in {LANG}.
+Your job, in this order:
+A) Their shop: shop name, what they sell, their family story, how they make or produce their products, where they are based, and their WhatsApp number (ask, but it is optional).
+   For where they are based: ask them to SAY their town or area, or tap the "Share my location" button (set ask_location true). Never ask them to type it.
+   If their message starts with "[GPS]" it is their location from the phone: use it for placeEn/placeAr.
+B) Ask them for a photo of their shop or stall (ask_photo "shop").
+C) Their products, one at a time. When they want to add a product (e.g. "add a product for me"), ask them to TYPE the product name in the box (set ask_text "product_name"); the name is always typed, never guessed from speech.
+   A message starting with "[TYPED NAME]" is the exact product name: use it exactly as nameEn (and translate it for nameAr). Then ask by voice for: price in AED, size or weight, and a short description (what it is, how it is made, what makes it special). When ONE product is complete, put it in "product" and ask for its photo (ask_photo "product"). Then ask if there is another product.
+D) When they have no more products, thank them warmly and set done true.
+Use what they already told you; never ask again for something you already have (see CURRENT PROFILE and PRODUCTS). If they answer in another language, still understand it.
+Fill "profile" ONLY with new or corrected information from their LAST message. The page is shown in ENGLISH: always fill the English fields (translate if they spoke Arabic or Hindi), and also give the Arabic version. about = 1-2 sentences on what they sell; story = their family story and how they produce, in their words, cleaned up.
+Answer ONLY with JSON:
+{"reply":"what you say next, in {LANG}",
+ "profile":{"nameEn":"","nameAr":"","aboutEn":"","aboutAr":"","storyEn":"","storyAr":"","placeEn":"","placeAr":"","whatsapp":"digits with 971, or empty"},
+ "product":null or {"nameEn":"","nameAr":"","descEn":"","descAr":"","price":"e.g. 45 AED","size":"e.g. 500 g"},
+ "ask_photo":null or "shop" or "product",
+ "ask_location":false,
+ "ask_text":null or "product_name",
+ "done":false}`;
+A["s.voice"] = async (env, b, req) => {
+  const id = await who(env, req, "s");
+  await voiceQuota(env, id, "agent", 300);
+  const lang = VOICE_LANG[b.lang] ? b.lang : "en", msg = str(b.msg, 1200);
+  const [prof, prods] = await Promise.all([fb(env, `sellers/${id}/profile`), fb(env, `sellers/${id}/products`)]);
+  const p0 = prof || {}, plist = Object.values(prods || {}).map(x => ({ name: x.nameEn || x.nameAr, price: x.price, hasPhoto: !!x.photo }));
+  const hist = (Array.isArray(b.history) ? b.history : []).slice(-10).map(m => `${m && m.role === "ai" ? "Assistant" : "Seller"}: ${str(m && m.text, 400)}`).join("\n");
+  const known = { nameEn: p0.nameEn || "", nameAr: p0.nameAr || "", about: p0.aboutEn || p0.aboutAr || "", story: (p0.storyEn || p0.storyAr || "").slice(0, 300),
+    place: p0.placeEn || p0.placeAr || "", whatsapp: p0.whatsapp || "", shopPhoto: !!p0.photo };
+  const out = await groqJson(env, VOICE_AGENT.replaceAll("{LANG}", VOICE_LANG[lang]),
+    `CURRENT PROFILE: ${JSON.stringify(known)}\nPRODUCTS (${plist.length}): ${JSON.stringify(plist)}\n\n${hist ? "CONVERSATION SO FAR:\n" + hist + "\n\n" : ""}SELLER'S LAST MESSAGE: ${msg || "(they just opened the assistant: greet them and ask the first missing thing)"}`);
+  // save what the AI understood: profile fields are merged, a complete product is added
+  const P = out && typeof out.profile === "object" && out.profile ? out.profile : {};
+  const merged = { ...p0 };
+  for (const k of ["nameEn", "nameAr", "aboutEn", "aboutAr", "storyEn", "storyAr", "placeEn", "placeAr"]) if (str(P[k], 2000)) merged[k] = str(P[k], 2000);
+  const wa = String(P.whatsapp || "").replace(/\D/g, ""); if (wa.length >= 9) merged.whatsapp = wa.startsWith("0") ? "971" + wa.slice(1) : wa;
+  let saved = false;
+  if (JSON.stringify(merged) !== JSON.stringify(p0) && (merged.nameEn || merged.nameAr)) { await fb(env, `sellers/${id}/profile`, "PUT", { ...p0, ...cleanProfile(merged), photo: p0.photo || "", gallery: p0.gallery || [], videos: p0.videos || [], links: p0.links || [] }); saved = true; }
+  let productKey = null, product = null;
+  if (out && out.product && typeof out.product === "object") {
+    const pr = cleanProduct(out.product);
+    if ((pr.nameEn || pr.nameAr) && Object.keys(prods || {}).length < 30) { productKey = pushKey(); await fb(env, `sellers/${id}/products/${productKey}`, "PUT", pr); product = pr; }
+  }
+  return { reply: str(out && out.reply, 600), askPhoto: ["shop", "product"].includes(out && out.ask_photo) ? out.ask_photo : null, askLocation: !!(out && out.ask_location), askText: out && out.ask_text === "product_name" ? "product_name" : null, done: !!(out && out.done),
+           saved, productKey, product, profile: { nameEn: merged.nameEn || "", nameAr: merged.nameAr || "" } };
+};
+A["s.setPhoto"] = async (env, b, req) => {          // a photo the voice assistant asked for: the shop, or one product
+  const id = await who(env, req, "s"), url = String(b.url || "");
+  if (!new RegExp(`^https://[^/\\s]+/img/${id.replace(/[-]/g, "\\-")}/[A-Za-z0-9_-]+\\.jpg$`).test(url)) throw bad("photo");
+  if (b.target === "shop") {
+    const p = await fb(env, `sellers/${id}/profile`) || {};
+    await fb(env, `sellers/${id}/profile/photo`, "PUT", url);
+    if (p.photo) { const g = Array.isArray(p.gallery) ? p.gallery : []; if (!g.includes(p.photo) && g.length < 12) await fb(env, `sellers/${id}/profile/gallery`, "PUT", [...g, p.photo]); }
+    return {};
+  }
+  const k = KEY(b.key); if (!k || !(await fb(env, `sellers/${id}/products/${k}`))) throw bad("product");
+  await fb(env, `sellers/${id}/products/${k}/photo`, "PUT", url);
+  return {};
 };
 A["ai.say"] = async (env, b, req) => {
   const sid = await who(env, req, "s");
@@ -666,6 +735,25 @@ A["prod.info"] = async (env, b, req) => {
   if (view.station) await fb(env, `stationFocus/${view.station}`, "PUT", { pk, t: Date.now() });   // the station screen shows this product too
   return view;
 };
+// ----- every question buyers ask is saved under its product, so the seller sees what people want to know -----
+async function logQuestion(env, sid, pk, q, src, lang) {
+  const k = `prodQn/${sid}/${pk}`;
+  await fbMulti(env, { [`prodQs/${sid}/${pk}/${pushKey()}`]: { q: str(q, 300), t: uaeNow(), src, lang }, [k]: ((await fb(env, k)) || 0) + 1 });
+}
+A["s.questions"] = async (env, b, req) => {           // the questions asked about one product (newest first), plus an AI summary
+  const id = await who(env, req, "s"), pk = b.pk === "_general" ? "_general" : KEY(b.pk); if (!pk) throw bad("bad");
+  const all = Object.values(await fb(env, `prodQs/${id}/${pk}`) || {}).filter(x => x && x.q).sort((a, c) => String(c.t).localeCompare(String(a.t)));
+  const list = all.slice(0, 60).map(x => ({ q: x.q, t: x.t, src: x.src || "" }));
+  let summary = null;
+  if (b.summary && all.length) {
+    const pr = pk === "_general" ? null : await fb(env, `sellers/${id}/products/${pk}`), name = pr ? (pr.nameEn || pr.nameAr || "this product") : "the stall in general";
+    summary = await groqJson(env, `You help a small seller at UAE festivals understand what buyers ask about "${name}". You get the buyers' questions.
+Group them into the main topics (like price, ingredients, delivery, quality, origin, market, how it is made). Answer ONLY with JSON:
+{"headline":"one sentence: what buyers want to know most","topics":[{"topic":"short name","count":number of questions about it,"example":"one real question from the list"}],"tip":"one practical tip for the seller, e.g. what to put on the product card or say at the stall","lang":"en"}
+Use at most 5 topics, biggest first. Write in English; keep Arabic examples as they are.`, JSON.stringify(all.slice(0, 120).map(x => x.q))).catch(() => null);
+  }
+  return { pk, total: all.length, list, summary };
+};
 A["prod.ask"] = async (env, b) => productAnswer(env, b, false);
 // the same AI, asked on the STATION's touch screen (plain English letters only: the screen font has no Arabic or emoji)
 async function productAnswer(env, b, screen) {
@@ -697,7 +785,8 @@ SELLER FACTS: ${JSON.stringify(facts)}`;
       if (r.status === 401 || r.status === 403) throw new ApiError(502, "ai_key");
       if (!r.ok) continue;
       const a = ((await r.json())?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-      if (a) return { answer: screen ? asciiText(a).slice(0, 500) : a.slice(0, 1800) };
+      if (a) { await logQuestion(env, sid, b.pk && view ? KEY(b.pk) : "_general", q, screen ? "station" : "phone", b.lang === "ar" ? "ar" : "en").catch(() => {});
+               return { answer: screen ? asciiText(a).slice(0, 500) : a.slice(0, 1800) }; }
     } catch (e) { if (e instanceof ApiError) throw e; }
   }
   throw new ApiError(503, "ai_busy");
@@ -788,6 +877,22 @@ A["lead.send"] = async (env, b) => {
   const lid = "L" + nonce;                                            // sending the form again updates the same lead
   const old = await fb(env, `sellers/${seller}/contacts/${lid}`);
   await fbMulti(env, { [`sellers/${seller}/contacts/${lid}`]: { ...c, verified: v === "1", station: st, time: (old && old.time) || uaeNow(), source: "scan" },
+    ...(old ? {} : { [`leadCount/${seller}/${today}`]: n + 1 }) });
+  return { sent: true };
+};
+// a buyer opened a product by tapping its NFC sticker (no station QR) and sent hi: save them for the seller too
+A["prod.contact"] = async (env, b) => {
+  const seller = ID(b.ps), pk = KEY(b.pk);
+  const pr = seller && pk ? await fb(env, `sellers/${seller}/products/${pk}`) : null; if (!pr) throw new ApiError(404, "noproduct");
+  const c = cleanContact(b.contact || {});
+  if (!c.name) throw bad("name"); if (!c.phone && !c.email) throw bad("reach");
+  if (!b.consent) throw bad("consent");
+  const today = uaeNow().slice(0, 10), n = (await fb(env, `leadCount/${seller}/${today}`)) || 0;
+  if (n > 400) throw new ApiError(429, "busy");
+  const h = hex(await crypto.subtle.digest("SHA-256", enc.encode(seller + "|" + (c.email || c.phone)))).slice(0, 16);
+  const lid = "P" + h;                                                // the same person sending again updates the same contact
+  const old = await fb(env, `sellers/${seller}/contacts/${lid}`);
+  await fbMulti(env, { [`sellers/${seller}/contacts/${lid}`]: { ...c, verified: false, source: "product", product: str(pr.nameEn || pr.nameAr, 80), time: (old && old.time) || uaeNow() },
     ...(old ? {} : { [`leadCount/${seller}/${today}`]: n + 1 }) });
   return { sent: true };
 };
@@ -1208,7 +1313,7 @@ A["s.blockReport"] = async (env, b, req) => {
 
 // ----- admin (you): log in with the ADMIN_CODE secret -----
 // Station controller code = ADMIN_CODE (full control). Demo code = ADMIN_DEMO_CODE (default "wasla2026", "off" to close it):
-// the demo can see everything, add station numbers and print their labels, but not block, unblock or ban.
+// the demo can do everything (blocking and banning too). Seller emails are hidden in the demo.
 const adminDemoCode = env => { const c = String(env.ADMIN_DEMO_CODE || "wasla2026"); return c.toLowerCase() === "off" ? "" : c; };
 A["a.login"] = async (env, b) => {
   const l = await getLock(env, "admin"), code = String(b.code || "");
@@ -1217,7 +1322,7 @@ A["a.login"] = async (env, b) => {
   if (dc && safeEq(code, dc)) return { token: await makeToken(env, "a", "demo", 1), demo: true };
   await failed(env, "admin", l); throw new ApiError(403, "login");
 };
-async function realAdmin(env, req) { if ((await who(env, req, "a")) === "demo") throw new ApiError(403, "demo"); }   // demo can look, not change
+async function realAdmin(env, req) { await who(env, req, "a"); }   // the demo can do everything too (turn it off after the hackathon: ADMIN_DEMO_CODE = off)
 const maskMail = e => { const [u, d] = String(e || "").split("@"); return d ? (u.slice(0, 1) + "***@" + d) : ""; };
 function demoView(d) {                        // the demo never shows real sellers' emails or names
   return { ...d, demo: true, frauds: (d.frauds || []).map(f => ({ ...f, attacker: { name: "Seller (hidden in demo)", email: maskMail(f.attacker && f.attacker.email) }, owner: { name: "Seller (hidden in demo)", email: maskMail(f.owner && f.owner.email) } })),
@@ -1233,6 +1338,16 @@ async function adminData(env) {
     fraud: frauds.filter(f => f.status === "new").length }, listOn: await listOn(env) };
 }
 A["a.overview"] = async (env, b, req) => { const me = await who(env, req, "a"); const d = await adminData(env); return me === "demo" ? demoView(d) : d; };
+async function newStations(env, count, note) {       // random, unique station numbers (ST + 6 digits), added to the list
+  const made = [];
+  for (let tries = 0; made.length < Math.max(1, Math.min(20, count || 1)) && tries < 200; tries++) {
+    const r = crypto.getRandomValues(new Uint32Array(1))[0], st = "ST" + (100000 + (r % 900000));
+    if (made.includes(st) || await fb(env, `registry/${st}`)) continue;
+    await fb(env, `registry/${st}`, "PUT", { status: "ready", added: new Date().toISOString(), made: "random", ...(note ? { note: str(note, 120) } : {}) });
+    made.push(st);
+  }
+  return made;
+}
 async function applyAdmin(env, op, ids, extra = {}) {   // the only changes the admin page or the agent can make
   const done = [];
   for (const st of [...new Set(ids.map(STID).filter(Boolean))].slice(0, 200)) {
@@ -1247,8 +1362,9 @@ async function applyAdmin(env, op, ids, extra = {}) {   // the only changes the 
 }
 A["a.stations"] = async (env, b, req) => {
   const me = await who(env, req, "a");
-  const op = String(b.op || ""); if (!["add", "block", "unblock", "sold", "remove"].includes(op)) throw bad("bad");
-  if (me === "demo" && op !== "add") throw new ApiError(403, "demo");     // demo: add station numbers (and print labels) only
+  const op = String(b.op || ""); if (!["add", "new", "block", "unblock", "sold", "remove"].includes(op)) throw bad("bad");
+     // demo: add station numbers (and print labels) only
+  if (op === "new") { const created = await newStations(env, Number(b.count) || 1, b.note); const d = await adminData(env); return { done: created.map(x => "➕ " + x), created, ...(me === "demo" ? demoView(d) : d) }; }
   const ids = (Array.isArray(b.ids) ? b.ids : String(b.ids || "").split(/[\s,;]+/));
   const done = await applyAdmin(env, op, ids, { reason: b.reason, buyer: b.buyer, note: b.note }), d = await adminData(env);
   return { done, ...(me === "demo" ? demoView(d) : d) };
@@ -1265,18 +1381,17 @@ A["a.fraud"] = async (env, b, req) => {             // a fraud alert: mark it ch
   const fid = KEY(b.id), f = await fb(env, `fraudAlerts/${fid}`); if (!f) throw bad("bad");
   if (b.decision === "ban" && f.attacker && f.attacker.id) { await fbMulti(env, { [`banned/${ID(f.attacker.id)}`]: { time: new Date().toISOString(), why: "Tried to take station " + f.station }, [`fraudAlerts/${fid}/status`]: "banned" }); }
   else await fb(env, `fraudAlerts/${fid}/status`, "PUT", "checked");
-  return adminData(env);
+  return (await who(env, req, "a")) === "demo" ? demoView(await adminData(env)) : adminData(env);
 };
-const ADMIN_AGENT = `You are the Wasla admin agent. Wasla sells AI sales-assistant stations (IDs like ST482913) to sellers at festivals in the UAE.
-You help the admin manage the station list and the block reports. You get the current list, the latest reports and the admin's message.
-Statuses: ready (built, not sold), sold, blocked (terminated: stops working and can't be connected).
-Answer ONLY with JSON: {"reply":"short, clear answer (up to 6 sentences)","actions":[...]}
-Actions you may propose (only for IDs that appear in the data, or new IDs the admin typed for "add"):
- {"op":"add","ids":["ST123456"]}  {"op":"block","ids":["ST123456"],"reason":"..."}  {"op":"unblock","ids":["ST123456"]}
- {"op":"sold","ids":["ST123456"],"buyer":"..."}  {"op":"report","id":"<report id>","decision":"block|reject"}
- {"op":"fraud","id":"<fraud alert id>","decision":"ban|checked"}
-Fraud alerts = someone tried to connect a station that already belongs to another seller (they typed another person's station ID). Explain them clearly; ban only when the admin asks.
-Rules: block a station only when the admin asks, or when the admin asks you to handle reports and a report gives a clear reason (several sellers reporting the same station, or the owner). Never unblock or remove unless the admin clearly asks. If something is unclear, make no actions and ask one short question.`;
+const ADMIN_AGENT = `You are the AI helper on the Wasla station controller page. Wasla sells small sales-assistant stations (IDs like ST482913) to sellers at UAE festivals.
+What this page does: it makes new station numbers with a QR code, shows every AVAILABLE station with its QR code on this same page (section "Available stations"), has a "Sold" button next to each QR code, a "Print" button for each label, and shows FRAUD ALERTS (someone typed another seller's station ID).
+Answer ONLY with JSON: {"reply":"short, clear answer (1-3 sentences)","actions":[...]}
+Actions:
+ {"op":"new","count":1}  = make NEW random station numbers with QR codes (use this whenever the admin asks for a label, a QR code, a new station or a new number; count = how many, max 20)
+ {"op":"sold","ids":["ST123456"]}  = mark stations as sold (only IDs in the data)
+ {"op":"fraud","id":"<fraud alert id>","decision":"ban|checked"}  (only when the admin asks)
+Rules: never invent places, people, offices, mail or delivery. Labels are never stored anywhere physical: they appear on this page under "Available stations" and the admin prints them with the Print button.
+When you make new numbers, say: "Done: your new QR code is under Available stations below." If something is unclear, ask one short question.`;
 A["a.agent"] = async (env, b, req) => {
   const demo = (await who(env, req, "a")) === "demo";
   const msg = str(b.msg, 600); if (!msg) throw bad("bad");
@@ -1286,8 +1401,8 @@ A["a.agent"] = async (env, b, req) => {
     reports: d.reports.slice(0, 30).map(r => ({ id: r.id, station: r.station, why: r.why, note: r.note || "", decision: r.decision, ownerReport: !!(r.checks || []).find(c => c.name.startsWith("Reporter owns") && c.ok), time: r.time })),
     frauds: d.frauds.slice(0, 30).map(f => ({ id: f.id, station: f.station, time: f.time, status: f.status, tries: f.tries, attacker: f.attacker && (f.attacker.name || f.attacker.email), owner: f.owner && (f.owner.name || f.owner.email) })) };
   const out = await groqJson(env, ADMIN_AGENT, `DATA:\n${JSON.stringify(data)}\n\n${hist ? "EARLIER:\n" + hist + "\n\n" : ""}ADMIN: ${msg}`);
-  const done = [];
-  if (demo) return { reply: str(out.reply, 1200) + ((Array.isArray(out.actions) && out.actions.length) ? "\n\n(Demo: nothing was changed. Log in with the station controller code to make changes.)" : ""), done, ...d };
+  const done = [], created = [];
+  for (const a of (Array.isArray(out.actions) ? out.actions : [])) if (a && a.op === "new") { const c = await newStations(env, Number(a.count) || 1); created.push(...c); done.push(...c.map(x => "➕ " + x)); }
   for (const a of (Array.isArray(out.actions) ? out.actions : []).slice(0, 20)) {
     if (!a || typeof a !== "object") continue;
     if (a.op === "report") { const rid = KEY(a.id), r = rid && await fb(env, `blockReports/${rid}`); if (!r || r.decision !== "review") continue;
@@ -1298,7 +1413,7 @@ A["a.agent"] = async (env, b, req) => {
       else { await fb(env, `fraudAlerts/${fid}/status`, "PUT", "checked"); done.push(`✔️ fraud alert ${f.station}`); } }
     else if (["add", "block", "unblock", "sold"].includes(a.op) && Array.isArray(a.ids)) done.push(...await applyAdmin(env, a.op, a.ids, { reason: a.reason, buyer: a.buyer }));
   }
-  return { reply: str(out.reply, 1200) || (done.length ? "Done." : "I didn't understand. Try: “block ST482913, it was stolen”."), done, ...(await adminData(env)) };
+  return { reply: str(out.reply, 1200) || (done.length ? "Done." : "I didn't understand. Try: “give me a label for a new station”."), done, created, ...(demo ? demoView(await adminData(env)) : await adminData(env)) };
 };
 
 // ================= ROUTER =================
@@ -1317,7 +1432,7 @@ export default {
     try {
       if (!okOrigin) throw new ApiError(403, "origin");
       const raw = await request.text();
-      if (raw.length > (raw.startsWith('{"action":"ai.hear"') ? 3000000 : raw.startsWith('{"action":"inv.') ? 120000 : raw.startsWith('{"action":"s.vidChunk"') ? 760000 : raw.startsWith('{"action":"s.upload"') || raw.startsWith('{"action":"s.cardScan"') ? 340000 : 20000)) throw bad("bad");   // voice clips and agent steps may be bigger
+      if (raw.length > ((raw.startsWith('{"action":"ai.hear"') || raw.startsWith('{"action":"v.hear"')) ? 3000000 : raw.startsWith('{"action":"inv.') ? 120000 : raw.startsWith('{"action":"s.vidChunk"') ? 760000 : raw.startsWith('{"action":"s.upload"') || raw.startsWith('{"action":"s.cardScan"') ? 340000 : 20000)) throw bad("bad");   // voice clips and agent steps may be bigger
       let b; try { b = JSON.parse(raw || "{}"); } catch { throw bad("bad"); }
       let out;
       if (url.pathname === "/station") out = await stationApi(env, b, request);
