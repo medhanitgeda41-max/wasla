@@ -43,11 +43,10 @@
   .lbl .t { flex:1; font-family:system-ui, sans-serif; } .lbl .b { font-size:9pt; font-weight:700; }
   .lbl .id { font:800 14.5pt ui-monospace, Menlo, Consolas, monospace; margin:1mm 0; } .lbl .s { font-size:7pt; line-height:1.25; }
   .lbl svg { width:27mm; height:27mm; flex:none; }
-  @media print { @page { margin:10mm; } body { background:#fff; } body > *:not(#labels) { display:none !important; } #labels { display:block !important; } }
+  @media print { @page { margin:10mm; } body { background:#fff; } body > *:not(#labels) { display:none !important; } #labels { display:block !important; } #lv { display:none !important; } }
 </style>
 </head>
 <body>
-<div id="demoBar" class="hidden" style="background:#FFC93C;text-align:center;padding:6px;font-weight:600">Demo: everything works here. Seller emails are hidden.</div>
 <header><b>Wasla</b><span>Station controller</span><button class="ghost sm hidden" id="outBtn" onclick="logout()">Log out</button></header>
 <main>
   <div class="box" id="loginBox" style="max-width:440px;margin:40px auto">
@@ -77,10 +76,6 @@
 
     <div class="box">
       <h2>🤖 Ask the AI</h2>
-      <div class="chips">
-        <button onclick="ask('Give me a QR code for a new station')">Give me a new QR code</button>
-        <button onclick="ask('Make 5 new station QR codes')">Make 5 QR codes</button>
-      </div>
       <div id="log"></div>
       <div class="row"><input id="q" placeholder="e.g. give me 3 QR codes" onkeydown="if(event.key==='Enter')ask()"><button id="qBtn" onclick="ask()">Send</button></div>
     </div>
@@ -97,6 +92,17 @@
   </div>
 </main>
 <div id="labels"></div>
+<div id="lv" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,16,.85);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeLabel()">
+  <div style="background:#fff;border-radius:18px;padding:16px;max-width:460px;width:100%;text-align:center">
+    <img id="lvImg" alt="Station label" style="width:100%;border:1px solid var(--line);border-radius:10px">
+    <div class="row" style="justify-content:center;flex-wrap:wrap">
+      <button onclick="shareLabel()">📤 Share / Save</button>
+      <button class="ghost" onclick="downloadLabel()">⬇️ Download</button>
+      <button class="ghost" onclick="printNow()">🖨️ Print / PDF</button>
+    </div>
+    <button class="ghost sm" style="margin-top:10px" onclick="closeLabel()">Close</button>
+  </div>
+</div>
 
 <script>
 // ------------------ CHANGE THESE ------------------
@@ -125,10 +131,9 @@ async function login() {
     try { sessionStorage.setItem("waslaAdmin", TOKEN); sessionStorage.setItem("waslaDemo", DEMO ? "1" : "0"); } catch (e) {} $("code").value = ""; start(); }
   catch (e) { $("loginMsg").textContent = e.message; }
 }
-function logout() { TOKEN = null; DEMO = false; try { sessionStorage.clear(); } catch (e) {} ["app", "outBtn", "demoBar"].forEach(i => $(i).classList.add("hidden")); $("loginBox").classList.remove("hidden"); }
+function logout() { TOKEN = null; DEMO = false; try { sessionStorage.clear(); } catch (e) {} ["app", "outBtn"].forEach(i => $(i).classList.add("hidden")); $("loginBox").classList.remove("hidden"); }
 async function start() {
-  $("loginBox").classList.add("hidden"); $("app").classList.remove("hidden"); $("outBtn").classList.remove("hidden"); $("demoBar").classList.toggle("hidden", !DEMO);
-  if (!$("log").children.length) say("bot", "Hi! Ask me for a QR code, e.g. “give me a new QR code”. It appears under Available stations.");
+  $("loginBox").classList.add("hidden"); $("app").classList.remove("hidden"); $("outBtn").classList.remove("hidden");
   try { draw(await api("a.overview")); } catch (e) { $("avMsg").textContent = e.message; }
 }
 function qrSvg(id) { const q = qrcode(0, "M"); q.addData(`${SITE}/?pair=${id.replace(/\D/g, "")}`); q.make(); return q.createSvgTag({ cellSize: 3, margin: 1, scalable: true }); }
@@ -167,8 +172,34 @@ async function fraud(id, decision) {
   if (decision === "ban" && !confirm("Ban this account? It can't log in or connect stations any more.")) return;
   try { draw(await api("a.fraud", { id, decision })); } catch (e) { alert(e.message); }
 }
+// ----- the label: shown big on screen; share or save it on a phone, print or save as PDF on a computer -----
+let LV = null;
+function labelCanvas(id) {                       // a 1200 x 760 picture of the sticker
+  const W = 1200, H = 760, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.strokeStyle = "#1F5E47"; g.lineWidth = 10; g.strokeRect(20, 20, W - 40, H - 40);
+  const q = qrcode(0, "M"); q.addData(`${SITE}/?pair=${id.replace(/\D/g, "")}`); q.make();
+  const n = q.getModuleCount(), size = 560, cell = Math.floor(size / (n + 2)), qs = cell * (n + 2), x0 = 70, y0 = (H - qs) / 2;
+  g.fillStyle = "#000"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x0 + (k + 1) * cell, y0 + (r + 1) * cell, cell, cell);
+  const tx = x0 + qs + 40; g.fillStyle = "#1F5E47"; g.font = "700 50px system-ui, sans-serif"; g.fillText("WASLA STATION", tx, 210);
+  g.fillStyle = "#000"; g.font = "800 84px ui-monospace, Menlo, Consolas, monospace"; g.fillText(id, tx, 330);
+  g.fillStyle = "#333"; g.font = "35px system-ui, sans-serif";
+  ["Scan to set up, or open", "wasla-tgnv.onrender.com", "and type this station ID."].forEach((t, i) => g.fillText(t, tx, 440 + i * 52));
+  return c;
+}
 function printLabels(ids) {
-  $("labels").innerHTML = ids.map(id => `<div class="lbl">${qrSvg(id)}<div class="t"><div class="b">WASLA STATION</div><div class="id">${esc(id)}</div>
+  LV = { id: ids[0], ids, canvas: labelCanvas(ids[0]) };
+  $("lvImg").src = LV.canvas.toDataURL("image/png");
+  $("lv").classList.remove("hidden");
+}
+function closeLabel() { $("lv").classList.add("hidden"); }
+async function labelFile() { const b = await new Promise(r => LV.canvas.toBlob(r, "image/png")); return new File([b], `Wasla-${LV.id}.png`, { type: "image/png" }); }
+async function shareLabel() {                    // phone: share sheet (Save Image, AirDrop, WhatsApp, Print…)
+  try { const f = await labelFile(); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Wasla station " + LV.id }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  downloadLabel();
+}
+function downloadLabel() { const a = document.createElement("a"); a.href = LV.canvas.toDataURL("image/png"); a.download = `Wasla-${LV.id}.png`; document.body.appendChild(a); a.click(); a.remove(); }
+function printNow() {                            // computer: print, or choose "Save as PDF" as the printer
+  $("labels").innerHTML = LV.ids.map(id => `<div class="lbl">${qrSvg(id)}<div class="t"><div class="b">WASLA STATION</div><div class="id">${esc(id)}</div>
     <div class="s">Scan to set up, or open<br><span style="white-space:nowrap">wasla-tgnv.onrender.com</span><br>and type this station ID.</div></div></div>`).join("");
   setTimeout(() => window.print(), 150);
 }
