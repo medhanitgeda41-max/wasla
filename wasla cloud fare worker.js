@@ -174,6 +174,7 @@ A["s.login"] = async (env, b) => {
   if (!stored) throw new ApiError(404, "noseller");
   const lk = `s_${id}`, l = await getLock(env, lk);
   if (!(await checkHash(stored, id + pass))) { await failed(env, lk, l); throw new ApiError(403, "pass"); }
+  if (await fb(env, `banned/${id}`)) throw new ApiError(403, "banned");          // banned by Wasla for fraud
   if (!stored.startsWith("p2$")) await fb(env, `sellers/${id}/passHash`, "PUT", await makeHash(id + pass));
   if (l) await fb(env, `locks/${lk}`, "DELETE");
   return { token: await makeToken(env, "s", id, 30), id };
@@ -254,6 +255,21 @@ A["s.pair"] = async (env, b, req) => {          // the seller types the 6-digit 
   const id = await who(env, req, "s"), code = String(b.code || "").replace(/\D/g, "");
   if (!/^\d{6}$/.test(code)) throw new ApiError(404, "nocode");
   const l = await getLock(env, "pair_" + id);
+  if (await fb(env, `banned/${id}`)) throw new ApiError(403, "banned");
+  const owner = ID(await fb(env, `stations/ST${code}/seller`) || "");   // FRAUD CHECK: is this station already someone else's?
+  if (owner && owner !== id) {
+    await failed(env, "pair_" + id, l);
+    const me = await fb(env, `sellers/${id}`) || {}, ow = await fb(env, `sellers/${owner}`) || {}, mp = me.profile || {}, op = ow.profile || {};
+    const tries = ((await fb(env, `fraudCount/${id}`)) || 0) + 1;
+    await fbMulti(env, { [`fraudAlerts/${pushKey()}`]: { station: "ST" + code, time: new Date().toISOString(), tries,
+      attacker: { id, email: str(me.email, 80), name: str(mp.nameEn || mp.nameAr, 60), since: str(me.since || "", 30) },
+      owner: { id: owner, email: str(ow.email, 80), name: str(op.nameEn || op.nameAr, 60) }, status: "new" },
+      [`fraudCount/${id}`]: tries });
+    throw new ApiError(409, "fraud");
+  }
+  const rc = await regCheck(env, "ST" + code);                // is this a real Wasla station? not blocked?
+  if (rc === "notlisted") { await failed(env, "pair_" + id, l); throw new ApiError(404, "invalidstation"); }
+  if (rc === "blocked") { await failed(env, "pair_" + id, l); throw new ApiError(403, "blocked"); }
   const p = await fb(env, `pairing/${code}`);
   if (!p || p.exp < Date.now() || p.station) { await failed(env, "pair_" + id, l); throw new ApiError(404, "nocode"); }
   const old = await fb(env, `sellers/${id}/station`);
@@ -263,6 +279,8 @@ A["s.pair"] = async (env, b, req) => {          // the seller types the 6-digit 
   await fbMulti(env, { ...(p.fixed ? {} : { stationCounter: n }), [`stationKeys/${st}`]: p.keyHash, [`pairing/${code}/station`]: st, [`pairing/${code}/exp`]: Date.now() + PAIR_MIN * 60000,
     [`stations/${st}`]: { seller: id, since: new Date().toISOString() }, [`sellers/${id}/station`]: st,
     ...(old ? { [`stationKeys/${ST(old)}`]: null, [`stations/${ST(old)}`]: null } : {}) });          // one station per seller: the old one stops
+  const reg = await fb(env, `registry/${st}`);
+  if (reg) await fbMulti(env, { [`registry/${st}/status`]: "sold", [`registry/${st}/seller`]: id, ...(reg.soldAt ? {} : { [`registry/${st}/soldAt`]: new Date().toISOString() }) });
   return { station: st };
 };
 A["s.unpair"] = async (env, b, req) => {        // lost, sold or stolen station: it stops working at once
@@ -1072,6 +1090,7 @@ async function stationApi(env, b, req) {
     if (!/^\d{6}$/.test(code) || !/^[0-9a-f]{32}$/i.test(key)) throw bad("bad");
     const p = await fb(env, `pairing/${code}`), keyHash = await sha(key.toLowerCase());
     if (b.action === "pairStart") {
+      if (b.fixed) { const rc = await regCheck(env, "ST" + code); if (rc === "blocked") throw new ApiError(403, "blocked"); if (rc === "notlisted") throw new ApiError(403, "notlisted"); }
       if (p && p.exp > Date.now() && !safeEq(p.keyHash, keyHash)) throw new ApiError(409, "retry");   // code in use by another device
       await fb(env, `pairing/${code}`, "PUT", { keyHash, exp: Date.now() + PAIR_MIN * 60000, ...(b.fixed ? { fixed: true } : {}) });
       return { waiting: true };
@@ -1085,6 +1104,7 @@ async function stationApi(env, b, req) {
   // ---- every other station request must carry the station's own key ----
   const st = ST(b.station);
   if (!/^ST\d+$/.test(st)) throw new ApiError(401, "unpaired");
+  const regx = await fb(env, `registry/${st}`); if (regx && regx.status === "blocked") throw new ApiError(403, "blocked");   // terminated station
   const stored = await fb(env, `stationKeys/${st}`);
   if (!stored || !safeEq(stored, await sha(String(req.headers.get("X-Station-Key") || "").toLowerCase()))) throw new ApiError(401, "unpaired");
   const seller = ID(await fb(env, `stations/${st}/seller`));
@@ -1134,6 +1154,152 @@ async function stationApi(env, b, req) {
   }
   throw bad("bad");
 }
+
+
+// ================= STATION LIST + BLOCKING + ADMIN AI AGENT =================
+// registry/<STxxxxxx> = { status: "ready" | "sold" | "blocked", added, seller?, buyer?, note?, blockedAt?, blockReason? }
+// Once the list has at least one station, ONLY stations on the list can connect (set STATION_LIST = off to stop checking).
+const STID = s => { const m = String(s || "").toUpperCase().replace(/[\s-]/g, "").match(/^(?:ST)?(\d{6})$/); return m ? "ST" + m[1] : ""; };
+async function listOn(env) {
+  if (String(env.STATION_LIST || "on").toLowerCase() === "off") return false;
+  try { const r = await fetch(`${env.FIREBASE_DB || DEFAULT_DB}/registry.json?shallow=true&access_token=${await googleToken(env)}`); const j = r.ok ? await r.json() : null; return !!(j && Object.keys(j).length); }
+  catch { return false; }
+}
+async function regCheck(env, st) {                // "ok" | "notlisted" | "blocked"
+  const r = await fb(env, `registry/${st}`);
+  if (r && r.status === "blocked") return "blocked";
+  if (!r && await listOn(env)) return "notlisted";
+  return "ok";
+}
+async function blockStation(env, st, reason, by) {  // terminate: the station stops at once and can't be connected again
+  const seller = ID(await fb(env, `stations/${st}/seller`));
+  const old = await fb(env, `registry/${st}`) || {};
+  await fbMulti(env, { [`registry/${st}`]: { ...old, status: "blocked", blockedAt: new Date().toISOString(), blockReason: str(reason, 120), blockedBy: str(by, 40), added: old.added || new Date().toISOString() },
+    [`stationKeys/${st}`]: null, [`stations/${st}`]: null, ...(seller ? { [`sellers/${seller}/station`]: null } : {}) });
+  return seller;
+}
+
+// ----- the seller reports their station (lost / stolen / broken): the agent checks it and blocks it -----
+const REPORT_WHY = { lost: "Lost", stolen: "Stolen", broken: "Broken", other: "Other" };
+A["s.blockReport"] = async (env, b, req) => {
+  const id = await who(env, req, "s");
+  const why = REPORT_WHY[b.why] ? b.why : "other", note = str(b.note, 200);
+  const mine = ST(await fb(env, `sellers/${id}/station`) || "");
+  const st = STID(b.station) || mine;
+  if (!st) throw bad("nostation");
+  const l = await getLock(env, "rep_" + id);
+  const reg = await fb(env, `registry/${st}`);
+  const checks = [];
+  const owner = !!mine && mine === st;
+  checks.push({ name: "Reporter owns this station", ok: owner });
+  const listed = !!reg || !(await listOn(env));
+  checks.push({ name: "Station is a real Wasla station (on the list)", ok: listed });
+  const already = !!reg && reg.status === "blocked";
+  checks.push({ name: "Not already blocked", ok: !already });
+  let decision, reply;
+  if (!listed) { await failed(env, "rep_" + id, l); throw new ApiError(404, "invalidstation"); }
+  if (already) { decision = "already"; reply = "This station is already blocked."; }
+  else if (owner) { await blockStation(env, st, `${REPORT_WHY[why]} – reported by its owner${note ? ": " + note : ""}`, "agent"); decision = "blocked"; reply = `${st} is now blocked. It has stopped working and nobody can connect it again.`; }
+  else { decision = "review"; reply = "Thanks. This station is not yours, so the Wasla team will check it before blocking."; }
+  const rid = pushKey();
+  await fb(env, `blockReports/${rid}`, "PUT", { station: st, seller: id, why, note, time: new Date().toISOString(), decision, checks, by: "agent" });
+  return { station: st, decision, reply, checks };
+};
+
+// ----- admin (you): log in with the ADMIN_CODE secret -----
+// Station controller code = ADMIN_CODE (full control). Demo code = ADMIN_DEMO_CODE (default "wasla2026", "off" to close it):
+// the demo can see everything, add station numbers and print their labels, but not block, unblock or ban.
+const adminDemoCode = env => { const c = String(env.ADMIN_DEMO_CODE || "wasla2026"); return c.toLowerCase() === "off" ? "" : c; };
+A["a.login"] = async (env, b) => {
+  const l = await getLock(env, "admin"), code = String(b.code || "");
+  if (env.ADMIN_CODE && safeEq(code, env.ADMIN_CODE)) return { token: await makeToken(env, "a", "admin", 1) };
+  const dc = adminDemoCode(env);
+  if (dc && safeEq(code, dc)) return { token: await makeToken(env, "a", "demo", 1), demo: true };
+  await failed(env, "admin", l); throw new ApiError(403, "login");
+};
+async function realAdmin(env, req) { if ((await who(env, req, "a")) === "demo") throw new ApiError(403, "demo"); }   // demo can look, not change
+const maskMail = e => { const [u, d] = String(e || "").split("@"); return d ? (u.slice(0, 1) + "***@" + d) : ""; };
+function demoView(d) {                        // the demo never shows real sellers' emails or names
+  return { ...d, demo: true, frauds: (d.frauds || []).map(f => ({ ...f, attacker: { name: "Seller (hidden in demo)", email: maskMail(f.attacker && f.attacker.email) }, owner: { name: "Seller (hidden in demo)", email: maskMail(f.owner && f.owner.email) } })),
+    stations: (d.stations || []).map(x => ({ ...x, buyer: x.buyer ? "(hidden in demo)" : "", seller: x.seller ? "hidden" : "" })), reports: (d.reports || []).map(r => ({ ...r, seller: "" })) };
+}
+async function adminData(env) {
+  const [R, P, F] = await Promise.all([fb(env, "registry"), fb(env, "blockReports"), fb(env, "fraudAlerts")]);
+  const frauds = Object.entries(F || {}).map(([id, x]) => ({ id, ...x })).sort((a, c) => String(c.time).localeCompare(String(a.time))).slice(0, 60);
+  const stations = Object.entries(R || {}).map(([id, x]) => ({ id, ...x })).sort((a, c) => a.id.localeCompare(c.id));
+  const reports = Object.entries(P || {}).map(([id, x]) => ({ id, ...x })).sort((a, c) => String(c.time).localeCompare(String(a.time))).slice(0, 60);
+  const count = k => stations.filter(x => x.status === k).length;
+  return { stations, reports, frauds, stats: { total: stations.length, ready: count("ready"), sold: count("sold"), blocked: count("blocked"), pending: reports.filter(r => r.decision === "review").length,
+    fraud: frauds.filter(f => f.status === "new").length }, listOn: await listOn(env) };
+}
+A["a.overview"] = async (env, b, req) => { const me = await who(env, req, "a"); const d = await adminData(env); return me === "demo" ? demoView(d) : d; };
+async function applyAdmin(env, op, ids, extra = {}) {   // the only changes the admin page or the agent can make
+  const done = [];
+  for (const st of [...new Set(ids.map(STID).filter(Boolean))].slice(0, 200)) {
+    const old = await fb(env, `registry/${st}`);
+    if (op === "add") { if (!old) { await fb(env, `registry/${st}`, "PUT", { status: "ready", added: new Date().toISOString(), ...(extra.note ? { note: str(extra.note, 120) } : {}) }); done.push(`➕ ${st}`); } }
+    else if (op === "block") { if (!old || old.status !== "blocked") { await blockStation(env, st, extra.reason || "Blocked by admin", "admin"); done.push(`⛔ ${st}`); } }
+    else if (op === "unblock") { if (old && old.status === "blocked") { await fb(env, `registry/${st}`, "PUT", { ...old, status: old.buyer ? "sold" : "ready", blockedAt: null, blockReason: null, blockedBy: null }); done.push(`✅ ${st}`); } }
+    else if (op === "sold") { if (old && old.status !== "blocked") { await fb(env, `registry/${st}`, "PUT", { ...old, status: "sold", soldAt: new Date().toISOString(), ...(extra.buyer ? { buyer: str(extra.buyer, 60) } : {}) }); done.push(`💰 ${st}`); } }
+    else if (op === "remove") { if (old) { await fb(env, `registry/${st}`, "DELETE"); done.push(`🗑️ ${st}`); } }
+  }
+  return done;
+}
+A["a.stations"] = async (env, b, req) => {
+  const me = await who(env, req, "a");
+  const op = String(b.op || ""); if (!["add", "block", "unblock", "sold", "remove"].includes(op)) throw bad("bad");
+  if (me === "demo" && op !== "add") throw new ApiError(403, "demo");     // demo: add station numbers (and print labels) only
+  const ids = (Array.isArray(b.ids) ? b.ids : String(b.ids || "").split(/[\s,;]+/));
+  const done = await applyAdmin(env, op, ids, { reason: b.reason, buyer: b.buyer, note: b.note }), d = await adminData(env);
+  return { done, ...(me === "demo" ? demoView(d) : d) };
+};
+A["a.report"] = async (env, b, req) => {           // a report the agent sent to you: block it or reject it
+  await realAdmin(env, req);
+  const rid = KEY(b.id), r = await fb(env, `blockReports/${rid}`); if (!r) throw bad("bad");
+  if (b.decision === "block") { await blockStation(env, r.station, `${REPORT_WHY[r.why] || "Reported"} – checked by admin`, "admin"); await fb(env, `blockReports/${rid}/decision`, "PUT", "blocked"); }
+  else await fb(env, `blockReports/${rid}/decision`, "PUT", "rejected");
+  return adminData(env);
+};
+A["a.fraud"] = async (env, b, req) => {             // a fraud alert: mark it checked, or ban the account that tried it
+  await realAdmin(env, req);
+  const fid = KEY(b.id), f = await fb(env, `fraudAlerts/${fid}`); if (!f) throw bad("bad");
+  if (b.decision === "ban" && f.attacker && f.attacker.id) { await fbMulti(env, { [`banned/${ID(f.attacker.id)}`]: { time: new Date().toISOString(), why: "Tried to take station " + f.station }, [`fraudAlerts/${fid}/status`]: "banned" }); }
+  else await fb(env, `fraudAlerts/${fid}/status`, "PUT", "checked");
+  return adminData(env);
+};
+const ADMIN_AGENT = `You are the Wasla admin agent. Wasla sells AI sales-assistant stations (IDs like ST482913) to sellers at festivals in the UAE.
+You help the admin manage the station list and the block reports. You get the current list, the latest reports and the admin's message.
+Statuses: ready (built, not sold), sold, blocked (terminated: stops working and can't be connected).
+Answer ONLY with JSON: {"reply":"short, clear answer (up to 6 sentences)","actions":[...]}
+Actions you may propose (only for IDs that appear in the data, or new IDs the admin typed for "add"):
+ {"op":"add","ids":["ST123456"]}  {"op":"block","ids":["ST123456"],"reason":"..."}  {"op":"unblock","ids":["ST123456"]}
+ {"op":"sold","ids":["ST123456"],"buyer":"..."}  {"op":"report","id":"<report id>","decision":"block|reject"}
+ {"op":"fraud","id":"<fraud alert id>","decision":"ban|checked"}
+Fraud alerts = someone tried to connect a station that already belongs to another seller (they typed another person's station ID). Explain them clearly; ban only when the admin asks.
+Rules: block a station only when the admin asks, or when the admin asks you to handle reports and a report gives a clear reason (several sellers reporting the same station, or the owner). Never unblock or remove unless the admin clearly asks. If something is unclear, make no actions and ask one short question.`;
+A["a.agent"] = async (env, b, req) => {
+  const demo = (await who(env, req, "a")) === "demo";
+  const msg = str(b.msg, 600); if (!msg) throw bad("bad");
+  const d0 = await adminData(env), d = demo ? demoView(d0) : d0;
+  const hist = (Array.isArray(b.history) ? b.history : []).slice(-6).map(m => `${m && m.role === "bot" ? "Agent" : "Admin"}: ${str(m && m.text, 300)}`).join("\n");
+  const data = { stats: d.stats, stations: d.stations.slice(0, 150).map(x => ({ id: x.id, status: x.status, buyer: x.buyer || "", reason: x.blockReason || "" })),
+    reports: d.reports.slice(0, 30).map(r => ({ id: r.id, station: r.station, why: r.why, note: r.note || "", decision: r.decision, ownerReport: !!(r.checks || []).find(c => c.name.startsWith("Reporter owns") && c.ok), time: r.time })),
+    frauds: d.frauds.slice(0, 30).map(f => ({ id: f.id, station: f.station, time: f.time, status: f.status, tries: f.tries, attacker: f.attacker && (f.attacker.name || f.attacker.email), owner: f.owner && (f.owner.name || f.owner.email) })) };
+  const out = await groqJson(env, ADMIN_AGENT, `DATA:\n${JSON.stringify(data)}\n\n${hist ? "EARLIER:\n" + hist + "\n\n" : ""}ADMIN: ${msg}`);
+  const done = [];
+  if (demo) return { reply: str(out.reply, 1200) + ((Array.isArray(out.actions) && out.actions.length) ? "\n\n(Demo: nothing was changed. Log in with the station controller code to make changes.)" : ""), done, ...d };
+  for (const a of (Array.isArray(out.actions) ? out.actions : []).slice(0, 20)) {
+    if (!a || typeof a !== "object") continue;
+    if (a.op === "report") { const rid = KEY(a.id), r = rid && await fb(env, `blockReports/${rid}`); if (!r || r.decision !== "review") continue;
+      if (a.decision === "block") { await blockStation(env, r.station, `${REPORT_WHY[r.why] || "Reported"} – checked by the agent`, "agent"); await fb(env, `blockReports/${rid}/decision`, "PUT", "blocked"); done.push(`⛔ ${r.station}`); }
+      else if (a.decision === "reject") { await fb(env, `blockReports/${rid}/decision`, "PUT", "rejected"); done.push(`✖️ report ${r.station}`); } }
+    else if (a.op === "fraud") { const fid = KEY(a.id), f = fid && await fb(env, `fraudAlerts/${fid}`); if (!f) continue;
+      if (a.decision === "ban" && f.attacker && f.attacker.id) { await fbMulti(env, { [`banned/${ID(f.attacker.id)}`]: { time: new Date().toISOString(), why: "Tried to take station " + f.station }, [`fraudAlerts/${fid}/status`]: "banned" }); done.push(`🚫 ${f.attacker.email || f.attacker.id}`); }
+      else { await fb(env, `fraudAlerts/${fid}/status`, "PUT", "checked"); done.push(`✔️ fraud alert ${f.station}`); } }
+    else if (["add", "block", "unblock", "sold"].includes(a.op) && Array.isArray(a.ids)) done.push(...await applyAdmin(env, a.op, a.ids, { reason: a.reason, buyer: a.buyer }));
+  }
+  return { reply: str(out.reply, 1200) || (done.length ? "Done." : "I didn't understand. Try: “block ST482913, it was stolen”."), done, ...(await adminData(env)) };
+};
 
 // ================= ROUTER =================
 export default {
