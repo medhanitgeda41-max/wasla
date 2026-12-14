@@ -322,6 +322,32 @@
   .qtopic b { white-space:nowrap; }
   .qlist { max-height:260px; overflow:auto; margin:8px 0 0; padding:0; list-style:none; }
   .qlist li { padding:7px 2px; border-bottom:1px solid #eee; font-size:14px; }
+  /* ===== voice set-up ===== */
+  .vcard { border:2px solid var(--palm); background:#EEF7EF; text-align:center; }
+  .vcard button { font-size:18px; padding:14px 22px; }
+  .vsheet { position:fixed; inset:0; z-index:90; background:var(--wool,#FBF4E8); display:flex; flex-direction:column; }
+  .vsheet.hidden { display:none; }
+  #vSheet .vtop { display:flex; align-items:center; gap:8px; padding:12px 14px; background:#1E2541; color:#fff; }
+  #vSheet .vtop b { flex:1; font-size:17px; color:#fff; }
+  #vSheet .vtop button { background:transparent; border:1px solid rgba(255,255,255,.4); color:#fff; padding:6px 12px; border-radius:10px; font-size:16px; }
+  #vLog { flex:1; min-height:0; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .vb { max-width:86%; padding:10px 14px; border-radius:16px; font-size:17px; line-height:1.5; white-space:pre-wrap; }
+  #vLog .vb-ai { background:#fff; color:#2B1D14; border:1px solid #E6D8C0; align-self:flex-start; }
+  #vLog .vb-me { background:#2F6B4A; color:#fff; align-self:flex-end; }
+  #vLog .vb-note { background:#FFF3D9; color:#2B1D14; align-self:center; font-size:14px; }
+  #vActs { flex:none; padding:0 14px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  #vActs button { font-size:16px; padding:12px 16px; }
+  #vActs input { max-width:320px; }
+  .vbar { display:flex; gap:8px; align-items:center; justify-content:center; padding:12px 14px 22px; flex-wrap:wrap; }
+  #vMicLbl { width:100%; text-align:center; font-size:15px; color:#6E5E4E; }
+  .vbar input { flex:1; }
+  #vMic { width:84px; height:84px; border-radius:50%; font-size:30px; padding:0; flex:none; background:var(--madder,#9B2A1F); color:#fff; border:0; }
+  #vMic.rec { background:#c0392b; animation:vpulse 1s infinite; }
+  #vMic:disabled { opacity:.5; }
+  @keyframes vpulse { 50% { box-shadow:0 0 0 12px rgba(192,57,43,.2); } }
+  @media (prefers-reduced-motion:reduce) { #vMic.rec { animation:none; } }
+  .vlangs { display:flex; flex-direction:column; gap:12px; align-items:center; padding:20px; }
+  .vlangs button { width:240px; font-size:20px; padding:16px; }
 </style>
 </head>
 <body>
@@ -355,6 +381,12 @@
 
   <!-- ================= SELLER ================= -->
   <section id="seller">
+    <div class="box vcard">
+      <h2>🎙️ <span data-t="vTitle"></span></h2>
+      <p class="muted" data-t="vHelp"></p>
+      <div class="row" style="justify-content:center"><button onclick="vOpen()" data-t="vStart"></button></div>
+    </div>
+
     <div id="sLogin" class="box">
       <h2 data-t="sLoginTitle"></h2>
       <label data-t="emailOrId"></label><input id="sId" type="email" placeholder="name@email.com" autocomplete="username">
@@ -363,7 +395,7 @@
       <div class="msg" id="sMsg"></div>
     </div>
 
-    <div id="sRegister" class="box">
+    <div id="sRegister" class="box" style="display:none">
       <h2 data-t="regTitle"></h2>
       <p class="muted" data-t="regHelp"></p>
       <div id="regFields">
@@ -435,18 +467,19 @@
         </div>
       </div>
       <div class="box" data-sec="investors"><h2>📇 <span class="lx" data-en="Investors who contacted you" data-ar="المستثمرون الذين تواصلوا معك"></span></h2>
-        <p class="muted lx" data-en="People who scanned your station and messaged you. ✅ = they were at your stall." data-ar="الأشخاص الذين مسحوا جهازك وراسلوك. ✅ = كانوا عند كشكك."></p>
         <div id="sContacts"></div></div>
 
       <!-- profile -->
+      <div class="box vcard" data-sec="profile"><div class="row" style="justify-content:center"><button onclick="vOpen()" data-t="vTalk"></button></div></div>
       <div class="box" data-sec="profile"><h2 data-t="sProfile"></h2>
         <p class="hint" data-t="eitherLang"></p>
         <div class="two"><div><label data-t="nameEn"></label><input id="pNameEn"></div>
                          <div><label data-t="nameAr"></label><input id="pNameAr" dir="rtl"></div></div>
         <div class="two"><div><label data-t="aboutEn"></label><textarea id="pAboutEn"></textarea></div>
                          <div><label data-t="aboutAr"></label><textarea id="pAboutAr" dir="rtl"></textarea></div></div>
-        <div class="two"><div><label data-t="placeEn"></label><input id="pPlaceEn"></div>
-                         <div><label data-t="placeAr"></label><input id="pPlaceAr" dir="rtl"></div></div>
+        <div class="two"><div><label data-t="placeEn"></label><input id="pPlaceEn" readonly tabindex="-1" style="background:#f3ede3"></div>
+                         <div><label data-t="placeAr"></label><input id="pPlaceAr" dir="rtl" readonly tabindex="-1" style="background:#f3ede3"></div></div>
+        <div class="row"><button class="ghost" onclick="profileGPS()" data-t="useGps"></button></div>
         <label data-t="whatsapp"></label><input id="pWa" placeholder="971501234567" inputmode="numeric">
         <label class="lx" data-en="Contact email (shown to investors and on your station; empty = your account email)" data-ar="بريد التواصل (يظهر للمستثمرين وعلى جهازك؛ فارغ = بريد حسابك)"></label><input id="pCEmail" type="email" placeholder="hello@yourshop.ae">
         <label data-t="website"></label><input id="pWeb" placeholder="https://..." inputmode="url">
@@ -595,6 +628,7 @@ const T = {
    sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
    eitherLang:"Fill in English, Arabic or both. One is enough.",
    nameEn:"Name (English)", nameAr:"Name (Arabic)", aboutEn:"About (English)", aboutAr:"About (Arabic)",
+   vTitle:"Set up your shop by talking", vHelp:"No forms. Talk to Wasla in English, العربية or हिन्दी: it signs you up, writes your shop page and adds your products.", vStart:"🎤 Start talking", vTalk:"🎙️ Tell Wasla about your shop and products", useGps:"📍 Use my location",
    placeEn:"Location (English)", placeAr:"Location (Arabic)", whatsapp:"WhatsApp number (with 971, no +)",
    website:"Website link (optional)", photo:"Photo link (optional)", save:"Save", saved:"Saved ✓", sProducts:"Your products", addProduct:"Add a product",
    descEn:"Description (English)", descAr:"Description (Arabic)", price:"Price (AED)", size:"Size",
@@ -648,6 +682,7 @@ const T = {
    sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
    eitherLang:"اكتب بالعربية أو الإنجليزية أو الاثنتين. لغة واحدة تكفي.",
    nameEn:"الاسم (إنجليزي)", nameAr:"الاسم (عربي)", aboutEn:"نبذة (إنجليزي)", aboutAr:"نبذة (عربي)",
+   vTitle:"جهّز متجرك بالكلام", vHelp:"بدون استمارات. تكلم مع وصلة بالعربية أو English أو हिन्दी: تسجّلك وتكتب صفحة متجرك وتضيف منتجاتك.", vStart:"🎤 ابدأ الكلام", vTalk:"🎙️ أخبر وصلة عن متجرك ومنتجاتك", useGps:"📍 استخدم موقعي",
    placeEn:"الموقع (إنجليزي)", placeAr:"الموقع (عربي)", whatsapp:"رقم واتساب (يبدأ بـ 971 بدون +)",
    website:"رابط الموقع الإلكتروني (اختياري)", photo:"رابط صورة (اختياري)", save:"حفظ", saved:"تم الحفظ ✓", sProducts:"منتجاتك", addProduct:"إضافة منتج",
    descEn:"الوصف (إنجليزي)", descAr:"الوصف (عربي)", price:"السعر (درهم)", size:"الحجم",
@@ -2337,6 +2372,9 @@ async function sendTemplate(kind) {
   m.textContent = "";
   try { localStorage.setItem("waslaMe", JSON.stringify(me)); } catch (e) {}
   // the seller also sees this person on their Wasla page (and the station shows "New contact!")
+  if (!(typeof LEAD !== "undefined" && LEAD && LEAD.pass) && typeof PROD !== "undefined" && PROD && QS.get("ps") && QS.get("pk")) {   // opened from a product's NFC sticker
+    try { await Promise.race([api("prod.contact", { ps: QS.get("ps"), pk: QS.get("pk"), consent: true, contact: { name: me.name, company: me.company, email: me.email, interest: "other", note: kind === "wa" ? "Sent a WhatsApp message" : "Sent an email" } }), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  }
   if (typeof LEAD !== "undefined" && LEAD && LEAD.pass) {
     try { await Promise.race([api("lead.send", { pass: LEAD.pass, consent: true, contact: { name: me.name, company: me.company, email: me.email, interest: "other", note: kind === "wa" ? "Sent a WhatsApp message" : "Sent an email" } }), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   }
@@ -2420,36 +2458,26 @@ async function sendLead() {
 // ================= SELLER: contacts (investors and buyers) + AI =================
 let ADD_OPEN = false, DRAFT = {};
 const proOnly = () => { return true; const c = $("sCoach"); if (c) c.scrollIntoView({ behavior: "smooth" }); toast(tt("This AI tool is part of Wasla Pro.", "هذه الأداة من Wasla Pro.")); return false; };
+let OPEN_C = null;                                   // the investor whose details are open
 function renderContacts() {
   const d = sellerData, el = $("sContacts"); if (!d || !el) return;
-  const ai = {}; ((d.contactsAI && d.contactsAI.list) || []).forEach(x => ai[x.id] = x);
-  const list = (d.contacts || []).slice().sort((a, b) => ((ai[b.id] || {}).fit || -1) - ((ai[a.id] || {}).fit || -1) || (b.verified ? 1 : 0) - (a.verified ? 1 : 0) || String(b.time).localeCompare(String(a.time)));
-  const met = list.filter(c => c.verified).length, lock = "";
-  const src = c => c.verified ? `✅ ${tt("Met at your stall", "قابلته عند كشكك")}` : c.source === "card" ? `📇 ${tt("Business card", "بطاقة عمل")}` : c.source === "hand" ? `✍️ ${tt("Added by you", "أضفته أنت")}` : `🔗 ${tt("From your link", "من رابطك")}`;
-  const fitLab = f => f >= 70 ? `🔥 ${tt("Hot", "ساخن")}` : f >= 40 ? `🌤️ ${tt("Warm", "دافئ")}` : `🌱 ${tt("Later", "لاحقاً")}`;
-  el.innerHTML = `<p class="muted" style="margin-top:0">${tt(`${list.length} contacts · ${met} at your stall`, `${list.length} جهة اتصال · ${met} عند كشكك`)}</p>
-    <div class="row" style="flex-wrap:wrap;gap:8px">
-      <button onclick="rankContacts()">${lock}🤖 ${tt("Who will buy? (AI)", "من سيشتري؟ (ذكاء اصطناعي)")}</button>
-      <label class="upbtn" style="margin:0">${lock}📇 ${tt("Scan a business card", "امسح بطاقة عمل")}<input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanCard(this)"></label>
-      <button class="light" onclick="ADD_OPEN=!ADD_OPEN;renderContacts()">➕ ${tt("Add by hand", "أضف يدوياً")}</button>
-      ${list.length ? `<button class="ghost" onclick="downloadContacts()">⬇️ CSV</button>` : ""}</div>
-    ${ADD_OPEN ? `<div class="invcard on" id="addBox"><label>${tt("Name *", "الاسم *")}</label><input id="aName"><label>${tt("Company", "الشركة")}</label><input id="aCo"><label>${tt("Role", "المنصب")}</label><input id="aRole">
-      <div class="two"><div><label>${tt("Phone", "الهاتف")}</label><input id="aPhone" type="tel"></div><div><label>${tt("Email", "البريد")}</label><input id="aEmail" type="email"></div></div>
-      <label>${tt("Interest", "الاهتمام")}</label><select id="aInt">${Object.entries(INTEREST).map(([k, v]) => `<option value="${k}">${lang === "ar" ? v[1] : v[0]}</option>`).join("")}</select>
-      <label>${tt("Note", "ملاحظة")}</label><input id="aNote"><input type="hidden" id="aSrc" value="hand">
-      <div class="row"><button onclick="saveContact()">💾 ${tt("Save contact", "احفظ")}</button><button class="ghost" onclick="ADD_OPEN=false;renderContacts()">${tt("Cancel", "إلغاء")}</button></div></div>` : ""}
-    ${list.length ? list.map(c => { const a = ai[c.id], dr = DRAFT[c.id]; return `<div class="invcard">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b style="font-size:17px">${esc(c.name)}</b>${c.company ? ` · ${esc(c.company)}` : ""}<br><small class="muted">${esc(c.role || "")}${c.role ? " · " : ""}${esc((INTEREST[c.interest] || INTEREST.other)[lang === "ar" ? 1 : 0])} · ${esc(String(c.time || "").slice(0, 16).replace("T", " "))}</small></div>
-        <span class="pill2" style="white-space:nowrap">${src(c)}</span></div>
-      ${c.note ? `<p style="margin:6px 0">📝 ${esc(c.note)}</p>` : ""}
-      ${a ? `<p style="margin:6px 0"><b>${fitLab(a.fit)} · ${a.fit}/100</b> · ${esc(a.type)}<br><small>${esc(a.why)}</small><br><small>👉 ${esc(a.next)}</small></p>` : ""}
-      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">
-        ${c.phone ? `<a class="btnlink" href="tel:+${esc(c.phone)}">📞 ${tt("Call", "اتصل")}</a><a class="btnlink" target="_blank" rel="noopener" href="https://wa.me/${esc(c.phone)}${dr ? "?text=" + encodeURIComponent(dr) : ""}">💬 WhatsApp</a>` : ""}
-        ${c.email ? `<a class="btnlink" href="mailto:${esc(c.email)}${dr ? "?body=" + encodeURIComponent(dr) : ""}">✉️ ${tt("Email", "بريد")}</a>` : ""}
-        <button class="light" style="padding:7px 12px" onclick="draftFollow('${esc(c.id)}')">${lock}✍️ ${tt("AI message", "رسالة بالذكاء الاصطناعي")}</button>
-        <button class="ghost" style="padding:7px 12px" aria-label="${tt("Delete", "حذف")}" onclick="delContact('${esc(c.id)}')">🗑</button></div>
-      ${dr ? `<textarea rows="4" style="margin-top:8px" oninput="DRAFT['${esc(c.id)}']=this.value">${esc(dr)}</textarea><small class="muted">${tt("Edit it, then press WhatsApp or Email above: the message is filled in.", "عدّلها ثم اضغط واتساب أو البريد أعلاه: الرسالة مكتوبة.")}</small>` : ""}
-    </div>`; }).join("") : `<p class="muted">${tt("No contacts yet. Investors who scan your station and send you a message will show here.", "لا توجد جهات اتصال بعد. سيظهر هنا المستثمرون الذين يمسحون جهازك ويرسلون لك رسالة.")}</p>`}`;
+  const list = (d.contacts || []).slice().sort((a, b) => String(b.time).localeCompare(String(a.time)));
+  const when = t => String(t || "").replace("T", " ").slice(0, 16);
+  const how = c => c.verified ? tt("Scanned your station", "مسح جهازك") : c.source === "product" ? tt("Tapped a product", "لمس منتجاً") + (c.product ? ": " + c.product : "") : c.source === "card" ? tt("Business card", "بطاقة عمل") : c.source === "hand" ? tt("Added by you", "أضفته أنت") : tt("From your link", "من رابطك");
+  el.innerHTML = list.length ? list.map(c => { const on = OPEN_C === c.id; return `<div class="invcard" style="cursor:pointer;padding:12px 14px" onclick="OPEN_C=${on ? "null" : `'${esc(c.id)}'`};renderContacts()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><b style="font-size:17px">${esc(c.name)}</b><br><small class="muted">${esc(when(c.time))}</small></div>
+        <span aria-hidden="true" style="font-size:18px">${on ? "▲" : "▼"}</span></div>
+      ${on ? `<div style="margin-top:10px;border-top:1px solid #eee;padding-top:10px;line-height:1.9" onclick="event.stopPropagation()">
+        <div>🏢 <b>${tt("Company", "الشركة")}:</b> ${esc(c.company || "–")}</div>
+        ${c.role ? `<div>👔 <b>${tt("Role", "المنصب")}:</b> ${esc(c.role)}</div>` : ""}
+        ${c.email ? `<div>✉️ <b>${tt("Email", "البريد")}:</b> <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ""}
+        ${c.phone ? `<div>📞 <b>${tt("Phone", "الهاتف")}:</b> <a href="tel:+${esc(c.phone)}">+${esc(c.phone)}</a></div>` : ""}
+        <div>📍 <b>${tt("How", "الطريقة")}:</b> ${esc(how(c))}</div>
+        ${c.note ? `<div>📝 ${esc(c.note)}</div>` : ""}
+        ${c.email ? `<div class="row" style="margin-top:8px"><a class="btnlink" href="mailto:${esc(c.email)}">✉️ ${tt("Reply by email", "رد بالبريد")}</a></div>` : ""}
+      </div>` : ""}
+    </div>`; }).join("") : `<p class="muted">${tt("No investors yet. When someone sends you an email from Wasla, they show here.", "لا يوجد مستثمرون بعد. عندما يرسل لك أحد بريداً من وصلة، يظهر هنا.")}</p>`;
 }
 async function rankContacts() {
   if (!proOnly()) return; if (!(sellerData.contacts || []).length) return toast(tt("No contacts yet.", "لا توجد جهات اتصال بعد."));
@@ -4802,6 +4830,194 @@ var qrcode = function() {
     return qrcode;
 }));
 
+// ================= VOICE SET-UP =================
+// The seller talks (English, Arabic or Hindi). Groq Whisper turns speech into text on the server; the AI interviewer
+// fills the shop page and adds products. Passwords are typed, never spoken. Location is spoken or taken from the phone's GPS, never typed.
+const VT = {
+  en: { hi: "Hi! I'm Wasla's assistant. Type your email and a password to start. Then just talk to me about your shop and your products.",
+        hiIn: "Hi! Let's fill your shop page together. Just talk to me.",
+        isIt: "Is this your email?", yes: "✅ Yes", no: "✏️ Say it again", pass: "Now type a password, at least 8 letters. I won't read it out loud.",
+        passPh: "Password", go: "Continue", badEmail: "Please type a correct email, like name@gmail.com.",
+        wrongPass: "This email already has an account, but the password is wrong. Please type it again.", short: "The password needs at least 8 letters.",
+        made: "Your account is ready! ", back: "Welcome back! ", shopPh: "📷 Add a shop photo", prodPh: "📷 Add the product photo", skip: "Skip",
+        loc: "📍 Share my location", locNo: "I couldn't get your location. Please say the name of your town or area.",
+        done: "👀 See my page", listen: "Listening… tap again when you finish", think: "…", micNo: "I can't use the microphone here. You can type instead.",
+        hearNo: "I couldn't hear that well. Please try again.", photoOk: "[I added the photo]", photoSkip: "[I will add the photo later]", typeHere: "Or type here…", net: "No internet connection.", namePh: "Type the product name", tap: "Tap and talk" },
+  ar: { hi: "أهلاً! أنا مساعد وصلة. اكتب بريدك الإلكتروني وكلمة مرور للبدء. ثم تكلم معي عن متجرك ومنتجاتك.",
+        hiIn: "أهلاً! لنملأ صفحة متجرك معاً. فقط تكلم معي.",
+        isIt: "هل هذا بريدك؟", yes: "✅ نعم", no: "✏️ قله مرة أخرى", pass: "الآن اكتب كلمة مرور، 8 أحرف على الأقل. لن أقرأها بصوت عالٍ.",
+        passPh: "كلمة المرور", go: "متابعة", badEmail: "اكتب بريداً صحيحاً، مثل name@gmail.com.",
+        wrongPass: "هذا البريد له حساب، لكن كلمة المرور خطأ. اكتبها مرة أخرى.", short: "كلمة المرور تحتاج 8 أحرف على الأقل.",
+        made: "حسابك جاهز! ", back: "مرحباً بعودتك! ", shopPh: "📷 أضف صورة المتجر", prodPh: "📷 أضف صورة المنتج", skip: "لاحقاً",
+        loc: "📍 شارك موقعي", locNo: "لم أستطع معرفة موقعك. قل اسم مدينتك أو منطقتك.",
+        done: "👀 شاهد صفحتي", listen: "أستمع… اضغط مرة أخرى عندما تنتهي", think: "…", micNo: "لا أستطيع استخدام الميكروفون هنا. يمكنك الكتابة.",
+        hearNo: "لم أسمعك جيداً. حاول مرة أخرى.", photoOk: "[أضفت الصورة]", photoSkip: "[سأضيف الصورة لاحقاً]", typeHere: "أو اكتب هنا…", net: "لا يوجد اتصال بالإنترنت.", namePh: "اكتب اسم المنتج", tap: "اضغط وتكلم" },
+  hi: { hi: "नमस्ते! मैं वसला की सहायक हूँ। शुरू करने के लिए अपना ईमेल और पासवर्ड लिखिए। फिर मुझसे अपनी दुकान और प्रोडक्ट्स के बारे में बात कीजिए।",
+        hiIn: "नमस्ते! चलिए आपकी दुकान का पेज साथ में भरते हैं। बस मुझसे बात कीजिए।",
+        isIt: "क्या यह आपका ईमेल है?", yes: "✅ हाँ", no: "✏️ फिर से बोलें", pass: "अब एक पासवर्ड लिखिए, कम से कम 8 अक्षर। मैं इसे ज़ोर से नहीं पढ़ूँगी।",
+        passPh: "पासवर्ड", go: "आगे", badEmail: "कृपया सही ईमेल लिखिए, जैसे name@gmail.com.",
+        wrongPass: "इस ईमेल का खाता पहले से है, पर पासवर्ड गलत है। कृपया फिर से लिखिए।", short: "पासवर्ड में कम से कम 8 अक्षर चाहिए।",
+        made: "आपका खाता तैयार है! ", back: "फिर से स्वागत है! ", shopPh: "📷 दुकान की फ़ोटो जोड़ें", prodPh: "📷 प्रोडक्ट की फ़ोटो जोड़ें", skip: "बाद में",
+        loc: "📍 मेरी लोकेशन भेजें", locNo: "मुझे आपकी लोकेशन नहीं मिली। कृपया अपने शहर या इलाके का नाम बोलिए।",
+        done: "👀 मेरा पेज देखें", listen: "सुन रही हूँ… बोलने के बाद फिर दबाएँ", think: "…", micNo: "यहाँ माइक्रोफ़ोन नहीं चल रहा। आप लिख सकते हैं।",
+        hearNo: "मैं ठीक से सुन नहीं पाई। कृपया फिर से कोशिश करें।", photoOk: "[मैंने फ़ोटो जोड़ दी]", photoSkip: "[फ़ोटो बाद में जोड़ूँगा]", typeHere: "या यहाँ लिखें…", net: "इंटरनेट कनेक्शन नहीं है।", namePh: "प्रोडक्ट का नाम लिखिए", tap: "दबाएँ और बोलें" }
+};
+const V = { stage: "lang", lang: "en", hist: [], email: "", muted: false, rec: null, stream: null, busy: false, prodKey: null };
+const vt = k => (VT[V.lang] || VT.en)[k];
+function vOpen() {
+  $("vSheet").classList.remove("hidden"); document.body.style.overflow = "hidden";
+  $("vLog").innerHTML = ""; V.hist = []; V.stage = "lang";
+  $("vBar").style.display = "none";
+  $("vActs").innerHTML = `<div class="vlangs"><button onclick="vLang('en')">English</button><button onclick="vLang('ar')">العربية</button><button onclick="vLang('hi')">हिन्दी</button></div>`;
+}
+function vClose() {
+  $("vSheet").classList.add("hidden"); document.body.style.overflow = "";
+  try { speechSynthesis.cancel(); } catch (e) {}
+  vStopRec(true);
+  if (session && session.type === "seller") loadSeller().catch(() => {});
+}
+function vLang(l) {
+  V.lang = l; const rtl = l === "ar"; $("vLog").dir = rtl ? "rtl" : "ltr";
+  $("vActs").innerHTML = "";
+  if (session && session.type === "seller") { vChatBar(); V.stage = "chat"; vAsk(""); }
+  else {                                                 // sign-up: email and password are TYPED (never spoken)
+    V.stage = "login"; $("vBar").style.display = "none";
+    vSay(vt("hi"));
+    vActs(`<input id="vEmail" type="email" autocomplete="username" placeholder="name@email.com" dir="ltr">
+           <input id="vPass" type="password" autocomplete="new-password" placeholder="${vt("passPh")}" dir="ltr" onkeydown="if(event.key==='Enter')vPassGo()">
+           <button onclick="vPassGo()">${vt("go")}</button>`);
+    setTimeout(() => $("vEmail") && $("vEmail").focus(), 200);
+  }
+}
+function vChatBar() {                                    // the shop story and products are SPOKEN: just the mic (typing only if there is no mic)
+  $("vBar").style.display = ""; $("vText").style.display = CAN_RECORD ? "none" : ""; $("vText").nextElementSibling.style.display = CAN_RECORD ? "none" : "";
+  $("vText").placeholder = vt("typeHere"); $("vMicLbl").textContent = vt("tap"); $("vText").dir = V.lang === "ar" ? "rtl" : "ltr";
+}
+function vMuteToggle() { V.muted = !V.muted; $("vMute").textContent = V.muted ? "🔇" : "🔊"; if (V.muted) try { speechSynthesis.cancel(); } catch (e) {} }
+function vBubble(text, who) { const d = document.createElement("div"); d.className = "vb vb-" + who; d.textContent = text; $("vLog").appendChild(d); $("vLog").scrollTop = 1e9; return d; }
+function vSay(text) {                                  // show it and speak it in the chosen language
+  vBubble(text, "ai");
+  if (V.muted || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ""));
+    u.lang = { en: "en-US", ar: "ar-SA", hi: "hi-IN" }[V.lang];
+    const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(V.lang)); if (v) u.voice = v;
+    u.rate = .95; speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function vActs(html) { $("vActs").innerHTML = html || ""; }
+// ---- speaking: tap the mic to start, tap again to stop (stops by itself after 60 s)
+async function vMicTap() {
+  if (V.rec) return vStopRec();
+  if (V.busy) return;
+  if (!CAN_RECORD) return vBubble(vt("micNo"), "note");
+  try { speechSynthesis.cancel(); } catch (e) {}
+  try { if (!V.stream) V.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { return vBubble(vt("micNo"), "note"); }
+  const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || "";
+  const chunks = [], rec = new MediaRecorder(V.stream, type ? { mimeType: type } : undefined);
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    $("vMic").classList.remove("rec"); $("vMic").textContent = "🎤"; $("vMicLbl").textContent = vt("tap");
+    if (rec.cancelled) return;
+    const blob = new Blob(chunks, { type: rec.mimeType || type || "audio/webm" });
+    if (blob.size < 2000) return;
+    V.busy = true; $("vMic").disabled = true; const w = vBubble(vt("think"), "me");
+    try {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+      const loggedIn = session && session.type === "seller";
+      const j = await api(loggedIn ? "ai.hear" : "v.hear", { audio: b64, mime: blob.type, lang: V.lang }, loggedIn ? tok() : undefined);
+      const text = (j.text || "").trim(); w.remove();
+      V.busy = false; $("vMic").disabled = false;
+      if (text.length < 2) return vBubble(vt("hearNo"), "note");
+      vHandle(text);
+    } catch (e) { w.remove(); V.busy = false; $("vMic").disabled = false; vBubble(e && e.code === "net" ? vt("net") : vt("hearNo"), "note"); }
+  };
+  rec.start(); V.rec = rec; $("vMic").classList.add("rec"); $("vMic").textContent = "⏹"; $("vMicLbl").textContent = vt("listen");
+  rec.timer = setTimeout(() => vStopRec(), 60000);
+}
+function vStopRec(cancel) { const r = V.rec; if (!r) return; V.rec = null; clearTimeout(r.timer); r.cancelled = !!cancel; try { r.stop(); } catch (e) {} }
+function vSendText() { const x = $("vText").value.trim(); if (!x || V.busy) return; $("vText").value = ""; vHandle(x); }
+// ---- one message from the seller, by voice or typed
+function vHandle(text) { if (V.stage === "chat") { vBubble(text, "me"); vAsk(text); } }
+async function vPassGo() {
+  const email = $("vEmail").value.trim().toLowerCase(), pw = $("vPass").value;
+  if (!validEmail(email)) return vSay(vt("badEmail"));
+  if (pw.length < 8) return vSay(vt("short"));
+  let r, fresh = true;
+  try { r = await api("s.register", { email, password: pw }); }
+  catch (e) {
+    if (e.code !== "exists") return vBubble(e.code === "net" ? vt("net") : errText(e), "note");
+    try { r = await api("s.login", { login: email, password: pw }); fresh = false; }
+    catch (e2) { $("vPass").value = ""; return vSay(vt("wrongPass")); }
+  }
+  startSellerSession(r);
+  vActs(""); vChatBar(); V.stage = "chat";
+  vAsk("", fresh ? vt("made") : vt("back"));
+}
+// ---- the AI interview: it fills the profile and adds products
+async function vAsk(msg, prefix) {
+  V.busy = true; $("vMic").disabled = true; const w = vBubble(vt("think"), "ai");
+  try {
+    const j = await api("s.voice", { msg, lang: V.lang, history: V.hist }, tok());
+    w.remove();
+    if (msg) V.hist.push({ role: "me", text: msg }); V.hist.push({ role: "ai", text: j.reply }); V.hist = V.hist.slice(-12);
+    vSay((prefix || "") + (j.reply || vt("hiIn")));
+    if (j.product) vBubble("✅ " + (j.product.nameEn || j.product.nameAr) + (j.product.price ? " · " + j.product.price : ""), "note");
+    V.prodKey = j.productKey || V.prodKey;
+    let a = "";
+    if (j.askPhoto) a += `<label class="btnlink" style="cursor:pointer"><input type="file" accept="image/*" capture="environment" hidden onchange="vPhoto(this,'${j.askPhoto}')">${j.askPhoto === "shop" ? vt("shopPh") : vt("prodPh")}</label><button class="ghost" onclick="vPhotoSkip()">${vt("skip")}</button>`;
+    if (j.askLocation) a += `<button onclick="vLocation()">${vt("loc")}</button>`;
+    if (j.askText === "product_name") { a += `<input id="vName" placeholder="${vt("namePh")}" onkeydown="if(event.key==='Enter')vNameGo()"><button onclick="vNameGo()">${vt("go")}</button>`; setTimeout(() => $("vName") && $("vName").focus(), 200); }
+    if (j.done) a += `<button onclick="vClose()">${vt("done")}</button>`;
+    vActs(a);
+    
+  } catch (e) { w.remove(); vBubble(e && e.code === "net" ? vt("net") : errText(e), "note"); }
+  V.busy = false; $("vMic").disabled = false;
+}
+async function vPhoto(inp, target) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  vActs(""); const w = vBubble("📷 …", "me");
+  try {
+    const url = await uploadFile(f);
+    await api("s.setPhoto", { target, key: target === "product" ? V.prodKey : "", url }, tok());
+    w.textContent = "📷 ✅"; vAsk(vt("photoOk"));
+  } catch (e) { w.remove(); vBubble(errText(e), "note"); }
+}
+function vNameGo() { const x = ($("vName").value || "").trim(); if (!x) return; vActs(""); vBubble("🏷️ " + x, "me"); vAsk("[TYPED NAME] " + x); }
+function vPhotoSkip() { vActs(""); vAsk(vt("photoSkip")); }
+// ---- location from the phone's GPS, turned into a town name (English and Arabic)
+async function placeFromGPS() {
+  const pos = await new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 15000 }) : rej(new Error("gps")));
+  const { latitude: la, longitude: lo } = pos.coords;
+  const name = async l => { try { const r = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=${l}`)).json();
+    return [r.locality, r.city, r.principalSubdivision].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 2).join(", "); } catch (e) { return ""; } };
+  const [en, ar] = await Promise.all([name("en"), name("ar")]);
+  return { en: en || `${la.toFixed(4)}, ${lo.toFixed(4)}`, ar: ar || en || `${la.toFixed(4)}, ${lo.toFixed(4)}` };
+}
+async function vLocation() {
+  vActs(""); const w = vBubble("📍 …", "me");
+  try { const p = await placeFromGPS(); w.textContent = "📍 " + (V.lang === "ar" ? p.ar : p.en); vAsk(`[GPS] ${p.en} / ${p.ar}`); }
+  catch (e) { w.remove(); vSay(vt("locNo")); }
+}
+async function profileGPS() {                           // the Profile tab: location comes from the phone, not typed
+  $("pMsg").textContent = "📍 …";
+  try { const p = await placeFromGPS(); $("pPlaceEn").value = p.en; $("pPlaceAr").value = p.ar; $("pMsg").textContent = lang === "ar" ? "📍 تم. اضغط حفظ." : "📍 Done. Tap Save."; }
+  catch (e) { $("pMsg").textContent = lang === "ar" ? "لم أستطع معرفة موقعك. اسمح للموقع وحاول مرة أخرى." : "Couldn't get your location. Allow location and try again."; }
+}
 </script>
+<!-- ================= VOICE SET-UP: the seller talks, Wasla fills the page ================= -->
+<div id="vSheet" class="vsheet hidden" role="dialog" aria-label="Wasla voice assistant">
+  <div class="vtop"><b>🎙️ Wasla</b><button id="vMute" onclick="vMuteToggle()" aria-label="Sound on or off">🔊</button><button onclick="vClose()" aria-label="Close">✕</button></div>
+  <div id="vLog"></div>
+  <div id="vActs"></div>
+  <div class="vbar" id="vBar">
+    <div id="vMicLbl"></div>
+    <button id="vMic" onclick="vMicTap()" aria-label="Talk">🎤</button>
+    <input id="vText" placeholder="…" onkeydown="if(event.key==='Enter')vSendText()">
+    <button onclick="vSendText()" aria-label="Send">➤</button>
+  </div>
+</div>
 </body>
 </html>
