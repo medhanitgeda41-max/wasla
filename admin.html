@@ -126,12 +126,16 @@ let TOKEN = null, HIST = [], DEMO = false, STATIONS = [], LAST_ADDED = [];
 const SITE = "https://wasla-tgnv.onrender.com";   // the Wasla website (the QR on each label opens its setup page)
 try { TOKEN = sessionStorage.getItem("waslaAdmin"); DEMO = sessionStorage.getItem("waslaDemo") === "1"; } catch (e) {}
 const ERR = { login: "Wrong admin code.", locked: "Too many wrong tries. Wait 15 minutes.", auth: "Please log in again.", setup: "The server isn't set up: add the ADMIN_CODE secret in Cloudflare.",
+  bad: "The server doesn't have the station controller yet. In Cloudflare, paste the new Wasla server code into the liwaloop-ai worker and press Deploy.",
+  demo: "The demo can only add station numbers and print labels. Log in with the station controller code to block, unblock or ban.",
+  db: "The server can't reach the database. Check FIREBASE_SA in Cloudflare.", dbauth: "The server can't log in to the database. Paste the whole Firebase key again in FIREBASE_SA.",
+  server: "The server had a problem. In Cloudflare, check the worker is deployed with the newest code.", origin: "This page's address isn't allowed. Add it to ALLOWED_ORIGIN in Cloudflare.",
   ai: "The AI didn't answer. Try again.", ai_busy: "The AI is busy. Try again in a minute.", ai_key: "The Groq key in Cloudflare isn't working.", net: "Can't reach the Wasla server. Check your internet." };
 async function api(action, body = {}) {
   let r; try { r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) }, body: JSON.stringify({ action, ...body }) }); }
   catch (e) { throw Object.assign(new Error(ERR.net), { code: "net" }); }
   const j = await r.json().catch(() => ({ ok: false, error: "server" }));
-  if (!j.ok) { if (j.error === "auth" && TOKEN) logout(); throw Object.assign(new Error(ERR[j.error] || ("Error: " + j.error)), { code: j.error }); }
+  if (!j.ok) { if (j.error === "auth" && TOKEN) logout(); throw Object.assign(new Error((ERR[j.error] || ("Error: " + j.error)) + (j.detail ? " (" + j.detail + ")" : "")), { code: j.error }); }
   return j;
 }
 async function login() {
