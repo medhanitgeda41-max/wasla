@@ -145,7 +145,7 @@
   .brand { font-size:24px; font-weight:700; letter-spacing:.5px; }
   .brand svg { width:40px; height:24px; } .brand svg circle { stroke:var(--saffron); }
   .pill { background:transparent; border:1.5px dashed rgba(255,248,236,.6); backdrop-filter:none; font-weight:600; }
-  .heroGrid { max-width:1040px; margin:34px auto 0; display:grid; grid-template-columns:1.05fr .95fr; gap:28px; align-items:center; }
+  .heroGrid { max-width:1040px; margin:34px auto 0; display:block; }
   .heroText { margin:0; max-width:none; }
   .heroText h1 { font-size:clamp(34px, 5.2vw, 56px); line-height:1.08; font-weight:700; margin:0; text-shadow:0 2px 18px rgba(10,12,30,.45); }
   .scribble { display:block; width:min(300px, 70%); height:18px; margin:8px 0 14px; }
@@ -337,7 +337,6 @@
       <p data-t="heroText"></p>
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
     </div>
-    <div class="collage" id="collage" aria-hidden="true"></div>
   </div>
 </div>
 <div class="sadu"></div>
@@ -756,7 +755,7 @@ function dunesSvg() {
   <g transform='translate(760 330)'><path d='M0 0 c6-14 22-16 30-6 c6-10 18-10 24 0 l10 0 l6 -10 l6 2 l-4 12 l0 26 l-5 0 l-2-16 l-26 0 l-2 16 l-5 0 l0-16 l-26 0 l-2 16 l-5 0z'/></g></g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
-$("hero").style.setProperty("--bg", `url("${(BG_IMAGE || HERO_PHOTO).replace(/"/g, "%22")}"), ${dunesSvg()}`);
+$("hero").style.setProperty("--bg", BG_IMAGE ? `url("${BG_IMAGE.replace(/"/g, "%22")}"), ${dunesSvg()}` : dunesSvg());   // the drawn desert background (no photo)
 // real photos: first your own copy in the repo (photos/festival.jpg, photos/fort.jpg, photos/dates.jpg), then Wikimedia Commons,
 // and the drawn picture behind them if neither can load
 const REAL = {
@@ -764,11 +763,8 @@ const REAL = {
   fort:  { local: "photos/fort.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg/960px-Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg",  page: "https://commons.wikimedia.org/wiki/File:Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg",  credit: "Palm trees around Dhafeer Fort – Nasser Ali Alkhlaifi" },
   dates: { local: "photos/dates.jpg", alt: "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_dates_festival_2017.jpg?width=960", src: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Liwa_dates_festival_2017.jpg/960px-Liwa_dates_festival_2017.jpg", page: "https://commons.wikimedia.org/wiki/File:Liwa_dates_festival_2017.jpg", credit: "Liwa dates festival 2017" },
 };
-function drawCollage() {
-  const q = u => String(u).replace(/'/g, "%27");
-  const snap = (r, art, k, en, ar) => `<div class="snap s${k}"><i style="background-image:url('${q(r.local)}'),url('${q(r.src)}'),url('${q(r.alt)}'),url('${q(art)}')"></i><b>${esc(lang === "ar" ? ar : en)}</b></div>`;
-  $("collage").innerHTML = snap(REAL.fest, PIC_FESTIVAL, 1, "Al Dhafra festival", "مهرجان الظفرة") + snap(REAL.fort, PIC_FORT, 2, "Dhafeer Fort palms", "نخيل قلعة ظفير") + snap(REAL.dates, PIC_DATES, 3, "Liwa dates festival", "مهرجان ليوا للرطب");
-  $("photoCredits").innerHTML = (lang === "ar" ? "الصور: " : "Photos: ") + Object.values(REAL).map(p => `<a href="${p.page}" target="_blank" rel="noopener">${esc(p.credit)}</a>`).join(", ") + " (Wikimedia Commons)";
+function drawCollage() {                      // no photos: drawn desert background only
+  $("photoCredits").innerHTML = "";
 }
 drawCollage();
 
