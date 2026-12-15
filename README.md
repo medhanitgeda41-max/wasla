@@ -1,7 +1,13 @@
 # Wasla · وصلة
-**Connect at every event.** (Formerly LiwaLoop.) Wasla works at any festival, market, exhibition or event, not only in Liwa.
-The website and server addresses stay the same (`liwaloop-1.onrender.com`, `liwaloop-ai…workers.dev`), so nothing needs to be set up again.
-You can move to a new address (for example `wasla.onrender.com`) later: then change `SITE_URL` in the station code and `API_URL` in index.html.
+**AI-enhanced product discovery with kiosk and NFC tag implementation.**
+
+## 🔗 Live links
+| What | Link | Who uses it |
+|---|---|---|
+| 🌐 **Wasla website** | **https://wasla-tgnv.onrender.com** | Sellers (sign up, profile, products, NFC tags, station) and visitors (product pages, Ask AI, contact the seller) |
+| 🛠️ **Wasla station controller** | **https://wasla-tgnv.onrender.com/admin** | Wasla team only: make station IDs and QR labels, mark stations sold, block lost stations, fraud alerts (needs the admin code) |
+
+The station code uses the same website (`SITE_URL = "wasla-tgnv.onrender.com"`) and the Wasla server on Cloudflare (`liwaloop-ai…workers.dev`).
 
 # Wasla v7: know who will buy from you
 
