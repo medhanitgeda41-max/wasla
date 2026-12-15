@@ -382,6 +382,21 @@
   .sprod { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #E6D8C0; border-radius:16px; padding:12px; margin-bottom:10px; }
   .sprodText { flex:1; min-width:0; } .sprodText b { font-size:17px; }
   .sprod img, .sprodNo { width:88px; height:88px; border-radius:12px; object-fit:cover; flex:none; background:#F1E6D2; display:flex; align-items:center; justify-content:center; font-size:30px; }
+  #profView .pvHero { position:relative; border-radius:16px; overflow:hidden; background:#F1E6D2; margin-top:12px; }
+  #profView .pvHero img { width:100%; height:190px; object-fit:cover; display:block; }
+  #profView .pvNo { height:120px; display:flex; align-items:center; justify-content:center; font-size:44px; }
+  #profView .pvEdPhoto { position:absolute; top:10px; right:10px; background:#fff; }
+  #profView .pvName { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 6px; font-size:24px; }
+  #profView .pvRow { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-top:1px solid #EFE6D6; }
+  #profView .pvIc { font-size:20px; width:28px; text-align:center; padding-top:2px; }
+  #profView .pvTx { flex:1; min-width:0; } #profView .pvTx small { display:block; color:#6E5E4E; font-size:13px; } #profView .pvTx b { font-weight:600; word-break:break-word; }
+  #profView .pvTx video { width:100%; max-height:260px; border-radius:12px; margin-top:6px; background:#000; }
+  #profView .pvEd { margin:0; padding:6px 10px; background:#FBF4E8; border:1px solid #E6D8C0; border-radius:10px; font-size:16px; line-height:1; flex:none; }
+  /* the seller menu: an app-style bar fixed at the bottom of the screen */
+  .snav { position:fixed; top:auto; bottom:0; left:0; right:0; z-index:60; margin:0 auto; max-width:620px; border-radius:18px 18px 0 0; border-bottom:0;
+          padding:8px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(43,29,20,.12); }
+  .snav button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; font-size:12px; }
+  #sHome { padding-bottom:96px; }
 </style>
 </head>
 <body>
@@ -501,6 +516,8 @@
       <!-- profile -->
       <div class="box" data-sec="profile">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" data-t="sProfile"></h2><button class="ghost" style="margin:0" onclick="logout()" data-t="logout"></button></div>
+        <div id="profView" class="hidden"></div>
+        <div id="profForm">
         <label for="pNameEn">Full name</label><input id="pNameEn" autocomplete="name">
         <label for="pPlaceEn">Business location</label><input id="pPlaceEn" placeholder="Liwa, Al Dhafra">
         <div class="row" style="margin-top:6px"><button class="ghost" style="margin:0" onclick="profileGPS()">📍 Use my location</button></div>
@@ -514,7 +531,8 @@
         <div id="pVidList" class="mgrid"></div>
         <label for="pAboutEn">Small business description</label><textarea id="pAboutEn" rows="3" placeholder="What you sell and what makes it special"></textarea>
         <div class="msg" id="pMediaMsg"></div>
-        <div class="row"><button onclick="saveProfile()" data-t="save"></button></div>
+        <div class="row"><button onclick="saveProfile()" data-t="save"></button><button class="ghost hidden" id="profCancel" onclick="showProfView()">Cancel</button></div>
+        </div>
         <div class="msg" id="pMsg"></div>
         <div style="display:none"><input id="pNameAr"><textarea id="pAboutAr"></textarea><input id="pPlaceAr"><input id="pWeb"><span id="pLinksL"></span><textarea id="pLinks"></textarea><span id="pLinksH"></span>
           <textarea id="pStoryEn"></textarea><textarea id="pStoryAr"></textarea><div id="pGallery"></div><textarea id="pVideos"></textarea></div>
@@ -969,6 +987,7 @@ async function loadSeller() {
   $("pNameEn").value = p.nameEn || ""; $("pNameAr").value = p.nameAr || "";
   $("pAboutEn").value = p.aboutEn || ""; $("pAboutAr").value = p.aboutAr || "";
   $("pPlaceEn").value = p.placeEn || ""; $("pPlaceAr").value = p.placeAr || "";
+  if ($("profForm") && $("profForm").classList.contains("hidden") || !$("profView").innerHTML) setTimeout(showProfView, 0);
   $("pWa").value = p.whatsapp || ""; $("pCEmail").value = p.contactEmail || ""; $("pWeb").value = p.website || ""; $("pPhoto").value = p.photo || ""; $("pLinks").value = (p.links || []).join("\n");
   $("pStoryEn").value = p.storyEn || ""; $("pStoryAr").value = p.storyAr || "";
   PVIDS = (p.videos || []).filter(isOwnVideo); $("pVideos").value = (p.videos || []).filter(u => !isOwnVideo(u)).join("\n");
@@ -1071,7 +1090,7 @@ async function saveProfile() {
   if (profile.links.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
   profile.links = profile.links.map(safeLink);
   try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`;
-    await loadSeller(); }
+    await loadSeller(); showProfView(); setTimeout(() => { if ($("pMsg")) $("pMsg").innerHTML = ""; }, 2500); window.scrollTo({ top: $("profView").getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }
   catch (e) { $("pMsg").textContent = errText(e); }
 }
 // simple numbers from the station's ultrasonic sensor + saves
@@ -2264,6 +2283,7 @@ function showSec(name) {
   if (!["profile", "products", "investors", "station"].includes(name)) name = "profile";
   document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station))));
   if (name !== "station" && $("stationAsk")) $("stationAsk").classList.add("hidden");
+  const h = $("sHome"); if (h && !h.classList.contains("hidden") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".snav")) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   try { localStorage.setItem("sSec", name); } catch (e) {}
 }
@@ -2582,6 +2602,33 @@ async function tagAsk(q) {
   TAG.busy = false; drawTagPage(); tagScroll();
 }
 function tagScroll() { const c = $("tgChat"); if (c) c.scrollIntoView({ block: "end", behavior: "smooth" }); }
+
+// ----- Profile: once saved it looks like a dashboard; the ✏️ pencil opens the form at that field -----
+function profDone() { const p = (sellerHome && sellerHome.profile) || {}; return !!((p.nameEn || p.nameAr) && (p.placeEn || p.contactEmail || p.whatsapp || p.aboutEn)); }
+function showProfView() {
+  const p = (sellerHome && sellerHome.profile) || {};
+  if (!profDone()) return showProfForm();
+  const vid = (p.videos || [])[0] || "";
+  const row = (icon, label, val, field) => `<div class="pvRow"><span class="pvIc">${icon}</span><div class="pvTx"><small>${label}</small><b>${val ? esc(val) : '<span class="muted">Not added</span>'}</b></div>
+      <button class="pvEd" aria-label="Edit ${label}" onclick="editProf('${field}')">✏️</button></div>`;
+  $("profView").innerHTML = `
+    <div class="pvHero">${p.photo ? `<img src="${esc(imgUrl(p.photo))}" alt="" referrerpolicy="no-referrer">` : `<div class="pvNo">🏪</div>`}
+      <button class="pvEd pvEdPhoto" aria-label="Change shop photo" onclick="editProf('photo')">✏️</button></div>
+    <h2 class="pvName">${esc(p.nameEn || p.nameAr || "")} <button class="pvEd" aria-label="Edit name" onclick="editProf('pNameEn')">✏️</button></h2>
+    ${row("📍", "Business location", p.placeEn, "pPlaceEn")}
+    ${row("✉️", "Business email", p.contactEmail, "pCEmail")}
+    ${row("💬", "WhatsApp", p.whatsapp ? "+" + p.whatsapp : "", "pWa")}
+    ${row("📝", "About the business", p.aboutEn, "pAboutEn")}
+    <div class="pvRow"><span class="pvIc">🎬</span><div class="pvTx"><small>Description video</small>${vid ? `<video src="${esc(vid)}" controls playsinline preload="metadata"></video>` : '<b><span class="muted">Not added</span></b>'}</div>
+      <button class="pvEd" aria-label="Edit video" onclick="editProf('video')">✏️</button></div>`;
+  $("profView").classList.remove("hidden"); $("profForm").classList.add("hidden");
+}
+function showProfForm() { $("profView").classList.add("hidden"); $("profForm").classList.remove("hidden"); $("profCancel").classList.toggle("hidden", !profDone()); }
+function editProf(field) {
+  showProfForm();
+  const el = field === "photo" ? $("ppIn") : field === "video" ? $("pVidList") : $(field);
+  if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); if (el.focus && /INPUT|TEXTAREA/.test(el.tagName)) setTimeout(() => el.focus(), 300); }
+}
 </script>
 <script>
 /* qrcode-generator by Kazuhiko Arase, MIT licence */
