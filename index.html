@@ -550,6 +550,100 @@
     body:not(.in):not(.leadmode) .hero { padding-top:calc(14px + env(safe-area-inset-top)); }
     footer .credits { display:none; }
   }
+  /* ================= v4: centered, polished welcome ================= */
+  body:not(.in):not(.leadmode) .hero { padding:16px 20px 34px; }
+  body:not(.in):not(.leadmode) .heroGrid { grid-template-columns:1fr; max-width:820px; margin:34px auto 0; text-align:center; gap:26px; }
+  body:not(.in):not(.leadmode) .heroText h1 { font-size:clamp(34px, 7.4vw, 64px); line-height:1.04; letter-spacing:-.5px; max-width:760px; margin:0 auto; }
+  body:not(.in):not(.leadmode) .heroText p { max-width:none; font-size:clamp(16px, 2.4vw, 20px); margin:14px auto 0; }
+  body:not(.in):not(.leadmode) .steps { justify-content:center; margin-top:20px; }
+  body:not(.in):not(.leadmode) .steps span { font-size:15px; padding:8px 16px; background:rgba(255,255,255,.16); }
+  .heroBadge { display:inline-flex; align-items:center; gap:8px; margin:0 auto 16px; padding:6px 14px; border-radius:999px; background:rgba(233,162,59,.18);
+               border:1px solid rgba(233,162,59,.55); color:#FBE3B8; font-size:13.5px; font-weight:600; }
+  body.in .heroBadge, body.leadmode .heroBadge { display:none; }
+  .heroCta { display:inline-flex; align-items:center; gap:8px; margin-top:24px; padding:15px 30px; border-radius:999px; font-size:17px; background:var(--saffron); color:#1C211E;
+             box-shadow:0 10px 26px rgba(201,150,63,.35); }
+  .heroCta:hover { background:#DDA94C; }
+  body.in .heroCta, body.leadmode .heroCta { display:none; }
+  @media (min-width:761px) {
+    body:not(.in):not(.leadmode) .collage { height:auto; display:flex; justify-content:center; gap:22px; padding:6px 0 10px; }
+    body:not(.in):not(.leadmode) .snap, body:not(.in):not(.leadmode) .snap.s1, body:not(.in):not(.leadmode) .snap.s2, body:not(.in):not(.leadmode) .snap.s3 {
+      position:relative; inset:auto; flex:0 0 230px; height:180px; border-radius:14px; padding:8px 8px 30px; }
+    .snap.s1 { transform:rotate(-3deg) !important; } .snap.s2 { transform:translateY(-12px) !important; } .snap.s3 { transform:rotate(3deg) !important; }
+  }
+  @media (max-width:760px) { body:not(.in):not(.leadmode) .collage { justify-content:flex-start; } }
+  /* the sign-in card sits in the middle and stands out */
+  body:not(.in) .authSwitch { max-width:440px; margin:26px auto 0; }
+  body:not(.in) #sLogin, body:not(.in) #sRegister { max-width:440px; margin:14px auto 0; padding:26px 24px 22px; border-radius:24px;
+    box-shadow:0 2px 4px rgba(18,63,49,.05), 0 24px 50px rgba(18,63,49,.14); }
+  .authHead { text-align:center; margin:0 0 6px; } .authHead b { display:block; font:700 24px "Reem Kufi","Readex Pro",sans-serif; color:var(--madder2); }
+  .authHead span { color:var(--muted); font-size:14.5px; }
+  #sLogin input, #sRegister input { padding:14px 14px; border-radius:14px; background:#F8FAF8; }
+  #sLogin .row button, #regFields .row button, #regFields > button { width:100%; padding:15px; font-size:16.5px; border-radius:14px; }
+  #sLogin .row, #regFields .row { margin-top:18px; }
+  body:not(.in) .about { max-width:640px; margin:34px auto 0; }
+  body:not(.in) footer { margin-top:10px; }
+  /* ================= v5: shop-app layout (home, stats, customers) ================= */
+  body.in footer { display:none; }
+  #homeSec { animation:secIn .32s var(--ease); }
+  .hHello { margin:4px 4px 16px; } .hHello small { color:var(--muted); font-size:13.5px; }
+  .hHello h2 { margin:2px 0 0; font-size:25px; border:0 !important; padding:0 !important; color:var(--ink); }
+  .hCard { background:#fff; border-radius:20px; padding:16px 16px 14px; margin:0 0 14px; box-shadow:0 1px 2px rgba(18,63,49,.06), 0 8px 24px rgba(18,63,49,.06); }
+  .hCard.flat { box-shadow:none; border:1px solid var(--line); padding:14px; }
+  .hHead { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+  .hHead b { font-size:16px; } .hHead > span { color:var(--muted); font-size:13px; font-weight:600; }
+  button.link { background:none; color:var(--madder); padding:2px 0; font-size:14px; margin:0; }
+  button.link:hover { background:none; text-decoration:underline; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 14px; }
+  .kpis.three { grid-template-columns:repeat(3,1fr); gap:8px; }
+  .kpi { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:start; background:#fff; color:var(--ink); border-radius:20px; padding:14px 16px; margin:0;
+         box-shadow:0 1px 2px rgba(18,63,49,.06), 0 8px 24px rgba(18,63,49,.06); font-weight:400; }
+  .kpis.three .kpi { padding:12px; background:var(--sand2); box-shadow:none; border-radius:16px; }
+  .kpi:hover { background:#fff; } .kpis.three .kpi:hover { background:var(--sand2); }
+  .kIc { font-size:20px; } .kNum { font:700 30px/1.1 "Reem Kufi","Readex Pro",sans-serif; color:var(--madder2); }
+  .kpi small { color:var(--muted); font-size:12.5px; line-height:1.3; }
+  .wbars { display:flex; align-items:flex-end; gap:8px; height:130px; padding-top:16px; }
+  .wbar { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; }
+  .wbar i { display:block; width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background:#CFE0D7; transform-origin:bottom; animation:grow .6s var(--ease) both; }
+  .wbar.now i { background:var(--madder); }
+  .wbars.alt .wbar i { background:#F1DDB6; } .wbars.alt .wbar.now i { background:var(--saffron); }
+  .wbar em { font-style:normal; font-size:11.5px; font-weight:700; color:var(--madder2); min-height:14px; }
+  .wbar span { font-size:11px; color:var(--muted); }
+  @keyframes grow { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+  .qa { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 14px; }
+  .qa button { display:flex; flex-direction:column; align-items:center; gap:6px; background:#fff; color:var(--ink); border-radius:18px; padding:14px 4px 12px; margin:0; font-size:12.5px; font-weight:600;
+               box-shadow:0 1px 2px rgba(18,63,49,.06), 0 8px 24px rgba(18,63,49,.06); }
+  .qa button:hover { background:#fff; } .qa button span { width:44px; height:44px; border-radius:50%; background:var(--sand2); display:grid; place-items:center; font-size:20px; }
+  .lrow { display:flex; align-items:center; gap:12px; width:100%; padding:10px 0; border-top:1px solid #EFEDE7; background:none; color:var(--ink); margin:0; border-radius:0; text-align:start; font-weight:400; }
+  .lrow:first-of-type { border-top:0; } button.lrow:hover { background:none; }
+  .lrow img, .av { width:44px; height:44px; border-radius:12px; object-fit:cover; flex:none; }
+  .av { border-radius:50%; display:grid; place-items:center; background:var(--sand2); color:var(--madder2); font-weight:700; font-size:15px; }
+  .lt { flex:1; min-width:0; display:flex; flex-direction:column; } .lt b { font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lt small { color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .when { color:var(--muted); font-size:12px; white-space:nowrap; }
+  .setup { border:1.5px solid #CFE0D7; }
+  .prog { height:8px; border-radius:99px; background:#E9F0EB; overflow:hidden; margin:0 0 6px; } .prog i { display:block; height:100%; background:var(--madder); border-radius:99px; }
+  .stepRow { display:flex; align-items:center; gap:12px; width:100%; background:none; color:var(--ink); padding:11px 0; margin:0; border-radius:0; border-top:1px solid #EFEDE7; font-weight:500; text-align:start; }
+  .stepRow:hover { background:none; } .stepRow.done { color:var(--muted); text-decoration:line-through; }
+  .ck { width:24px; height:24px; border-radius:50%; border:2px solid #B9CBC1; display:grid; place-items:center; font-size:13px; flex:none; }
+  .stepRow.done .ck { background:var(--madder); border-color:var(--madder); color:#fff; }
+  .chev { margin-inline-start:auto; color:#9AA8A0; font-size:20px; }
+  .prow { padding:10px 0; border-top:1px solid #EFEDE7; } .prow:first-of-type { border-top:0; }
+  .prT { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .hb { position:relative; height:22px; border-radius:8px; background:#F3F5F2; margin-top:5px; overflow:hidden; }
+  .hb i { position:absolute; inset:0 auto 0 0; background:#CFE0D7; border-radius:8px; animation:growX .7s var(--ease) both; transform-origin:left; }
+  [dir=rtl] .hb i { inset:0 0 0 auto; transform-origin:right; }
+  .hb.q i { background:#F1DDB6; } .hb em { position:relative; font-style:normal; font-size:12.5px; font-weight:700; padding:0 8px; line-height:22px; color:var(--ink); }
+  @keyframes growX { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  #sInsights + .stats.oldInv + #sMetrics { margin-top:6px; }
+  .pcStat { padding:2px 12px 0; color:var(--muted); font-size:12.5px; }
+  /* customers like a contacts app */
+  .csearch { margin:0 0 12px; border-radius:999px !important; padding:12px 16px !important; background:#F3F5F2 !important; border:0 !important; }
+  .crow { border-top:1px solid #EFEDE7; } .crow:first-of-type { border-top:0; }
+  .crHead { display:flex; align-items:center; gap:12px; width:100%; background:none; color:var(--ink); padding:12px 0; margin:0; border-radius:0; text-align:start; font-weight:400; }
+  .crHead:hover { background:none; }
+  .crBody { background:#F6F8F6; border-radius:14px; padding:12px 14px; margin:0 0 12px; line-height:1.9; font-size:14.5px; }
+  .btnlink.wa { background:#1F8F4E; }
+  @media (prefers-reduced-motion:reduce) { .wbar i, .hb i, #homeSec { animation:none !important; } }
 </style>
 </head>
 <body>
@@ -565,10 +659,12 @@
   </div>
   <div class="heroGrid">
     <div class="heroText">
+      <span class="heroBadge">✨ <span class="lx" data-en="AI kiosk + NFC tags · made in the UAE" data-ar="جهاز ذكي + ملصقات NFC · صُنع في الإمارات"></span></span>
       <h1 data-t="heroTitle"></h1>
       <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 40 4, 70 15, 110 9 S 180 3, 215 10 S 270 14, 297 6" fill="none" stroke="#E9A23B" stroke-width="3.2" stroke-linecap="round"/></svg>
       <p data-t="heroText"></p>
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
+      <button type="button" class="heroCta" onclick="setAuth('up');document.getElementById('authSwitch').scrollIntoView({behavior:'smooth',block:'start'})"><span class="lx" data-en="Get started" data-ar="ابدأ الآن"></span> →</button>
     </div>
     <div class="collage" id="collage" aria-hidden="true"></div>
   </div>
@@ -581,7 +677,7 @@
   <!-- ================= SCAN PAGE (investor, no account) ================= -->
   <section id="leadPage" class="hidden"></section>
 
-  <div class="whoSwitch" id="whoSwitch"><button type="button" id="wsSeller" class="on" onclick="showWho('seller')">🏪 I'm a seller</button><button type="button" id="wsInv" onclick="showWho('investor')">💼 I'm an investor</button></div>
+  <div class="whoSwitch hidden" id="whoSwitch"><button type="button" id="wsSeller" class="on" onclick="showWho('seller')">🏪 I'm a seller</button><button type="button" id="wsInv" onclick="showWho('investor')">💼 I'm an investor</button></div>
 
   <!-- ================= INVESTOR: saved shops from the wristband ================= -->
   <section id="investor" class="hidden"><div id="ivBox"></div></section>
@@ -591,6 +687,7 @@
     <div class="authSwitch" id="authSwitch" role="tablist"><button type="button" id="asIn" class="on" onclick="setAuth('in')"><span class="lx" data-en="Log in" data-ar="دخول"></span></button><button type="button" id="asUp" onclick="setAuth('up')"><span class="lx" data-en="Sign up" data-ar="حساب جديد"></span></button></div>
     <div id="sLogin" class="box">
       <h2 data-t="sLoginTitle"></h2>
+      <div class="authHead"><b class="lx" data-en="Welcome back" data-ar="أهلاً بعودتك"></b><span class="lx" data-en="Log in to your shop" data-ar="ادخل إلى متجرك"></span></div>
       <label>Username</label><input id="sId" autocapitalize="none" placeholder="umahmed" autocomplete="username">
       <label data-t="password"></label><input id="sPass" type="password" autocomplete="current-password">
       <div class="row"><button onclick="sellerLogin()" data-t="login"></button></div>
@@ -599,6 +696,7 @@
 
     <div id="sRegister" class="box">
       <h2 data-t="regTitle"></h2>
+      <div class="authHead"><b class="lx" data-en="Create your shop" data-ar="أنشئ متجرك"></b><span class="lx" data-en="It takes one minute" data-ar="في دقيقة واحدة"></span></div>
       <div id="regFields">
         <label>Username</label><input id="rUser" autocomplete="username" autocapitalize="none" placeholder="umahmed">
         <label data-t="newPassword"></label><input id="rPass" type="password" autocomplete="new-password">
@@ -609,10 +707,11 @@
 
     <div id="sHome" class="hidden">
       <nav class="snav" aria-label="Seller menu">
-        <button type="button" data-go="profile" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
+        <button type="button" data-go="home" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('home')">🏠 <span class="lx" data-en="Home" data-ar="الرئيسية"></span></button>
         <button type="button" data-go="products" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('products')">📦 <span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
-        <button type="button" data-go="investors" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('investors')">📇 <span class="lx" data-en="Contacts" data-ar="جهات الاتصال"></span> <span id="navBadge"></span></button>
-        <button type="button" data-go="station" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('station')">📊 <span class="lx" data-en="Station" data-ar="الجهاز"></span></button>
+        <button type="button" data-go="investors" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('investors')">👥 <span class="lx" data-en="Customers" data-ar="العملاء"></span> <span id="navBadge"></span></button>
+        <button type="button" data-go="station" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('station')">📊 <span class="lx" data-en="Stats" data-ar="الإحصائيات"></span></button>
+        <button type="button" data-go="profile" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
       </nav>
       <div id="sNewMsgs" class="hidden" role="button" tabindex="0" onclick="openFirstUnread()" style="background:#7a2a1f;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:700;cursor:pointer"></div>
       <!-- assistant: removed from the simple version -->
@@ -641,7 +740,8 @@
         <h2>📟 Do you have a Wasla station?</h2><p class="muted">Connect it now with the ID on its back (ST + 6 numbers), or skip and do it later here.</p>
         <div class="row" style="justify-content:center"><button class="ghost" onclick="$('stationAsk').classList.add('hidden');showSec('profile')">Skip for now</button></div></div>
       <div class="box" data-sec="station"><h2 data-t="sStats"></h2>
-        <div class="stats">
+        <div id="sInsights"></div>
+        <div class="stats oldInv" style="display:none">
           <div class="stat"><b id="sFans">0</b><span data-t="statFans"></span></div>
           <div class="stat"><b id="sToday">0</b><span data-t="statToday"></span></div>
           <div class="stat"><b id="sAllowed">0</b><span data-t="statAllowed"></span></div>
@@ -659,7 +759,7 @@
       <div class="box coach" id="sCoach" data-sec="investors" style="display:none"></div>
 
       <!-- messages -->
-      <div class="box hidden" id="oldPeopleBox"><h2>🤝 <span class="lx" data-en="Connected investors" data-ar="المستثمرون المتصلون"></span> <span id="msgBadge"></span></h2>
+      <div class="box hidden" id="oldPeopleBox"><h2>🤝 <span class="lx" data-en="Customers" data-ar="العملاء"></span> <span id="msgBadge"></span></h2>
         <p class="muted lx" data-en="Investors who scanned your station and said hi. Open a chat to reply: they read it in their dashboard at home." data-ar="المستثمرون الذين مسحوا جهازك وقالوا مرحباً. افتح المحادثة للرد: يقرؤونها في لوحتهم من المنزل."></p>
         <div id="sPeople"></div>
         <div id="sThread" class="hidden">
@@ -669,9 +769,11 @@
               <button onclick="sellerSend()" data-t="send"></button></div></div>
         </div>
       </div>
-      <div class="box" data-sec="investors"><h2>📇 <span class="lx" data-en="Investors who contacted you" data-ar="المستثمرون الذين تواصلوا معك"></span></h2>
+      <div class="box" data-sec="investors"><h2>📇 <span class="lx" data-en="Customers who contacted you" data-ar="العملاء الذين تواصلوا معك"></span></h2>
         <div id="sContacts"></div></div>
 
+      <!-- home dashboard -->
+      <div data-sec="home" id="homeSec" class="hidden"></div>
       <!-- profile -->
       <div class="box" data-sec="profile">
         <div class="secHead" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" data-t="sProfile"></h2><button class="ghost" style="margin:0" onclick="logout()" data-t="logout"></button></div>
@@ -808,7 +910,7 @@ const T = {
    step1:"📲 Tap", step2:"🤖 Ask AI", step3:"💬 Connect",
    ab1t:"1. Make your dashboard", ab1:"Scan the QR code on your station. Add your company, create your profile and add your products, each with a short description. Your station is linked by its ID.",
    ab2t:"2. Tag your samples", ab2:"The station comes with 30–40 NFC stickers. Stick one on each sample, copy the product link from the website and write it to the sticker with the free NFC Tools app.",
-   ab3t:"3. Let Wasla sell", ab3:"At the festival investors tap a sample, ask the AI and email you in one tap. Their name, company and email arrive in your inbox, with no staff needed.",
+   ab3t:"3. Let Wasla sell", ab3:"Customers tap the NFC tag or the kiosk, ask the AI and message you in one tap.",
    footer:"Wasla · Built for small sellers at every event",
    vLoginTitle:"See what you saved", vLoginHelp:"Enter your wristband code. The first time, choose a 6-digit PIN and keep it private.",
    code:"Wristband code", pin:"PIN", login:"Log in", logout:"Log out", register:"Create seller account",
@@ -818,7 +920,7 @@ const T = {
    order:"Order on WhatsApp", visitSite:"Visit website", allowChat:"Allow this seller to message me", allowHelp:"They will only see your wristband's last 4 characters, never your number.",
    sLoginTitle:"Seller login", emailOrId:"Email (or old seller ID)", email:"Email", password:"Password", newPassword:"Choose a password (8+ characters)",
    shopName:"Shop name (English or Arabic, optional)",
-   sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
+   sStats:"Your stall", statFans:"customers contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
    eitherLang:"Fill in English, Arabic or both. One is enough.",
    nameEn:"Name (English)", nameAr:"Name (Arabic)", aboutEn:"About (English)", aboutAr:"About (Arabic)",
    vTitle:"Set up your shop by talking", vHelp:"No forms. Talk to Wasla in English, العربية or हिन्दी: it signs you up, writes your shop page and adds your products.", vStart:"🎤 Start talking", vTalk:"🎙️ Tell Wasla about your shop and products", useGps:"📍 Use my location", nfcH:"Your NFC sticker link", nfcHelp:"Write this one link on all your NFC stickers (NFC Tools → Write → Add a record → URL). Anyone who taps a product sees your shop, contacts and the AI chat.", nfcCopy:"📋 Copy link", nfcOpen:"👀 See the page",
@@ -862,7 +964,7 @@ const T = {
    step1:"📲 المس", step2:"🤖 اسأل", step3:"💬 تواصل",
    ab1t:"1. أنشئ لوحتك", ab1:"امسح رمز QR على جهازك. أضف شركتك وأنشئ ملفك وأضف منتجاتك مع وصف قصير لكل منتج. يرتبط جهازك برقمه.",
    ab2t:"2. ضع الملصقات على العينات", ab2:"يأتي الجهاز مع 30 إلى 40 ملصق NFC. ألصق واحداً على كل عينة، وانسخ رابط المنتج من الموقع واكتبه على الملصق بتطبيق NFC Tools المجاني.",
-   ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يلمس المستثمرون العينة ويسألون الذكاء الاصطناعي ويراسلونك بلمسة. يصلك اسمهم وشركتهم وبريدهم في بريدك، بلا موظفين.",
+   ab3t:"3. دع Wasla يبيع", ab3:"يلمس العملاء ملصق NFC أو الجهاز، ويسألون الذكاء الاصطناعي، ويراسلونك بلمسة.",
    footer:"وصلة · صُمّم للبائعين الصغار في كل فعالية",
    vLoginTitle:"شاهد ما حفظته", vLoginHelp:"أدخل رمز سوارك. في المرة الأولى اختر رقمًا سريًا من 6 أرقام ولا تشاركه مع أحد.",
    code:"رمز السوار", pin:"الرقم السري", login:"دخول", logout:"خروج", register:"إنشاء حساب بائع",
@@ -872,7 +974,7 @@ const T = {
    order:"اطلب عبر واتساب", visitSite:"زيارة الموقع", allowChat:"اسمح لهذا البائع بمراسلتي", allowHelp:"يرى البائع آخر 4 رموز من سوارك فقط، ولا يرى رقمك.",
    sLoginTitle:"دخول البائع", emailOrId:"البريد الإلكتروني (أو معرّف البائع القديم)", email:"البريد الإلكتروني", password:"كلمة المرور", newPassword:"اختر كلمة مرور (8 أحرف على الأقل)",
    shopName:"اسم المتجر (عربي أو إنجليزي، اختياري)",
-   sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
+   sStats:"كشكك", statFans:"عملاء تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
    eitherLang:"اكتب بالعربية أو الإنجليزية أو الاثنتين. لغة واحدة تكفي.",
    nameEn:"الاسم (إنجليزي)", nameAr:"الاسم (عربي)", aboutEn:"نبذة (إنجليزي)", aboutAr:"نبذة (عربي)",
    vTitle:"جهّز متجرك بالكلام", vHelp:"بدون استمارات. تكلم مع وصلة بالعربية أو English أو हिन्दी: تسجّلك وتكتب صفحة متجرك وتضيف منتجاتك.", vStart:"🎤 ابدأ الكلام", vTalk:"🎙️ أخبر وصلة عن متجرك ومنتجاتك", useGps:"📍 استخدم موقعي", nfcH:"رابط ملصق NFC الخاص بك", nfcHelp:"اكتب هذا الرابط الواحد على كل ملصقات NFC (NFC Tools ← Write ← Add a record ← URL). من يلمس منتجك يرى متجرك ووسائل التواصل ومحادثة الذكاء الاصطناعي.", nfcCopy:"📋 انسخ الرابط", nfcOpen:"👀 شاهد الصفحة",
@@ -1059,7 +1161,7 @@ function applyLang() {
   if (STALL && $("iStallCard")) drawStallCard();
 
 }
-function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); const on = document.querySelector(".snav button.on"); if (on && document.body.classList.contains("in")) { const T = { profile: ["Profile", "الملف"], products: ["Products", "المنتجات"], investors: ["Contacts", "جهات الاتصال"], station: ["Station", "الجهاز"] }[on.dataset.go]; if (T) $("appTitle").textContent = lang === "ar" ? T[1] : T[0]; } }
+function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); const on = document.querySelector(".snav button.on"); if (on && document.body.classList.contains("in")) { const T = { home: ["Home", "الرئيسية"], profile: ["Profile", "الملف"], products: ["Products", "المنتجات"], investors: ["Customers", "العملاء"], station: ["Stats", "الإحصائيات"] }[on.dataset.go]; if (T) $("appTitle").textContent = lang === "ar" ? T[1] : T[0]; } }
 function showTab(which) {
   $("seller").classList.remove("hidden");   // seller only (investors don't need an account)
   if (false) {
@@ -1097,7 +1199,7 @@ let visitorData = null;
 function openSellerHome() {
   ["sLogin", "sRegister"].forEach(i => $(i).classList.add("hidden"));
   $("sHome").classList.remove("hidden"); document.body.classList.add("in");
-  let sec = "profile"; try { sec = localStorage.getItem("sSec") || "profile"; } catch (e) {}
+  let sec = "home"; try { sec = localStorage.getItem("sSec") || "home"; } catch (e) {}
   showSec(sec);
   loadSeller();
   if (!$("aiLog").children.length) aiSay(t("aiHello"), null, false);
@@ -1176,7 +1278,7 @@ async function loadSeller() {
   sellerData = { contacts: S.contacts || [], contactsAI: S.contactsAI || null, name: pick(p, "name") || S.id, taps, allowed: S.allowed || {}, unread: S.unread || {}, investors: S.investors || [], leads: S.leads || [], aiLeads: S.aiLeads || null, pro: !!S.pro, demo: !!S.demo, coach: S.coach || null, subAsked: !!S.subAsked,
                  products: Object.values(S.products || {}), station: S.station || "", metrics: S.metrics || null };
   if (openCard) sellerData.unread[openCard] = 0;
-  renderPeople(); drawCoach();
+  renderPeople(); drawCoach(); renderHome(S); renderInsights(S);
 }
 let openCard = null;
 function renderPeople() { renderPeopleOld(); renderContacts(); const nb = $("navBadge"); if (nb) { const n = (sellerData.investors || []).reduce((a, x) => a + (x.unread || 0), 0); nb.innerHTML = n ? `<span class="badge">${n}</span>` : ""; } }
@@ -1185,7 +1287,7 @@ function renderPeopleOld() {
   const total = invs.reduce((a, x) => a + (x.unread || 0), 0);
   if ($("buyersTitle")) $("buyersTitle").textContent = A2("Your buyers", "مشتروك");
   $("msgBadge").innerHTML = total ? `<span class="badge">${total}</span>` : "";
-  const nb = $("sNewMsgs"); if (nb) { nb.classList.toggle("hidden", !total); nb.textContent = "💬 " + (lang === "ar" ? `لديك ${total} رسالة جديدة من المستثمرين — اضغط للرد` : `You have ${total} new message${total > 1 ? "s" : ""} from investors — tap to reply`); }
+  const nb = $("sNewMsgs"); if (nb) { nb.classList.toggle("hidden", !total); nb.textContent = "💬 " + (lang === "ar" ? `لديك ${total} رسالة جديدة من العملاء — اضغط للرد` : `You have ${total} new message${total > 1 ? "s" : ""} from customers — tap to reply`); }
   $("sPeople").parentNode.appendChild($("sThread"));          // keep the chat box safe while the list is redrawn
   const byRef = Object.fromEntries(invs.map(x => [x.ref, x])), aiBy = Object.fromEntries(ai.map(x => [x.ref, x]));
   // ranking: the AI fit (if run) + what the station saw (return visits, messages, how recent)
@@ -1306,6 +1408,7 @@ function renderSellerProducts(products) {
       <div class="pcImg">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="" loading="lazy">` : `<span>📦</span>`}
         <button class="pcDel" aria-label="Delete ${esc(pick(pr, "name"))}" title="Delete" onclick="if(confirm('Delete this product?'))delProduct('${esc(key)}')">🗑️</button></div>
       <b>${esc(pick(pr, "name"))}</b>
+      <small class="pcStat">📲 ${Object.values(((sellerHome && sellerHome.views) || {})[key] || {}).reduce((a, n) => a + (+n || 0), 0)} · 💬 ${+(((sellerHome && sellerHome.qCounts) || {})[key]) || 0}</small>
       <button class="pcTag" onclick="writeTag('${esc(key)}')">📲 Write NFC tag</button></div>`).join("");
   $("sProductList").innerHTML = html ? `<div class="pgrid">${html}</div>` : `<div class="empty"><span>📦</span><p>No products yet</p></div>`;
 }
@@ -1447,7 +1550,7 @@ function drawTapLink(st) {
   const link = location.origin + location.pathname + "?stall=" + st, A3 = (en, ar) => lang === "ar" ? ar : en;
   const q = window.qrcode ? (() => { const x = qrcode(0, "M"); x.addData(link); x.make(); return x.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); })() : "";
   box.innerHTML = `<div class="invcard"><b>📷 ${A3("Your stall’s QR code", "رمز QR لكشكك")}</b>
-    <p style="margin:6px 0;font-size:14px">${A3("Your station already shows this QR code on its screen. Investors scan it and your stall opens with “Save this stall”. You can also print it for your table.", "جهازك يعرض هذا الرمز على شاشته. يمسحه المستثمرون فيفتح كشكك مع «احفظ هذا الكشك». ويمكنك طباعته لطاولتك.")}</p>
+    <p style="margin:6px 0;font-size:14px">${A3("Your station already shows this QR code on its screen. Customers scan it and your shop page opens. You can also print it for your table.", "جهازك يعرض هذا الرمز على شاشته. يمسحه المستثمرون فيفتح كشكك مع «احفظ هذا الكشك». ويمكنك طباعته لطاولتك.")}</p>
     <div id="qrPrint" class="qrsign"><div class="qrbox">${q}</div><b>${esc(pick(sellerHome && sellerHome.profile || {}, "name") || "")}</b><span>${A3("Scan to save this stall", "امسح لحفظ هذا الكشك")}</span><small>Wasla</small></div>
     <div class="row"><button class="light" onclick="printQR()">🖨️ ${A3("Print the QR sign", "اطبع لافتة QR")}</button></div>
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">📲 ${A3("Optional: one-second phone tap (NFC sticker)", "اختياري: لمس الهاتف (ملصق NFC)")}</summary>
@@ -1502,7 +1605,7 @@ async function pairStation() {                 // the seller types the station I
     document.querySelector('#sHome [data-sec="profile"]').insertAdjacentHTML("beforebegin", `<div id="welcomeBox" class="box" style="border:2px solid #2f6b3a;background:#EEF7EF;text-align:center">
       <p style="font-size:44px;margin:0">✅</p><h2 style="margin:4px 0;border:0">${tt("Your station is connected!", "تم ربط جهازك!")}</h2>
       <p style="font-size:18px;margin:4px 0">📟 <b>${esc(st)}</b></p>
-      <p style="margin:6px 0">${tt("It now shows your shop and products. Investors can scan it and contact you.", "يعرض الآن متجرك ومنتجاتك. يمكن للمستثمرين مسحه والتواصل معك.")}</p>
+      <p style="margin:6px 0">${tt("It now shows your shop and products. Customers can scan it and contact you.", "يعرض الآن متجرك ومنتجاتك. يمكن للمستثمرين مسحه والتواصل معك.")}</p>
       <button onclick="showSec('products');$('welcomeBox').remove()" style="margin-top:6px">📦 ${tt("Next: add your products", "التالي: أضف منتجاتك")}</button></div>`);
     window.scrollTo({ top: 0, behavior: "smooth" }); toast("✅ " + tt("Station connected", "تم ربط الجهاز")); }
   catch (e) { $("stMsg").textContent = e.code === "fraud" ? tt("🚨 Fraud detected: this station belongs to another seller. This attempt has been reported to Wasla.", "🚨 تم اكتشاف احتيال: هذا الجهاز يخص بائعًا آخر. تم إبلاغ وصلة بهذه المحاولة.") : e.code === "banned" ? tt("🚫 This account has been blocked by Wasla.", "🚫 تم حظر هذا الحساب من قبل وصلة.") : e.code === "invalidstation" ? tt("❌ Not a valid station code. Check the ID on the back of your Wasla station (e.g. ST482913).", "❌ رمز جهاز غير صالح. تحقق من الرقم على ظهر جهاز وصلة (مثل ST482913).") : e.code === "blocked" ? tt("⛔ This station is blocked. Please contact Wasla.", "⛔ هذا الجهاز محظور. يرجى التواصل مع وصلة.") : e.code === "nocode" ? t("errStation") : e.code === "stationtaken" ? tt("This station is already connected to another seller.", "هذا الجهاز مرتبط ببائع آخر.") : errText(e); }
@@ -2439,7 +2542,82 @@ async function sendDraft(id) {
   try { await api("inv.contact", { seller: id, text }, tok()); AG.sent[id] = text; saveAG(); drawAgent(); invOpen = id; drawInbox(); startPolling(invThreads, 5000); } catch (e) { alert(errText(e)); }
 }
 function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be cleared.", "بدء تحليل جديد؟ سيُمسح الحالي."))) return; AG = { step: 0, picked: INV.sellers.slice(0, 6).map(s => s.id), results: {}, notes: {}, logs: {}, sent: {} }; saveAG(); drawStalls(); drawAgent(); }
-// ================= SELLER MENU: Profile / Products / Investors =================
+
+// ================= HOME + STATS (real numbers: NFC taps, AI questions, customers) =================
+function wStats(S) {
+  const today = uaeNow().slice(0, 10), views = S.views || {}, q = S.qCounts || {}, prods = S.products || {};
+  const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(today, -i));
+  const tapsOn = d => Object.values(views).reduce((a, v) => a + ((v && v[d]) || 0), 0);
+  const cts = S.contacts || [];
+  const ctsOn = d => cts.filter(c => String(c.time).slice(0, 10) === d).length;
+  const per = Object.entries(prods).map(([k, p]) => ({ key: k, name: pick(p, "name"), photo: p.photo, taps: Object.values(views[k] || {}).reduce((a, n) => a + (+n || 0), 0), qs: +q[k] || 0 }));
+  return { today, days, week: days.map(d => ({ d, taps: tapsOn(d), cts: ctsOn(d) })), tapsToday: tapsOn(today), tapsWeek: days.reduce((a, d) => a + tapsOn(d), 0),
+           qsAll: Object.values(q).reduce((a, n) => a + (+n || 0), 0), ctsWeek: cts.filter(c => String(c.time).slice(0, 10) >= days[0]).length, cts, per };
+}
+const dayShort = d => new Date(d + "T12:00:00Z").toLocaleDateString(lang === "ar" ? "ar-AE" : "en-GB", { weekday: "short", timeZone: "UTC" });
+function barsHtml(week, key, cls) {
+  const max = Math.max(1, ...week.map(w => w[key]));
+  return `<div class="wbars ${cls || ""}">${week.map((w, i) => `<div class="wbar${i === week.length - 1 ? " now" : ""}"><em>${w[key] || ""}</em><i style="height:${Math.max(4, Math.round(w[key] / max * 100))}%"></i><span>${esc(dayShort(w.d))}</span></div>`).join("")}</div>`;
+}
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+function ago(t) {
+  const m = Math.round((Date.parse(uaeNow() + "Z") - Date.parse(String(t).slice(0, 19) + "Z")) / 60000);
+  if (!(m >= 0)) return ""; if (m < 1) return tt("now", "الآن"); if (m < 60) return tt(m + " min ago", "قبل " + m + " د");
+  const h = Math.round(m / 60); if (h < 24) return tt(h + " h ago", "قبل " + h + " س"); const d = Math.round(h / 24); return tt(d + " d ago", "قبل " + d + " يوم");
+}
+function renderHome(S) {
+  const el = $("homeSec"); if (!el || !S) return;
+  const W = wStats(S), p = S.profile || {}, name = pick(p, "name") || S.id, h = +uaeNow().slice(11, 13);
+  const hello = h < 12 ? tt("Good morning", "صباح الخير") : h < 18 ? tt("Good afternoon", "مساء الخير") : tt("Good evening", "مساء الخير");
+  const date = new Date().toLocaleDateString(lang === "ar" ? "ar-AE" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dubai" });
+  const steps = [[!!(p.nameEn || p.nameAr), tt("Create your shop profile", "أنشئ ملف متجرك"), "profile"],
+                 [W.per.length > 0, tt("Add your first product", "أضف أول منتج"), "products"],
+                 [!!S.station, tt("Connect your station", "اربط جهازك"), "station"]];
+  const done = steps.filter(x => x[0]).length;
+  const top = W.per.slice().sort((a, b) => (b.taps + b.qs) - (a.taps + a.qs)).slice(0, 3);
+  const latest = W.cts.slice().sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 3);
+  const kpi = (ic, v, l, go) => `<button type="button" class="kpi" onclick="showSec('${go}')"><span class="kIc">${ic}</span><b class="kNum">${v}</b><small>${l}</small></button>`;
+  el.innerHTML = `<div class="hHello"><small>${esc(date)}</small><h2>${hello}, ${esc(name)} 👋</h2></div>
+    ${done < 3 ? `<div class="hCard setup"><div class="hHead"><b>${tt("Set up your shop", "جهّز متجرك")}</b><span>${done} / 3</span></div>
+      <div class="prog"><i style="width:${Math.round(done / 3 * 100)}%"></i></div>
+      ${steps.map(x => `<button type="button" class="stepRow${x[0] ? " done" : ""}" onclick="showSec('${x[2]}')"><span class="ck">${x[0] ? "✓" : ""}</span>${x[1]}<span class="chev">›</span></button>`).join("")}</div>` : ""}
+    <div class="kpis">
+      ${kpi("📲", W.tapsToday, tt("NFC taps today", "لمسات NFC اليوم"), "station")}
+      ${kpi("💬", W.qsAll, tt("AI questions", "أسئلة للذكاء الاصطناعي"), "station")}
+      ${kpi("👥", W.ctsWeek, tt("New customers · 7 days", "عملاء جدد · 7 أيام"), "investors")}
+      ${kpi("📦", W.per.length, tt("Products", "المنتجات"), "products")}
+    </div>
+    <div class="hCard"><div class="hHead"><b>${tt("NFC taps this week", "لمسات NFC هذا الأسبوع")}</b><span>${W.tapsWeek}</span></div>${barsHtml(W.week, "taps")}</div>
+    <div class="qa">
+      <button type="button" onclick="showSec('products');setTimeout(openAddProduct,150)"><span>➕</span>${tt("Add product", "أضف منتجاً")}</button>
+      <button type="button" onclick="showSec('products')"><span>📲</span>${tt("NFC tags", "ملصقات NFC")}</button>
+      <button type="button" onclick="copyText(tagLink(session.id))"><span>🔗</span>${tt("Share shop", "شارك المتجر")}</button>
+      <button type="button" onclick="showSec('station')"><span>📟</span>${tt("Station", "الجهاز")}</button>
+    </div>
+    ${top.length ? `<div class="hCard"><div class="hHead"><b>${tt("Top products", "أفضل المنتجات")}</b><button type="button" class="link" onclick="showSec('station')">${tt("See stats", "الإحصائيات")}</button></div>
+      ${top.map(x => `<div class="lrow">${x.photo ? `<img src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<span class="av">📦</span>`}<div class="lt"><b>${esc(x.name)}</b><small>📲 ${x.taps} ${tt("taps", "لمسة")} · 💬 ${x.qs} ${tt("questions", "سؤال")}</small></div></div>`).join("")}</div>` : ""}
+    <div class="hCard"><div class="hHead"><b>${tt("Latest customers", "آخر العملاء")}</b>${latest.length ? `<button type="button" class="link" onclick="showSec('investors')">${tt("See all", "عرض الكل")}</button>` : ""}</div>
+      ${latest.length ? latest.map(c => `<button type="button" class="lrow" onclick="OPEN_C='${esc(c.id)}';showSec('investors');renderContacts()"><span class="av">${esc(initials(c.name))}</span><div class="lt"><b>${esc(c.name)}</b><small>${esc(c.product ? "📲 " + c.product : (c.company || ""))}</small></div><small class="when">${esc(ago(c.time))}</small></button>`).join("")
+        : `<p class="muted" style="margin:4px 0 0">${tt("When a customer taps your NFC tag or scans the kiosk QR and says hi, they show up here.", "عندما يلمس عميل ملصق NFC أو يمسح رمز الجهاز ويقول مرحباً، يظهر هنا.")}</p>`}</div>`;
+}
+function renderInsights(S) {
+  const el = $("sInsights"); if (!el || !S) return;
+  const W = wStats(S), ranked = W.per.slice().sort((a, b) => (b.taps + b.qs) - (a.taps + a.qs));
+  const maxT = Math.max(1, ...ranked.map(x => x.taps)), maxQ = Math.max(1, ...ranked.map(x => x.qs));
+  const M = S.metrics, sensorOn = M && (M.week || []).some(d => d.near || d.stops);
+  if ($("sMetrics")) $("sMetrics").classList.toggle("hidden", !sensorOn);
+  el.innerHTML = `<div class="kpis three">
+      <div class="kpi"><span class="kIc">📲</span><b class="kNum">${W.tapsWeek}</b><small>${tt("NFC taps · 7 days", "لمسات · 7 أيام")}</small></div>
+      <div class="kpi"><span class="kIc">💬</span><b class="kNum">${W.qsAll}</b><small>${tt("AI questions", "أسئلة")}</small></div>
+      <div class="kpi"><span class="kIc">👥</span><b class="kNum">${W.ctsWeek}</b><small>${tt("Customers · 7 days", "عملاء · 7 أيام")}</small></div></div>
+    <div class="hCard flat"><div class="hHead"><b>${tt("NFC taps", "لمسات NFC")}</b><span>${tt("last 7 days", "آخر 7 أيام")}</span></div>${barsHtml(W.week, "taps")}</div>
+    <div class="hCard flat"><div class="hHead"><b>${tt("New customers", "عملاء جدد")}</b><span>${tt("last 7 days", "آخر 7 أيام")}</span></div>${barsHtml(W.week, "cts", "alt")}</div>
+    ${ranked.length ? `<div class="hCard flat"><div class="hHead"><b>${tt("By product", "حسب المنتج")}</b><span>📲 ${tt("taps", "لمسات")} · 💬 ${tt("questions", "أسئلة")}</span></div>
+      ${ranked.map(x => `<div class="prow"><div class="prT"><b>${esc(x.name)}</b><button type="button" class="link" onclick="showQuestions('${esc(x.key)}')">${tt("Questions", "الأسئلة")} ›</button></div>
+        <div class="hb"><i style="width:${Math.round(x.taps / maxT * 100)}%"></i><em>📲 ${x.taps}</em></div>
+        <div class="hb q"><i style="width:${Math.round(x.qs / maxQ * 100)}%"></i><em>💬 ${x.qs}</em></div></div>`).join("")}</div>` : ""}`;
+}
+// ================= SELLER MENU =================
 function countUp(root) {      // numbers on the station tab roll up from 0
   if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   root.querySelectorAll('[data-sec="station"] .stat b').forEach(el => {
@@ -2460,13 +2638,13 @@ function setAuth(m) {        // show the log in card or the sign up card
   const f = $(m === "up" ? "rUser" : "sId"); if (f && matchMedia("(min-width:700px)").matches) f.focus();
 }
 function showSec(name) {
-  if (!["profile", "products", "investors", "station"].includes(name)) name = "profile";
+  if (!["home", "profile", "products", "investors", "station"].includes(name)) name = "home";
   document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station))));
   if (name !== "station" && $("stationAsk")) $("stationAsk").classList.add("hidden");
   if ($("whoSwitch")) $("whoSwitch").style.display = "none";
   const h = $("sHome"); if (h && !h.classList.contains("hidden") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".snav")) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - (document.body.classList.contains("in") ? 72 : 10), behavior: "smooth" });
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
-  const T = { profile: ["Profile", "الملف"], products: ["Products", "المنتجات"], investors: ["Contacts", "جهات الاتصال"], station: ["Station", "الجهاز"] }[name];
+  const T = { home: ["Home", "الرئيسية"], profile: ["Profile", "الملف"], products: ["Products", "المنتجات"], investors: ["Customers", "العملاء"], station: ["Stats", "الإحصائيات"] }[name];
   if ($("appTitle")) $("appTitle").textContent = lang === "ar" ? T[1] : T[0];
   document.querySelectorAll("#sHome [data-sec]").forEach(e => { if (!e.classList.contains("hidden")) { e.classList.remove("secIn"); void e.offsetWidth; e.classList.add("secIn"); } });
   if (name === "station") setTimeout(() => countUp($("sHome")), 60);
@@ -2552,7 +2730,7 @@ function myDetails() { try { return JSON.parse(localStorage.getItem("waslaMe") |
 function contactTemplates(x, productName, me) {
   me = me || { name: "", company: "", email: "" };
   const seller = x.name || x.shop || "", day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  const who = me.name || "an investor", from = me.company ? ` from ${me.company}` : "", what = productName || "your products";
+  const who = me.name || "a customer", from = me.company ? ` from ${me.company}` : "", what = productName || "your products";
   const subject = `Hi from ${who}${me.company ? " (" + me.company + ")" : ""} - we met at your stall`;
   const body = `Hello ${seller},\n\nI'm ${who}${from}. We met at your stall on ${day}, and I'm interested in ${what}. I'd like to talk about buying, partnering or investing.\n\nMy details:\nName: ${who}\n${me.company ? "Company: " + me.company + "\n" : ""}Email: ${me.email || "-"}\n\nBest regards,\n${who}\n\n-- Sent with Wasla${x.station ? " (station " + x.station + ")" : ""}`;
   const wa = `Hello ${seller}, I'm ${who}${from}. We met at your stall on ${day} and I'm interested in ${what}. My email: ${me.email || "-"}. (Sent with Wasla)`;
@@ -2608,7 +2786,7 @@ async function openSellerLink() {
     const x = await api("seller.page", { seller: QS.get("seller") }), nm = lang === "ar" && x.nameAr ? x.nameAr : x.name, inv = session?.type === "investor";
    
     lp.innerHTML = scanTop(x, nm) + `<div class="box"><div class="row" style="flex-wrap:wrap;gap:8px">
-        ${inv ? `<a class="btnlink" href="${esc(location.pathname)}" onclick="try{localStorage.setItem('openChat','${esc(x.seller)}')}catch(e){}">💬 ${tt("Message this seller", "راسل هذا البائع")}</a>` : `<a class="btnlink" href="${esc(location.pathname)}">💼 ${tt("Sign in as investor", "دخول المستثمر")}</a>`}
+        ${inv ? `<a class="btnlink" href="${esc(location.pathname)}" onclick="try{localStorage.setItem('openChat','${esc(x.seller)}')}catch(e){}">💬 ${tt("Message this seller", "راسل هذا البائع")}</a>` : `""`}
         <button class="light" style="margin:0" onclick="copyText(location.href)">🔗 ${tt("Copy link", "انسخ الرابط")}</button></div></div>
       ${contactButtons(x)}
       ${pageMedia(x).trim() ? `<div class="box spage">${pageMedia(x)}</div>` : ""}`;
@@ -2673,21 +2851,22 @@ function renderContacts() {
   const list = (d.contacts || []).slice().sort((a, b) => String(b.time).localeCompare(String(a.time)));
   const when = t => String(t || "").replace("T", " ").slice(0, 16);
   const how = c => c.verified ? tt("Scanned your station", "مسح جهازك") : c.source === "product" ? tt("Tapped a product", "لمس منتجاً") + (c.product ? ": " + c.product : "") : c.source === "card" ? tt("Business card", "بطاقة عمل") : c.source === "hand" ? tt("Added by you", "أضفته أنت") : tt("From your link", "من رابطك");
-  el.innerHTML = list.length ? list.map(c => { const on = OPEN_C === c.id; return `<div class="invcard" style="cursor:pointer;padding:12px 14px" onclick="OPEN_C=${on ? "null" : `'${esc(c.id)}'`};renderContacts()">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div><b style="font-size:17px">${esc(c.name)}</b><br><small class="muted">${esc(when(c.time))}</small></div>
-        <span aria-hidden="true" style="font-size:18px">${on ? "▲" : "▼"}</span></div>
-      ${on ? `<div style="margin-top:10px;border-top:1px solid #eee;padding-top:10px;line-height:1.9" onclick="event.stopPropagation()">
-        <div>🏢 <b>${tt("Company", "الشركة")}:</b> ${esc(c.company || "–")}</div>
-        ${c.role ? `<div>👔 <b>${tt("Role", "المنصب")}:</b> ${esc(c.role)}</div>` : ""}
-        ${c.email ? `<div>✉️ <b>${tt("Email", "البريد")}:</b> <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ""}
-        ${c.phone ? `<div>📞 <b>${tt("Phone", "الهاتف")}:</b> <a href="tel:+${esc(c.phone)}">+${esc(c.phone)}</a></div>` : ""}
-        <div>📍 <b>${tt("How", "الطريقة")}:</b> ${esc(how(c))}</div>
+  el.innerHTML = list.length ? `<input class="csearch" id="cSearch" placeholder="🔍 ${tt("Search customers", "ابحث عن عميل")}" oninput="filterContacts(this.value)">` + list.map(c => { const on = OPEN_C === c.id; return `<div class="crow${on ? " on" : ""}" data-n="${esc(String((c.name || "") + " " + (c.company || "") + " " + (c.email || "")).toLowerCase())}">
+      <button type="button" class="crHead" onclick="OPEN_C=${on ? "null" : `'${esc(c.id)}'`};renderContacts()">
+        <span class="av">${esc(initials(c.name))}</span>
+        <span class="lt"><b>${esc(c.name)}</b><small>${esc(how(c))}</small></span>
+        <small class="when">${esc(ago(c.time))}</small><span class="chev">${on ? "⌃" : "›"}</span></button>
+      ${on ? `<div class="crBody">
+        ${c.company ? `<div>🏢 ${esc(c.company)}${c.role ? " · " + esc(c.role) : ""}</div>` : ""}
+        ${c.email ? `<div>✉️ <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ""}
+        ${c.phone ? `<div>📞 <a href="tel:+${esc(c.phone)}">+${esc(c.phone)}</a></div>` : ""}
+        <div class="muted">🕒 ${esc(when(c.time))}</div>
         ${c.note ? `<div>📝 ${esc(c.note)}</div>` : ""}
-        ${c.email ? `<div class="row" style="margin-top:8px"><a class="btnlink" href="mailto:${esc(c.email)}">✉️ ${tt("Reply by email", "رد بالبريد")}</a></div>` : ""}
+        <div class="row" style="margin-top:10px">${c.email ? `<a class="btnlink" href="mailto:${esc(c.email)}">✉️ ${tt("Email", "بريد")}</a>` : ""}${c.phone ? `<a class="btnlink wa" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}</div>
       </div>` : ""}
-    </div>`; }).join("") : `<p class="muted">${tt("No investors yet. When someone sends you an email from Wasla, they show here.", "لا يوجد مستثمرون بعد. عندما يرسل لك أحد بريداً من وصلة، يظهر هنا.")}</p>`;
+    </div>`; }).join("") : `<div class="empty"><span>👋</span><p>${tt("No customers yet. When a customer taps your NFC tag or scans the kiosk QR and says hi, they show up here.", "لا يوجد عملاء بعد. عندما يلمس عميل ملصق NFC أو يمسح رمز الجهاز ويقول مرحباً، يظهر هنا.")}</p></div>`;
 }
+function filterContacts(q) { q = String(q || "").toLowerCase().trim(); document.querySelectorAll("#sContacts .crow").forEach(r => r.style.display = !q || r.dataset.n.includes(q) ? "" : "none"); }
 async function rankContacts() {
   if (!proOnly()) return; if (!(sellerData.contacts || []).length) return toast(tt("No contacts yet.", "لا توجد جهات اتصال بعد."));
   toast("⏳ " + tt("The AI is reading your contacts…", "الذكاء الاصطناعي يقرأ جهات اتصالك…"));
@@ -2731,7 +2910,7 @@ try {
   if (session && !session.token) { session = null; localStorage.removeItem("session"); }   // old login from the previous version
   if (session && /^demo-/.test(String(session.id || ""))) { session = null; localStorage.removeItem("session"); }   // the old demo seller: gone
   if (session && !["seller", "inv"].includes(session.type)) { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
-  if (session?.type === "inv" || QS.has("investor") || QS.get("band")) setTimeout(() => showWho("investor"), 0);
+  if (false) setTimeout(() => showWho("investor"), 0);
   if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} } }
   else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
   if (QS.get("shop")) openTagPage();
