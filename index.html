@@ -677,7 +677,6 @@
   <!-- ================= SCAN PAGE (investor, no account) ================= -->
   <section id="leadPage" class="hidden"></section>
 
-  <div class="whoSwitch hidden" id="whoSwitch"><button type="button" id="wsSeller" class="on" onclick="showWho('seller')">🏪 I'm a seller</button><button type="button" id="wsInv" onclick="showWho('investor')">💼 I'm an investor</button></div>
 
   <!-- ================= INVESTOR: saved shops from the wristband ================= -->
   <section id="investor" class="hidden"><div id="ivBox"></div></section>
@@ -2997,9 +2996,10 @@ function editProf(field) {
 // ================= INVESTOR: sign up with the wristband ID, then see every shop the wristband saved =================
 let IV = null, ivMode = "signin";
 function showWho(w) {
+  w = "seller";                                   // investor screens were removed
   const inv = w === "investor";
   $("investor").classList.toggle("hidden", !inv); $("seller").classList.toggle("hidden", inv);
-  $("wsInv").classList.toggle("on", inv); $("wsSeller").classList.toggle("on", !inv);
+  if ($("wsInv")) $("wsInv").classList.toggle("on", inv); if ($("wsSeller")) $("wsSeller").classList.toggle("on", !inv);
   if (inv) { if (session?.type === "inv") ivLoad(); else { if (QS.get("band")) ivMode = "register"; ivDrawLogin(); } }
 }
 function ivDrawLogin() {
