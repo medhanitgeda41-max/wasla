@@ -180,6 +180,14 @@ A["s.login"] = async (env, b) => {
   return { token: await makeToken(env, "s", id, 30), id };
 };
 A["s.register"] = async (env, b) => {
+  if (b.username !== undefined) {                       // the simple sign-up: username + password
+    const id = ID(b.username), pass = String(b.password || "");
+    if (id.length < 3 || !/^[a-z0-9]/.test(id)) throw bad("username");
+    if (pass.length < 8) throw bad("passShort");
+    if (await fb(env, `sellers/${id}/passHash`)) throw new ApiError(409, "exists");
+    await fbMulti(env, { [`sellers/${id}/passHash`]: await makeHash(id + pass) });
+    return { token: await makeToken(env, "s", id, 30), id };
+  }
   const email = String(b.email || "").trim().toLowerCase(), pass = String(b.password || ""), name = str(b.name, 80);   // the station is connected later, with its pair code
   if (!validEmail(email)) throw bad("email");
   if (pass.length < 8) throw bad("passShort");
@@ -219,6 +227,8 @@ A["s.home"] = async (env, b, req) => {
            profile: await safe("profile", () => cleanProfile(S.profile && typeof S.profile === "object" ? S.profile : {}), cleanProfile({})),
            investors: [], leads: [], aiLeads: null, products: prods,
            qCounts: await safe("qcounts", async () => (await fb(env, `prodQn/${id}`)) || {}, {}),
+           views: await safe("views", async () => { const v = (await fb(env, `prodViews/${id}`)) || {}, from = new Date(Date.parse(uaeNow().slice(0, 10) + "T12:00:00Z") - 6 * 864e5).toISOString().slice(0, 10);
+             return Object.fromEntries(Object.entries(v).map(([k, d]) => [k, Object.fromEntries(Object.entries(d || {}).filter(([day]) => day >= from))])); }, {}),   // NFC tag taps per product, last 7 days
            fans: await safe("fans", () => Object.keys(S.fans || {}).length, 0),
            taps: await safe("taps", () => tapsOf(S).map(x => ({ card: ref(x.card), time: x.time })), []), allowed: {}, unread: {},
            metrics: await safe("metrics", () => metricsOf(S), null),
@@ -383,15 +393,18 @@ A["v.hear"] = async (env, b, req) => {
 // ================= VOICE SET-UP: the seller just talks; the AI fills the profile and adds the products =================
 const VOICE_LANG = { en: "English", ar: "Arabic (Gulf, simple)", hi: "Hindi" };
 const VOICE_AGENT = `You are Wasla's friendly voice assistant. You help a small seller at UAE festivals and markets set up their Wasla page just by talking.
-You speak like a kind, patient person: short sentences, ONE question at a time, max 2 sentences per reply. Reply ONLY in {LANG}.
-Your job, in this order:
-A) Their shop: shop name, what they sell, their family story, how they make or produce their products, where they are based, and their WhatsApp number (ask, but it is optional).
-   For where they are based: ask them to SAY their town or area, or tap the "Share my location" button (set ask_location true). Never ask them to type it.
+Be short and warm: ONE question at a time, max 2 short sentences. Reply ONLY in {LANG}.
+Ask ONLY these important things, in this order, and skip any you already have:
+1) Shop name and what they sell (one question).
+2) Where they are based: they SAY their town or area, or tap the "Share my location" button (set ask_location true). Never ask them to type it.
    If their message starts with "[GPS]" it is their location from the phone: use it for placeEn/placeAr.
-B) Ask them for a photo of their shop or stall (ask_photo "shop").
-C) Their products, one at a time. When they want to add a product (e.g. "add a product for me"), ask them to TYPE the product name in the box (set ask_text "product_name"); the name is always typed, never guessed from speech.
-   A message starting with "[TYPED NAME]" is the exact product name: use it exactly as nameEn (and translate it for nameAr). Then ask by voice for: price in AED, size or weight, and a short description (what it is, how it is made, what makes it special). When ONE product is complete, put it in "product" and ask for its photo (ask_photo "product"). Then ask if there is another product.
-D) When they have no more products, thank them warmly and set done true.
+3) Their WhatsApp number.
+4) A photo of their shop (ask_photo "shop").
+5) Products: ask them to TYPE the product name in the box (set ask_text "product_name"). A message starting with "[TYPED NAME]" is the exact product name: use it exactly as nameEn (translate for nameAr).
+   Then ask only the price. When you have name and price, put the product in "product" (write a short descEn/descAr from what you know) and ask for its photo (ask_photo "product").
+   Then ask: "Another product?" If yes, ask for the name again (ask_text "product_name"). If they also want to add a product at any time, do the same.
+6) When they have no more products, say their page is ready and set done true.
+Do NOT ask about family story, how they make products, size, or anything else. If they tell you such things anyway, save them (story/about).
 Use what they already told you; never ask again for something you already have (see CURRENT PROFILE and PRODUCTS). If they answer in another language, still understand it.
 Fill "profile" ONLY with new or corrected information from their LAST message. The page is shown in ENGLISH: always fill the English fields (translate if they spoke Arabic or Hindi), and also give the Arabic version. about = 1-2 sentences on what they sell; story = their family story and how they produce, in their words, cleaned up.
 Answer ONLY with JSON:
@@ -593,7 +606,7 @@ A["inv.home"] = async (env, b, req) => {
   const sellers = (await Promise.all(ids.map(async id => { const S = await fb(env, `sellers/${id}`); if (!S) return null;
     const f = sellerFacts(id, S); return { id, name: f.name, nameAr: f.nameAr || "", place: f.place, photo: f.photo, products: f.products.length, saves: f.stall.wristbandSavesTotal, week: f.stall.last7days, tappedAt: saved[id], website: !!f.website, chat: !!(card.allow || {})[id], ...sellerContact(S) }; }))).filter(Boolean);
   const prof = cleanInvestor(card.investor);
-  return { code, demo: !!card.demo, email: card.email || "", profile: prof, needsSetup: !prof.name, username: card.username || prof.name || "", sellers };
+  return { code, demo: !!card.demo, email: card.email || "", profile: prof, needsSetup: false, bands: Object.keys(card.bands || {}), username: card.username || prof.name || "", sellers };
 };
 A["inv.profile"] = async (env, b, req) => {           // creates (or updates) the investor account on the wristband
   const code = await who(env, req, "v"), p = cleanInvestor(b.profile);
@@ -770,11 +783,12 @@ async function productAnswer(env, b, screen) {
   const allProducts = Object.values(S.products || {}).map(cleanProduct).slice(0, 15).map(x => ({ name: x.nameEn || x.nameAr, type: x.type, price_aed: x.price || "", description: x.descEn || x.descAr }));
   const facts = { seller: sp.nameEn || sp.nameAr || sid, place: sp.placeEn || sp.placeAr, about: sp.aboutEn || sp.aboutAr, story: str(sp.storyEn || sp.storyAr, 500), products: allProducts,
     ...(view ? { product_in_focus: { name: view.name, kind: view.type, description: view.desc, price_aed: view.price || "ask the seller", size: view.size } } : {}) };
-  const system = `You are Wasla, a smart AI sales assistant on a station at a seller's stall at a festival, market or event in the UAE. Visitors and investors ask you questions on the station.
+  const system = `${screen ? "You are Wasla, a smart AI sales assistant on a station at a seller's stall at a festival, market or event in the UAE. Visitors and investors ask you questions on the station." : "You are Wasla, the friendly AI assistant of this seller. A buyer or investor tapped the NFC sticker on one of the seller's products and opened the seller's page on their phone. They ask you about the seller, the products the seller has now, and the market."}
 Answer ANY question they ask, like a normal helpful AI: general knowledge, business and investment, MARKET OPPORTUNITIES (demand, buyers, export, trends, pricing in the UAE and GCC), how things are made, culture and heritage, the UAE, anything.
 ${view ? `They are looking at "${view.name}" right now: when the question is about "it" or "this", it means that product.` : ""}
 When the question is about this seller or their products, use the SELLER FACTS. Never invent facts about this seller (prices, stock, awards, certificates, delivery): say "ask the seller" instead.
-If they seem interested in buying or investing, end with a short tip to press CONNECT WITH SELLER.
+If they seem interested in buying or investing, end with a short tip to ${screen ? "press CONNECT WITH SELLER" : "tap WhatsApp, Call or Email at the top of the page"}.
+The products listed in SELLER FACTS are the products the seller has in stock now.
 Answer in ${lang}, in ${screen ? "2-4 short sentences, at most 380 characters, plain text only (no emoji, no lists, no markdown)" : "2-6 short sentences"}.
 SELLER FACTS: ${JSON.stringify(facts)}`;
   const messages = [{ role: "system", content: system }, ...hist, { role: "user", content: q }];
@@ -1164,27 +1178,39 @@ A["inv.save"] = async (env, b, req) => {            // "Save this stall" from th
   const seller = ID(await fb(env, `stations/${st}/seller`)); if (!seller) throw new ApiError(404, "nostall");
   return await recordTap(env, card, seller, st, uaeNow());
 };
-// investor accounts with email + password (no wristband needed). Each account gets its own hidden id, like a wristband code.
+// investor accounts: username + password, linked to the Wasla wristband (its ID shows on the station when tapped)
+const UKEY = u => String(u || "").trim().toLowerCase().replace(/[.#$\[\]\/\s]/g, "_");
+async function linkBand(env, code, band) {               // a wristband joins an account: what it saved before comes along
+  if (band.length < 6) throw bad("band");
+  const owner = await fb(env, `bandOf/${band}`);
+  if ((owner && owner !== code) || (band !== code && await fb(env, `cards/${band}/passHash`))) throw new ApiError(409, "bandtaken");
+  const old = (band !== code && await fb(env, `cards/${band}/saved`)) || {}, ups = { [`bandOf/${band}`]: code, [`cards/${code}/bands/${band}`]: uaeNow() };
+  for (const [sid, t] of Object.entries(old)) { ups[`cards/${code}/saved/${sid}`] = t; ups[`sellers/${sid}/fans/${code}`] = t; }
+  await fbMulti(env, ups);
+}
 A["inv.register"] = async (env, b) => {
-  const email = String(b.email || "").trim().toLowerCase(), pass = String(b.password || ""), user = String(b.username || "").trim().replace(/\s+/g, " ");
-  if (!validEmail(email)) throw bad("email");
+  const user = String(b.username || "").trim(), pass = String(b.password || ""), band = CARD(b.band), uk = UKEY(user);
   if (!/^[\p{L}\p{N}_. -]{3,24}$/u.test(user)) throw bad("username");
   if (pass.length < 8) throw bad("passShort");
-  const uk = user.toLowerCase().replace(/[.#$\[\]\/]/g, "_");
   if (await fb(env, `invUsers/${uk}`)) throw new ApiError(409, "usertaken");
-  const l = await getLock(env, "ireg_" + emailKey(email));
-  if (await fb(env, `invEmails/${emailKey(email)}`)) { await failed(env, "ireg_" + emailKey(email), l); throw new ApiError(409, "exists"); }
   const code = "FA" + hex(crypto.getRandomValues(new Uint8Array(7))).toUpperCase();
-  await fbMulti(env, { [`cards/${code}/email`]: email, [`cards/${code}/username`]: user, [`cards/${code}/passHash`]: await makeHash(code + pass), [`cards/${code}/since`]: uaeNow(),
-    [`cards/${code}/investor`]: { name: user, email, since: uaeNow() }, [`invEmails/${emailKey(email)}`]: code, [`invUsers/${uk}`]: code });
+  if (band) { const owner = await fb(env, `bandOf/${band}`); if (owner || await fb(env, `cards/${band}/passHash`)) throw new ApiError(409, "bandtaken"); }
+  await fbMulti(env, { [`cards/${code}/username`]: user, [`cards/${code}/passHash`]: await makeHash(code + pass), [`cards/${code}/since`]: uaeNow(),
+    [`cards/${code}/investor`]: { name: user, since: uaeNow() }, [`invUsers/${uk}`]: code });
+  if (band) await linkBand(env, code, band);
   return { token: await makeToken(env, "v", code, 60), code, username: user };
 };
 A["inv.login"] = async (env, b) => {
-  const email = String(b.email || "").trim().toLowerCase(), pass = String(b.password || ""), lk = "ilog_" + emailKey(email), l = await getLock(env, lk);
-  const code = validEmail(email) ? await fb(env, `invEmails/${emailKey(email)}`) : null, card = code ? await fb(env, `cards/${code}`) : null;
+  const user = String(b.username || b.email || "").trim(), pass = String(b.password || ""), lk = "ilog_" + UKEY(user).slice(0, 40), l = await getLock(env, lk);
+  let code = await fb(env, `invUsers/${UKEY(user)}`);
+  if (!code && validEmail(user.toLowerCase())) code = await fb(env, `invEmails/${emailKey(user.toLowerCase())}`);
+  const card = code ? await fb(env, `cards/${code}`) : null;
   if (!card || !card.passHash || !(await checkHash(card.passHash, code + pass))) { await failed(env, lk, l); throw new ApiError(403, "login"); }
   if (l) await fb(env, `locks/${lk}`, "DELETE");
   return { token: await makeToken(env, "v", code, 60), code };
+};
+A["inv.band"] = async (env, b, req) => {            // add a wristband to my account (its ID shows on the station when tapped)
+  const code = await who(env, req, "v"); await linkBand(env, code, CARD(b.band)); return {};
 };
 
 // ================= STATIONS (ESP32) =================
@@ -1216,10 +1242,13 @@ async function stationApi(env, b, req) {
   if (b.action === "info") {
     if (!seller) return { seller: "" };
     const S = await fb(env, `sellers/${seller}`) || {}, p = S.profile || {};
+    const QS = await fb(env, `prodQs/${seller}`).catch(() => null) || {};
+    const faqOf = k => { const c = {}; for (const x of Object.values(QS[k] || {})) { const q = String(x && x.q || "").replace(/[^\x20-\x7E]/g, "").trim(); if (q.length > 3) { const n = q.toLowerCase().replace(/[?.!\s]+$/, ""); c[n] = c[n] || [q.slice(0, 70), 0]; c[n][1]++; } }
+      return Object.values(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); };
     return { seller, ...sellerContact(S), qrKey: await qrKeyOf(env, st), qrStep: QR_STEP, leadsToday: (await fb(env, `leadCount/${seller}/${uaeNow().slice(0, 10)}`)) || 0, nameEn: str(p.nameEn, 60), placeEn: str(p.placeEn, 60), aboutEn: str(p.aboutEn, 200), photo: str(p.photo, 300),
       visitors: Object.keys(S.fans || {}).length,
       products: Object.entries(S.products || {}).slice(0, 12).map(([k, x]) => ({ key: k, type: x.type === "service" ? "service" : "product", name: str(x.nameEn || x.nameAr, 40) || "Product",
-        price: str(x.price, 12), size: str(x.size, 20), desc: str(x.descEn || x.descAr, 160), photo: str(x.photo, 300) })) };
+        price: str(x.price, 12), size: str(x.size, 20), desc: str(x.descEn || x.descAr, 160), photo: str(x.photo, 300), faq: faqOf(k) })) };
   }
   if (b.action === "ptap") {                                // a product sticker tapped on the station's RFID reader
     if (!seller) return { result: "noseller" };
@@ -1244,7 +1273,10 @@ async function stationApi(env, b, req) {
     if (card.length < 4) throw bad("bad");
     const time = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(b.time || "") ? b.time : uaeNow();
     if (!seller) return { result: 0, reason: "noseller" };
-    return await recordTap(env, card, seller, st, time);
+    const acct = CARD(await fb(env, `bandOf/${card}`) || "") || card;          // the investor account this wristband belongs to
+    const r = await recordTap(env, acct, seller, st, time);
+    r.registered = !!(await fb(env, `cards/${acct}/passHash`)); r.band = card;
+    return r;
   }
   if (b.action === "stats") {                               // people counted by the ultrasonic sensor (sent every few minutes)
     if (!seller) return { ok: 1 };
