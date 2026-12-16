@@ -397,15 +397,6 @@
           padding:8px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(43,29,20,.12); }
   .snav button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; font-size:12px; }
   #sHome { padding-bottom:96px; }
-  body.leadmode #whoSwitch, body.leadmode #investor { display:none !important; }
-  .whoSwitch { display:flex; gap:8px; max-width:520px; margin:18px auto 6px; padding:5px; background:#fff; border:1px solid var(--line); border-radius:14px; }
-  .whoSwitch button { flex:1; margin:0; background:transparent; color:var(--muted); border:0; padding:11px 6px; font-weight:700; font-size:15px; border-radius:10px; }
-  .whoSwitch button.on { background:var(--madder); color:#fff; }
-  .ivShop { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid #E6D8C0; border-radius:16px; padding:12px; margin-bottom:10px; }
-  .ivShop img, .ivShop .ivNo { width:72px; height:72px; border-radius:12px; object-fit:cover; flex:none; background:#F1E6D2; display:flex; align-items:center; justify-content:center; font-size:28px; }
-  .ivShop .ivT { flex:1; min-width:0; } .ivShop small { display:block; color:#6E5E4E; }
-  .ivShop .row { gap:6px; margin-top:8px; } .ivShop .row a, .ivShop .row button { margin:0; padding:7px 10px; font-size:13px; }
-  .ivBand { display:inline-block; font:700 18px/1 ui-monospace,monospace; letter-spacing:1px; background:#1E2541; color:#E9A23B; padding:8px 12px; border-radius:10px; margin:4px 6px 4px 0; }
 </style>
 </head>
 <body>
@@ -436,11 +427,6 @@
   <!-- ================= STAFF ================= -->
   <!-- ================= SCAN PAGE (investor, no account) ================= -->
   <section id="leadPage" class="hidden"></section>
-
-  <div class="whoSwitch" id="whoSwitch"><button type="button" id="wsSeller" class="on" onclick="showWho('seller')">🏪 I'm a seller</button><button type="button" id="wsInv" onclick="showWho('investor')">💼 I'm an investor</button></div>
-
-  <!-- ================= INVESTOR: saved shops from the wristband ================= -->
-  <section id="investor" class="hidden"><div id="ivBox"></div></section>
 
   <!-- ================= SELLER ================= -->
   <section id="seller">
@@ -920,7 +906,6 @@ function showTab(which) {
   }
 }
 function logout() {
-  if ($("whoSwitch")) $("whoSwitch").style.display = "";
   session = null; try { localStorage.removeItem("session"); localStorage.removeItem("sSec"); } catch (e) {}
   try { if (typeof stopPolling === "function") stopPolling(); } catch (e) {}
   visitorData = sellerData = sellerHome = null; openCard = null; INV = AG = null;
@@ -1011,7 +996,6 @@ async function loadSeller() {
   $("sStation").textContent = S.station || "-";
   $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
   const hasProfile = !!((S.profile || {}).nameEn || (S.profile || {}).nameAr);
-  if (S.station && $("stationAsk")) $("stationAsk").classList.add("hidden");
   $("noStationBox").classList.toggle("hidden", !!S.station || (localStorage.getItem("sSec") || "profile") !== "station");
   if (!S.station && !$("lCode").value) { let pid = ""; try { pid = localStorage.getItem("pairId") || ""; } catch (e) {} if (pid) $("lCode").value = "ST" + pid; }
   drawTapLink(S.station);
@@ -2299,7 +2283,6 @@ function showSec(name) {
   if (!["profile", "products", "investors", "station"].includes(name)) name = "profile";
   document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station))));
   if (name !== "station" && $("stationAsk")) $("stationAsk").classList.add("hidden");
-  if ($("whoSwitch")) $("whoSwitch").style.display = "none";
   const h = $("sHome"); if (h && !h.classList.contains("hidden") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".snav")) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   try { localStorage.setItem("sSec", name); } catch (e) {}
@@ -2563,8 +2546,7 @@ try {
   session = JSON.parse(localStorage.getItem("session"));
   if (session && !session.token) { session = null; localStorage.removeItem("session"); }   // old login from the previous version
   if (session && /^demo-/.test(String(session.id || ""))) { session = null; localStorage.removeItem("session"); }   // the old demo seller: gone
-  if (session && !["seller", "inv"].includes(session.type)) { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
-  if (session?.type === "inv" || QS.has("investor") || QS.get("band")) setTimeout(() => showWho("investor"), 0);
+  if (session && session.type !== "seller") { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
   if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} } }
   else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
   if (QS.get("shop")) openTagPage();
@@ -2647,68 +2629,6 @@ function editProf(field) {
   const el = field === "photo" ? $("ppIn") : field === "video" ? $("pVidList") : $(field);
   if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); if (el.focus && /INPUT|TEXTAREA/.test(el.tagName)) setTimeout(() => el.focus(), 300); }
 }
-
-// ================= INVESTOR: sign up with the wristband ID, then see every shop the wristband saved =================
-let IV = null, ivMode = "signin";
-function showWho(w) {
-  const inv = w === "investor";
-  $("investor").classList.toggle("hidden", !inv); $("seller").classList.toggle("hidden", inv);
-  $("wsInv").classList.toggle("on", inv); $("wsSeller").classList.toggle("on", !inv);
-  if (inv) { if (session?.type === "inv") ivLoad(); else { if (QS.get("band")) ivMode = "register"; ivDrawLogin(); } }
-}
-function ivDrawLogin() {
-  const reg = ivMode === "register", band = (QS.get("band") || "").replace(/[^0-9a-f]/gi, "").toUpperCase();
-  $("ivBox").innerHTML = `<div class="box"><h2>💼 Investor</h2>
-    <p class="muted">Tap your Wasla wristband on a seller's station to save the shop. Then sign in here to see all the shops you saved.</p>
-    <div class="whoSwitch" style="margin:0 0 6px"><button type="button" class="${reg ? "" : "on"}" onclick="ivMode='signin';ivDrawLogin()">Sign in</button><button type="button" class="${reg ? "on" : ""}" onclick="ivMode='register';ivDrawLogin()">New? Create account</button></div>
-    ${reg ? `<label for="ivBand">Wristband ID</label><input id="ivBand" value="${esc(band)}" placeholder="A3F21C09" autocapitalize="characters" autocomplete="off" style="font-family:ui-monospace,monospace;letter-spacing:1px">
-      <p class="hint">It's printed on the back of your wristband, and the station shows it every time you tap.</p>` : ""}
-    <label for="ivUser">Username</label><input id="ivUser" autocomplete="username" autocapitalize="none" placeholder="omar_k">
-    <label for="ivPass">${reg ? "Choose a password (8+ characters)" : "Password"}</label><input id="ivPass" type="password" autocomplete="${reg ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')ivGo()">
-    <div class="row"><button onclick="ivGo()">${reg ? "Create account" : "Sign in"}</button></div>
-    <div class="msg" id="ivMsg"></div></div>`;
-}
-async function ivGo() {
-  const reg = ivMode === "register", username = $("ivUser").value.trim(), password = $("ivPass").value, band = reg ? $("ivBand").value.replace(/[^0-9a-f]/gi, "").toUpperCase() : "";
-  if (reg && band.length < 6) return $("ivMsg").textContent = "Type your wristband ID (letters and numbers on the back of the band).";
-  if (!username || !password) return $("ivMsg").textContent = "Type your username and password.";
-  try {
-    const r = await api(reg ? "inv.register" : "inv.login", { username, password, band }, undefined);
-    session = { type: "inv", code: r.code, token: r.token }; try { localStorage.setItem("session", JSON.stringify(session)); } catch (e) {}
-    if (QS.get("band")) history.replaceState(null, "", location.pathname);
-    ivLoad();
-  } catch (e) {
-    $("ivMsg").textContent = { login: "Wrong username or password.", usertaken: "This username is taken. Choose another one.", bandtaken: "This wristband already belongs to an account. Sign in instead.",
-      username: "Username: 3 to 24 letters or numbers.", passShort: "The password needs at least 8 characters.", band: "Check the wristband ID." }[e.code] || errText(e);
-  }
-}
-async function ivLoad() {
-  $("ivBox").innerHTML = `<div class="box"><p>⏳ Loading your shops…</p></div>`;
-  try { IV = await api("inv.home", {}, session.token); } catch (e) { if (e.code === "auth" || e.code === "login") { ivLogout(); } else $("ivBox").innerHTML = `<div class="box"><p>⚠️ ${esc(errText(e))}</p></div>`; return; }
-  const L = IV.sellers || [], e = encodeURIComponent, who = IV.username || "investor";
-  const msg = n => `Hello ${n}! I'm ${who}, an investor. I saved your shop at the festival with my Wasla wristband and I'd like to talk about working together.`;
-  $("ivBox").innerHTML = `<div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">💼 Hi, ${esc(who)}</h2><button class="ghost" style="margin:0" onclick="ivLogout()">Log out</button></div>
-      <p class="muted" style="margin:12px 0 4px">Your wristband${(IV.bands || []).length > 1 ? "s" : ""}:</p>
-      ${(IV.bands || []).map(b => `<span class="ivBand">${esc(b)}</span>`).join("") || `<span class="muted">None yet.</span>`}
-      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">➕ Add a wristband</summary>
-        <div class="row" style="align-items:center"><input id="ivAdd" placeholder="A3F21C09" autocapitalize="characters" style="flex:1;font-family:ui-monospace,monospace"><button style="margin:0" onclick="ivAddBand()">Add</button></div><div class="msg" id="ivAddMsg"></div></details>
-    </div>
-    <div class="box"><h2>🏪 Shops you saved (${L.length})</h2>
-      ${L.map(x => `<div class="ivShop">${x.photo ? `<img src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer">` : `<div class="ivNo">🏪</div>`}
-        <div class="ivT"><b>${esc(x.name)}</b><small>📍 ${esc(x.place || "")}</small><small>Saved ${esc(String(x.tappedAt || "").replace("T", " ").slice(0, 16))}</small>
-          <div class="row"><a class="btnlink" href="?shop=${e(x.id)}">✨ Open + ask AI</a>
-            ${x.whatsapp ? `<a class="btnlink" target="_blank" rel="noopener" href="https://wa.me/${esc(x.whatsapp)}?text=${e(msg(x.name))}">💬 WhatsApp</a>` : ""}
-            ${x.email ? `<a class="btnlink" href="mailto:${esc(x.email)}?subject=${e("Working together: " + x.name)}&body=${e(msg(x.name) + "\n\n")}">✉️ Email</a>` : ""}</div></div></div>`).join("")
-        || `<p class="muted">No shops yet. At the festival, tap your wristband on a seller's Wasla station: the shop appears here.</p>`}
-    </div>`;
-}
-async function ivAddBand() {
-  const band = $("ivAdd").value.replace(/[^0-9a-f]/gi, "").toUpperCase(); if (band.length < 6) return $("ivAddMsg").textContent = "Check the wristband ID.";
-  try { await api("inv.band", { band }, session.token); ivLoad(); }
-  catch (e) { $("ivAddMsg").textContent = e.code === "bandtaken" ? "This wristband already belongs to another account." : errText(e); }
-}
-function ivLogout() { session = null; IV = null; try { localStorage.removeItem("session"); } catch (e) {} ivMode = "signin"; ivDrawLogin(); }
 </script>
 <script>
 /* qrcode-generator by Kazuhiko Arase, MIT licence */
