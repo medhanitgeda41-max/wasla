@@ -1,5 +1,6 @@
 # Wasla · وصلة
 **AI-enhanced product discovery with kiosk and NFC tag implementation.**
+One of the  fundamental  problems at big  festivals for small local sellers as well as  other local retailers is to manage answering  question raised by  all the investors and buyers  about products at the same time and minimize response time to  questions. Investors have little to no patience when it comes to discovering products in detail, especially in huge festivals.  Another problem is products  travel  to customers that are further away and that customer  doesn't knows which local producer made that product and how to contact them even if they like it . Qr code are used in  somecases to solve the second problem, but they are not programmable and need continous detachment and reattachment to the product for updates. Also not all product are suitable for qr code attachments.   
 
 ## 🔗 Live links
 | What | Link | Who uses it |
