@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1E2541">
+<meta name="theme-color" content="#123F31">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wasla">
 <title>Wasla · وصلة · Connect at every event</title>
 <style>
   /* fonts kept in the repo (fonts/ folder, SIL Open Font License) */
@@ -397,6 +404,152 @@
           padding:8px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(43,29,20,.12); }
   .snav button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; font-size:12px; }
   #sHome { padding-bottom:96px; }
+  body.leadmode #whoSwitch, body.leadmode #investor { display:none !important; }
+  .whoSwitch { display:flex; gap:8px; max-width:520px; margin:18px auto 6px; padding:5px; background:#fff; border:1px solid var(--line); border-radius:14px; }
+  .whoSwitch button { flex:1; margin:0; background:transparent; color:var(--muted); border:0; padding:11px 6px; font-weight:700; font-size:15px; border-radius:10px; }
+  .whoSwitch button.on { background:var(--madder); color:#fff; }
+  .ivShop { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid #E6D8C0; border-radius:16px; padding:12px; margin-bottom:10px; }
+  .ivShop img, .ivShop .ivNo { width:72px; height:72px; border-radius:12px; object-fit:cover; flex:none; background:#F1E6D2; display:flex; align-items:center; justify-content:center; font-size:28px; }
+  .ivShop .ivT { flex:1; min-width:0; } .ivShop small { display:block; color:#6E5E4E; }
+  .ivShop .row { gap:6px; margin-top:8px; } .ivShop .row a, .ivShop .row button { margin:0; padding:7px 10px; font-size:13px; }
+  .ivBand { display:inline-block; font:700 18px/1 ui-monospace,monospace; letter-spacing:1px; background:#1E2541; color:#E9A23B; padding:8px 12px; border-radius:10px; margin:4px 6px 4px 0; }
+  /* ================= v2: lighter, app-like, less text ================= */
+  :root { --ease:cubic-bezier(.2,.8,.2,1); }
+  button, .btnlink, .pcard, .snav button { transition:transform .15s var(--ease), background-color .2s, color .2s, box-shadow .2s; }
+  button:active, .btnlink:active { transform:scale(.96); }
+  /* top: short title, three tiny steps, photos in one row */
+  .hero { padding:14px 18px 22px; }
+  .heroGrid { margin-top:18px; gap:14px; }
+  .heroText h1 { font-size:clamp(28px, 6.4vw, 46px); line-height:1.08; }
+  .heroText p { font-size:16px; margin-top:8px; opacity:.92; }
+  .steps { margin-top:14px; gap:8px; } .steps span { font-size:14px; padding:6px 12px; }
+  @media (max-width:760px) {
+    .collage { height:auto; display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 2px 10px; margin:0 -18px; padding-inline:18px; scrollbar-width:none; }
+    .collage::-webkit-scrollbar { display:none; }
+    .snap, .snap.s1, .snap.s2, .snap.s3 { position:relative; inset:auto; flex:0 0 46%; height:128px; transform:none; scroll-snap-align:start; border-radius:12px; padding:6px 6px 26px; }
+    .snap i { border-radius:8px; } .snap b { font-size:12px; bottom:5px; }
+  }
+  .sadu { height:10px; background-size:20px 10px; }
+  /* logged in: only a slim bar on top */
+  body.in .heroGrid, body.in > .sadu, body.in .about, body.in .whoSwitch, body.in .authSwitch { display:none !important; }
+  body.in .hero { position:sticky; top:0; z-index:30; padding:10px 16px; min-height:0; background:var(--night2); background-image:none; box-shadow:0 2px 14px rgba(10,38,29,.25); }
+  body.in .hero::after { display:none; }
+  body.in main > .sadu { display:none; }
+  body.in .brand { font-size:20px; } body.in main { margin-top:14px; }
+  body.leadmode .hero { padding:10px 16px; } body.leadmode > .sadu { display:none; }
+  /* bottom: no long text */
+  .about div span { display:none; }
+  .about { grid-template-columns:repeat(3,1fr) !important; gap:8px; margin-top:18px; }
+  .about div { text-align:center; padding:10px 4px !important; border:0 !important; background:#fff !important; border-radius:14px; }
+  .about b { font-size:14px !important; line-height:1.25; margin:4px 0 0 !important; }
+  .about svg { width:34px; height:34px; }
+  footer { font-size:12px; padding:14px 0 26px; } .credits { font-size:10.5px; opacity:.8; }
+  /* log in / sign up: one card at a time */
+  .authSwitch { display:flex; gap:6px; max-width:520px; margin:14px auto 0; padding:5px; background:#E9F0EB; border-radius:999px; }
+  .authSwitch button { flex:1; margin:0; background:transparent; color:var(--madder2); border-radius:999px; padding:10px; font-size:15px; }
+  .authSwitch button.on { background:#fff; box-shadow:0 2px 8px rgba(18,63,49,.15); }
+  body:not(.auth-up) #sRegister, body.auth-up #sLogin { display:none; }
+  #sLogin, #sRegister { animation:secIn .3s var(--ease); }
+  .whoSwitch { border-radius:999px; } .whoSwitch button { border-radius:999px; font-size:14px; }
+  /* floating icon menu at the bottom */
+  .snav { left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); max-width:440px; border-radius:24px; border:0; padding:7px;
+          background:rgba(18,63,49,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 12px 30px rgba(10,38,29,.35); gap:4px;
+          display:flex; justify-content:space-between; }
+  .snav button { flex:1 1 0; flex-direction:row; justify-content:center; gap:6px; padding:12px 6px; border-radius:18px; font-size:22px; line-height:1; color:#CFE0D7; min-width:0; }
+  .snav button .lx { font-size:13.5px; font-weight:700; white-space:nowrap; }
+  .snav button:not(.on) .lx { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .snav button.on { flex:2.1 1 0; background:#fff; color:var(--madder2); box-shadow:0 4px 12px rgba(0,0,0,.18); }
+  .snav button:hover { background:rgba(255,255,255,.1); } .snav button.on:hover { background:#fff; }
+  .snav .badge { position:absolute; top:4px; margin:0; transform:translateX(12px); font-size:11px; min-width:18px; padding:1px 5px; }
+  .snav button { position:relative; }
+  #sHome { padding-bottom:110px; }
+  @keyframes secIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  .secIn { animation:secIn .32s var(--ease); }
+  /* panels */
+  .box { border-radius:20px; border:0; box-shadow:0 1px 2px rgba(18,63,49,.06), 0 8px 24px rgba(18,63,49,.06); }
+  .box > h2:first-child { border:0; border-image:none; padding-bottom:0; margin-bottom:14px; }
+  .stat { border-radius:16px; } .stat b { font-size:30px; }
+  /* products as photo cards */
+  .pgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+  .pcard { background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; animation:secIn .35s var(--ease) both; animation-delay:calc(var(--i) * 50ms); }
+  .pcard:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(18,63,49,.12); }
+  .pcImg { position:relative; aspect-ratio:1/1; background:#F1E6D2; display:grid; place-items:center; font-size:40px; }
+  .pcImg img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .pcDel { position:absolute; top:8px; inset-inline-end:8px; width:36px; height:36px; padding:0; border-radius:50%; background:rgba(255,255,255,.92); color:#B3261E; font-size:16px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .pcDel:hover { background:#fff; }
+  .pcard > b { padding:10px 12px 0; font-size:16px; }
+  .pcTag { margin:10px 10px 12px; padding:10px 6px; font-size:13px; border-radius:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.in #sHome, body.in [data-sec] { scroll-margin-top:72px; }
+  .empty { text-align:center; padding:26px 0; color:var(--muted); } .empty span { font-size:44px; } .empty p { margin:6px 0 0; }
+  #addProdBtn { border-radius:16px; }
+  /* profile */
+  #profView .pvHero { border-radius:20px; } #profView .pvHero img { height:210px; }
+  #profView .pvEd { border-radius:50%; width:36px; height:36px; padding:0; display:grid; place-items:center; font-size:15px; }
+  /* product page from the NFC tag: photo first */
+  body.leadmode main { max-width:560px; }
+  .ppHero { position:relative; margin:0 -16px; height:min(62vh, 440px); background:#123F31; overflow:hidden; display:grid; place-items:center; }
+  .ppHero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; animation:ppZoom 1.2s var(--ease); }
+  @keyframes ppZoom { from { transform:scale(1.06); opacity:.6; } to { transform:none; opacity:1; } }
+  .ppNo { font-size:64px; }
+  .ppHero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(8,30,23,.85) 100%); }
+  .ppCap { position:absolute; left:0; right:0; bottom:0; z-index:1; padding:18px 20px 20px; color:#fff; }
+  .ppCap h1 { margin:6px 0 0; font-size:34px; line-height:1.05; color:#fff; }
+  .ppShop { display:inline-block; background:rgba(255,255,255,.18); backdrop-filter:blur(6px); padding:5px 12px; border-radius:999px; font-size:13.5px; }
+  .ppPrice { display:inline-block; margin-top:8px; background:var(--saffron); color:#1C211E; padding:4px 12px; border-radius:999px; font-size:15px; }
+  .ppDesc { font-size:17px; margin:16px 4px 4px; color:var(--ink); }
+  .ppVid { width:100%; max-height:420px; border-radius:18px; background:#000; margin:12px 0 0; }
+  .ppChat h2 { margin-bottom:10px; }
+  .ppChat #pLog { display:flex; flex-direction:column; }
+  .ppChat .bubble { animation:secIn .28s var(--ease); }
+  .ppChips { display:flex; gap:8px; overflow-x:auto; margin:10px -4px 0; padding:2px 4px 4px; scrollbar-width:none; } .ppChips::-webkit-scrollbar { display:none; }
+  .ppChips button { flex:none; margin:0; padding:9px 14px; font-size:14px; border-radius:999px; background:var(--sand2); color:var(--madder2); white-space:nowrap; }
+  .ppIn { border:0; padding:10px 0 0; background:transparent; } .ppIn input { border-radius:999px; padding-inline:16px; }
+  .ppIn button { width:48px; height:48px; padding:0; border-radius:50%; font-size:18px; flex:none; }
+  .ppMoreH { margin:20px 4px 8px; }
+  .ppMore { display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory; }
+  .ppMore a { flex:0 0 140px; scroll-snap-align:start; background:#fff; border-radius:16px; overflow:hidden; text-decoration:none; color:var(--ink); box-shadow:0 4px 14px rgba(18,63,49,.08); }
+  .ppMore img, .ppMore span { display:grid; place-items:center; width:100%; height:110px; object-fit:cover; background:#F1E6D2; font-size:32px; }
+  .ppMore b { display:block; padding:8px 10px 10px; font-size:14px; }
+  .ppBar { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:50; max-width:536px; margin:0 auto; display:flex; gap:8px;
+           padding:7px; border-radius:24px; background:rgba(18,63,49,.94); backdrop-filter:blur(10px); box-shadow:0 12px 30px rgba(10,38,29,.35); }
+  .ppBar button { flex:1; margin:0; border-radius:18px; padding:13px 8px; font-size:15px; background:#fff; color:var(--madder2); }
+  .ppBar button.ghostw { flex:0 0 auto; padding-inline:16px; background:transparent; color:#fff; }
+  body.leadmode main { padding-bottom:100px; }
+  body.leadmode .about, body.leadmode footer .credits { display:none; }
+  @media (prefers-reduced-motion:reduce) { .pcard, .secIn, .ppHero img, .ppChat .bubble, #sLogin, #sRegister { animation:none !important; } }
+  /* ================= v3: real app feel ================= */
+  html { -webkit-tap-highlight-color:transparent; overscroll-behavior-y:none; }
+  .snav, .ppBar, .authSwitch, .whoSwitch, .pill, .pcTag { -webkit-user-select:none; user-select:none; }
+  .barBtns { display:flex; gap:8px; align-items:center; }
+  .appTitle { display:none; }
+  body.in .brandName { display:none; }
+  body.in .appTitle { display:inline; font-size:22px; font-weight:700; color:#fff; letter-spacing:.2px; }
+  body.in .brand svg { width:30px; height:19px; }
+  body.in .hero { padding-top:calc(10px + env(safe-area-inset-top)); }
+  body.in .pill { padding:6px 12px; font-size:13px; }
+  /* the bar already names the tab, so cards do not repeat it */
+  body.in .box[data-sec]:not(#noStationBox) > h2:first-child, body.in .secHead { display:none !important; }
+  body.in main { padding-inline:14px; }
+  body.in #sHome > .box, body.in #sHome .box[data-sec] { margin:0 0 14px; }
+  /* list-style rows like a phone settings page */
+  #profView .pvRow { padding:14px 0; } #profView .pvRow:first-of-type { border-top:0; }
+  .logoutRow { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:18px 0 0; padding:14px; border-radius:16px;
+               background:#FBEDEC; color:#B3261E; font-size:15px; }
+  .logoutRow:hover { background:#F7DEDC; }
+  body:not(.in) .logoutRow { display:none; }
+  /* station numbers as tidy tiles */
+  .stats { gap:10px; } .stat { padding:14px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:104px; }
+  .stat span { line-height:1.3; margin-top:4px; }
+  .stats:has(> :nth-child(4):last-child) { grid-template-columns:repeat(2,1fr); }
+  body.leadmode .hero { background:var(--night2); background-image:none; padding-top:calc(10px + env(safe-area-inset-top)); box-shadow:0 2px 14px rgba(10,38,29,.25); }
+  body.leadmode .hero::after { display:none; }
+  #sLogin > h2, #sRegister > h2 { display:none; }
+  #sLogin, #sRegister { margin-top:12px; }
+  /* opened from the home screen */
+  @media (display-mode: standalone) {
+    body:not(.in):not(.leadmode) .hero { padding-top:calc(14px + env(safe-area-inset-top)); }
+    footer .credits { display:none; }
+  }
 </style>
 </head>
 <body>
@@ -406,9 +559,9 @@
   <div class="topbar">
     <div class="brand">
       <svg viewBox="0 0 36 22" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="11" cy="11" r="8.5"/><circle cx="25" cy="11" r="8.5"/></svg>
-      Wasla
+      <span class="brandName">Wasla</span><span class="appTitle" id="appTitle"></span>
     </div>
-    <button class="pill" id="langBtn" onclick="toggleLang()">العربية</button>
+    <div class="barBtns"><button class="pill hidden" id="installBtn" onclick="installApp()">⬇️ <span class="lx" data-en="Install" data-ar="تثبيت"></span></button><button class="pill" id="langBtn" onclick="toggleLang()">العربية</button></div>
   </div>
   <div class="heroGrid">
     <div class="heroText">
@@ -428,8 +581,14 @@
   <!-- ================= SCAN PAGE (investor, no account) ================= -->
   <section id="leadPage" class="hidden"></section>
 
+  <div class="whoSwitch" id="whoSwitch"><button type="button" id="wsSeller" class="on" onclick="showWho('seller')">🏪 I'm a seller</button><button type="button" id="wsInv" onclick="showWho('investor')">💼 I'm an investor</button></div>
+
+  <!-- ================= INVESTOR: saved shops from the wristband ================= -->
+  <section id="investor" class="hidden"><div id="ivBox"></div></section>
+
   <!-- ================= SELLER ================= -->
   <section id="seller">
+    <div class="authSwitch" id="authSwitch" role="tablist"><button type="button" id="asIn" class="on" onclick="setAuth('in')"><span class="lx" data-en="Log in" data-ar="دخول"></span></button><button type="button" id="asUp" onclick="setAuth('up')"><span class="lx" data-en="Sign up" data-ar="حساب جديد"></span></button></div>
     <div id="sLogin" class="box">
       <h2 data-t="sLoginTitle"></h2>
       <label>Username</label><input id="sId" autocapitalize="none" placeholder="umahmed" autocomplete="username">
@@ -450,10 +609,10 @@
 
     <div id="sHome" class="hidden">
       <nav class="snav" aria-label="Seller menu">
-        <button type="button" data-go="profile" onclick="showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
-        <button type="button" data-go="products" onclick="showSec('products')">📦 <span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
-        <button type="button" data-go="investors" onclick="showSec('investors')">📇 <span class="lx" data-en="Contacts" data-ar="جهات الاتصال"></span> <span id="navBadge"></span></button>
-        <button type="button" data-go="station" onclick="showSec('station')">📊 <span class="lx" data-en="Station" data-ar="الجهاز"></span></button>
+        <button type="button" data-go="profile" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
+        <button type="button" data-go="products" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('products')">📦 <span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
+        <button type="button" data-go="investors" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('investors')">📇 <span class="lx" data-en="Contacts" data-ar="جهات الاتصال"></span> <span id="navBadge"></span></button>
+        <button type="button" data-go="station" onclick="navigator.vibrate&&navigator.vibrate(8);showSec('station')">📊 <span class="lx" data-en="Station" data-ar="الجهاز"></span></button>
       </nav>
       <div id="sNewMsgs" class="hidden" role="button" tabindex="0" onclick="openFirstUnread()" style="background:#7a2a1f;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:700;cursor:pointer"></div>
       <!-- assistant: removed from the simple version -->
@@ -515,7 +674,7 @@
 
       <!-- profile -->
       <div class="box" data-sec="profile">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" data-t="sProfile"></h2><button class="ghost" style="margin:0" onclick="logout()" data-t="logout"></button></div>
+        <div class="secHead" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" data-t="sProfile"></h2><button class="ghost" style="margin:0" onclick="logout()" data-t="logout"></button></div>
         <div id="profView" class="hidden"></div>
         <div id="profForm">
         <label for="pNameEn">Full name</label><input id="pNameEn" autocomplete="name">
@@ -534,6 +693,7 @@
         <div class="row"><button onclick="saveProfile()" data-t="save"></button><button class="ghost hidden" id="profCancel" onclick="showProfView()">Cancel</button></div>
         </div>
         <div class="msg" id="pMsg"></div>
+        <button type="button" class="logoutRow" onclick="if(confirm(lang==='ar'?'تسجيل الخروج؟':'Log out?'))logout()">↪ <span class="lx" data-en="Log out" data-ar="تسجيل الخروج"></span></button>
         <div style="display:none"><input id="pNameAr"><textarea id="pAboutAr"></textarea><input id="pPlaceAr"><input id="pWeb"><span id="pLinksL"></span><textarea id="pLinks"></textarea><span id="pLinksH"></span>
           <textarea id="pStoryEn"></textarea><textarea id="pStoryAr"></textarea><div id="pGallery"></div><textarea id="pVideos"></textarea></div>
       </div>
@@ -590,7 +750,7 @@
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 24 c 0 -6 5 -10 10 -10 c 6 0 11 4 11 10 c 0 6 -5 10 -11 10 c -5 0 -10 -4 -10 -10 Z"/><path d="M31 24 c 0 -6 -5 -10 -10 -10 c -6 0 -11 4 -11 10 c 0 6 5 10 11 10 c 5 0 10 -4 10 -10 Z"/></svg><b data-t="ab3t"></b><span data-t="ab3"></span></div>
   </div>
   <div class="sadu"></div>
-  <footer><span data-t="footer"></span><br>© 2026 Wasla. All rights reserved.<div class="credits" id="photoCredits"></div></footer>
+  <footer>© 2026 Wasla<div class="credits" id="photoCredits"></div></footer>
 </main>
 
 <script>
@@ -644,8 +804,8 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Your AI sales assistant at every festival", heroText:"Wasla sells for you, even when you're busy. Investors tap a product sample on the station and ask the AI anything about it, including market opportunities. If they like it, they send you a ready email or WhatsApp message in one tap.",
-   step1:"① Tap a sample", step2:"② Ask the AI", step3:"③ Email the seller",
+   heroTitle:"Your AI sales assistant at every festival", heroText:"Tap a product, ask the AI, meet the seller.",
+   step1:"📲 Tap", step2:"🤖 Ask AI", step3:"💬 Connect",
    ab1t:"1. Make your dashboard", ab1:"Scan the QR code on your station. Add your company, create your profile and add your products, each with a short description. Your station is linked by its ID.",
    ab2t:"2. Tag your samples", ab2:"The station comes with 30–40 NFC stickers. Stick one on each sample, copy the product link from the website and write it to the sticker with the free NFC Tools app.",
    ab3t:"3. Let Wasla sell", ab3:"At the festival investors tap a sample, ask the AI and email you in one tap. Their name, company and email arrive in your inbox, with no staff needed.",
@@ -698,8 +858,8 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"مساعد مبيعات ذكي في كل مهرجان", heroText:"يبيع Wasla عنك حتى وأنت مشغول. يلمس المستثمرون عينة المنتج على الجهاز ويسألون الذكاء الاصطناعي أي سؤال عنها، ومنها فرص السوق. وإذا أعجبتهم، يرسلون لك بريداً أو رسالة واتساب جاهزة بلمسة واحدة.",
-   step1:"① المس العينة", step2:"② اسأل الذكاء الاصطناعي", step3:"③ راسل البائع",
+   heroTitle:"مساعد مبيعات ذكي في كل مهرجان", heroText:"المس المنتج، اسأل الذكاء الاصطناعي، وتواصل مع البائع.",
+   step1:"📲 المس", step2:"🤖 اسأل", step3:"💬 تواصل",
    ab1t:"1. أنشئ لوحتك", ab1:"امسح رمز QR على جهازك. أضف شركتك وأنشئ ملفك وأضف منتجاتك مع وصف قصير لكل منتج. يرتبط جهازك برقمه.",
    ab2t:"2. ضع الملصقات على العينات", ab2:"يأتي الجهاز مع 30 إلى 40 ملصق NFC. ألصق واحداً على كل عينة، وانسخ رابط المنتج من الموقع واكتبه على الملصق بتطبيق NFC Tools المجاني.",
    ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يلمس المستثمرون العينة ويسألون الذكاء الاصطناعي ويراسلونك بلمسة. يصلك اسمهم وشركتهم وبريدهم في بريدك، بلا موظفين.",
@@ -899,20 +1059,21 @@ function applyLang() {
   if (STALL && $("iStallCard")) drawStallCard();
 
 }
-function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); }
+function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); const on = document.querySelector(".snav button.on"); if (on && document.body.classList.contains("in")) { const T = { profile: ["Profile", "الملف"], products: ["Products", "المنتجات"], investors: ["Contacts", "جهات الاتصال"], station: ["Station", "الجهاز"] }[on.dataset.go]; if (T) $("appTitle").textContent = lang === "ar" ? T[1] : T[0]; } }
 function showTab(which) {
   $("seller").classList.remove("hidden");   // seller only (investors don't need an account)
   if (false) {
   }
 }
 function logout() {
+  if ($("whoSwitch")) $("whoSwitch").style.display = "";
   session = null; try { localStorage.removeItem("session"); localStorage.removeItem("sSec"); } catch (e) {}
   try { if (typeof stopPolling === "function") stopPolling(); } catch (e) {}
   visitorData = sellerData = sellerHome = null; openCard = null; INV = AG = null;
   const el = id => document.getElementById(id);
   ["aiLog", "sLog", "vList"].forEach(id => { const x = el(id); if (x) x.innerHTML = ""; });
   const th = el("sThread"); if (th) th.classList.add("hidden");
-  const h = el("sHome"); if (h) h.classList.add("hidden");
+  const h = el("sHome"); if (h) h.classList.add("hidden"); document.body.classList.remove("in");
   ["sLogin", "sRegister"].forEach(id => { const x = el(id); if (x) x.classList.remove("hidden"); });
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
   window.scrollTo(0, 0);
@@ -935,7 +1096,7 @@ let visitorData = null;
 // ================= SELLER =================
 function openSellerHome() {
   ["sLogin", "sRegister"].forEach(i => $(i).classList.add("hidden"));
-  $("sHome").classList.remove("hidden");
+  $("sHome").classList.remove("hidden"); document.body.classList.add("in");
   let sec = "profile"; try { sec = localStorage.getItem("sSec") || "profile"; } catch (e) {}
   showSec(sec);
   loadSeller();
@@ -996,6 +1157,7 @@ async function loadSeller() {
   $("sStation").textContent = S.station || "-";
   $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
   const hasProfile = !!((S.profile || {}).nameEn || (S.profile || {}).nameAr);
+  if (S.station && $("stationAsk")) $("stationAsk").classList.add("hidden");
   $("noStationBox").classList.toggle("hidden", !!S.station || (localStorage.getItem("sSec") || "profile") !== "station");
   if (!S.station && !$("lCode").value) { let pid = ""; try { pid = localStorage.getItem("pairId") || ""; } catch (e) {} if (pid) $("lCode").value = "ST" + pid; }
   drawTapLink(S.station);
@@ -1140,13 +1302,12 @@ async function showQuestions(pk) {
   } catch (e) { $("qSum").innerHTML = `<p class="msg">${esc(errText(e))}</p>`; }
 }
 function renderSellerProducts(products) {
-  const html = Object.entries(products || {}).map(([key, pr]) => `<div class="sprod">
-      <div class="sprodText"><b>${esc(pick(pr, "name"))}</b>
-        <div class="row" style="gap:8px;margin-top:8px">
-          <button style="margin:0;padding:8px 12px;font-size:14px" onclick="writeTag('${esc(key)}')">📲 Write NFC tag</button>
-          <button class="red" style="margin:0;padding:8px 12px;font-size:14px" onclick="if(confirm('Delete this product?'))delProduct('${esc(key)}')">🗑️ Delete</button></div></div>
-      ${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : `<div class="sprodNo">📦</div>`}</div>`).join("");
-  $("sProductList").innerHTML = html || `<p class="muted" style="text-align:center">📦 No products yet. Press “Add product”.</p>`;
+  const html = Object.entries(products || {}).map(([key, pr], i) => `<div class="pcard" style="--i:${i}">
+      <div class="pcImg">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="" loading="lazy">` : `<span>📦</span>`}
+        <button class="pcDel" aria-label="Delete ${esc(pick(pr, "name"))}" title="Delete" onclick="if(confirm('Delete this product?'))delProduct('${esc(key)}')">🗑️</button></div>
+      <b>${esc(pick(pr, "name"))}</b>
+      <button class="pcTag" onclick="writeTag('${esc(key)}')">📲 Write NFC tag</button></div>`).join("");
+  $("sProductList").innerHTML = html ? `<div class="pgrid">${html}</div>` : `<div class="empty"><span>📦</span><p>No products yet</p></div>`;
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
@@ -2279,12 +2440,36 @@ async function sendDraft(id) {
 }
 function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be cleared.", "بدء تحليل جديد؟ سيُمسح الحالي."))) return; AG = { step: 0, picked: INV.sellers.slice(0, 6).map(s => s.id), results: {}, notes: {}, logs: {}, sent: {} }; saveAG(); drawStalls(); drawAgent(); }
 // ================= SELLER MENU: Profile / Products / Investors =================
+function countUp(root) {      // numbers on the station tab roll up from 0
+  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll('[data-sec="station"] .stat b').forEach(el => {
+    const end = parseInt(el.textContent, 10); if (!(end > 0) || end > 100000) return;
+    const suf = el.textContent.replace(/^\d+/, ""); const t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 700); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+let INSTALL_EV = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EV = e; const b = document.getElementById("installBtn"); if (b) b.classList.remove("hidden"); });
+window.addEventListener("appinstalled", () => { INSTALL_EV = null; const b = document.getElementById("installBtn"); if (b) b.classList.add("hidden"); });
+async function installApp() { if (!INSTALL_EV) return; INSTALL_EV.prompt(); try { await INSTALL_EV.userChoice; } catch (e) {} INSTALL_EV = null; $("installBtn").classList.add("hidden"); }
+if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+function setAuth(m) {        // show the log in card or the sign up card
+  document.body.classList.toggle("auth-up", m === "up");
+  $("asIn").classList.toggle("on", m !== "up"); $("asUp").classList.toggle("on", m === "up");
+  const f = $(m === "up" ? "rUser" : "sId"); if (f && matchMedia("(min-width:700px)").matches) f.focus();
+}
 function showSec(name) {
   if (!["profile", "products", "investors", "station"].includes(name)) name = "profile";
   document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station))));
   if (name !== "station" && $("stationAsk")) $("stationAsk").classList.add("hidden");
-  const h = $("sHome"); if (h && !h.classList.contains("hidden") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".snav")) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
+  if ($("whoSwitch")) $("whoSwitch").style.display = "none";
+  const h = $("sHome"); if (h && !h.classList.contains("hidden") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".snav")) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - (document.body.classList.contains("in") ? 72 : 10), behavior: "smooth" });
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  const T = { profile: ["Profile", "الملف"], products: ["Products", "المنتجات"], investors: ["Contacts", "جهات الاتصال"], station: ["Station", "الجهاز"] }[name];
+  if ($("appTitle")) $("appTitle").textContent = lang === "ar" ? T[1] : T[0];
+  document.querySelectorAll("#sHome [data-sec]").forEach(e => { if (!e.classList.contains("hidden")) { e.classList.remove("secIn"); void e.offsetWidth; e.classList.add("secIn"); } });
+  if (name === "station") setTimeout(() => countUp($("sHome")), 60);
   try { localStorage.setItem("sSec", name); } catch (e) {}
 }
 function copyText(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✅ " + tt("Copied", "تم النسخ"))).catch(() => prompt(tt("Copy this:", "انسخ هذا:"), t)); }
@@ -2441,21 +2626,20 @@ async function openProductPage() {
 function drawProductPage() {
   const x = PROD, nm = lang === "ar" && x.nameAr ? x.nameAr : x.name, shop = lang === "ar" && x.shopAr ? x.shopAr : x.shop;
   const sug = x.type === "service" ? [tt("What do I get?", "ماذا أحصل؟"), tt("Who is it for?", "لمن هذه الخدمة؟"), tt("How long does it take?", "كم تستغرق؟")]
-    : [tt("How is it made?", "كيف يُصنع؟"), tt("What market opportunities are there for it in the UAE?", "ما فرصه في سوق الإمارات؟")];
-  $("leadPage").innerHTML = `<div class="box spage">
-      <span class="pill2">${x.type === "service" ? "🛠️ " + tt("Service", "خدمة") : "📦 " + tt("Product", "منتج")}</span>
-      <h2 style="margin:6px 0">${esc(nm)}</h2>
-      ${x.photo ? `<img class="hero" src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer">` : ""}
-      ${x.video ? `<video src="${esc(x.video)}" controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:14px;background:#000;margin:8px 0"></video>` : ""}
-      <p style="font-size:18px;margin:8px 0">${x.price ? `<b>${esc(x.price)} AED</b>` : ""}${x.size ? ` · ${esc(x.size)}` : ""}</p>
-      ${x.desc ? `<p>${esc(lang === "ar" && x.descAr ? x.descAr : x.desc)}</p>` : ""}
-      <p class="muted">🏪 ${esc(shop)}${x.place ? " · " + esc(x.place) : ""}</p></div>
-    <div class="box"><h2>🤖 ${tt("Ask the AI anything", "اسأل الذكاء الاصطناعي أي شيء")}</h2>
-      <div id="pLog">${PCHAT.map(m => `<div class="bubble ${m.role === "user" ? "me" : "ai"}">${esc(m.content)}</div>`).join("")}</div>
-      <div class="row" style="flex-wrap:wrap;gap:6px">${sug.map(q => `<button type="button" class="light" style="padding:6px 10px;font-size:13px;margin:0" onclick="askProduct(this.textContent)">${esc(q)}</button>`).join("")}</div>
-      <div class="chatIn" style="margin-top:8px"><input id="pQ" placeholder="${tt("Type your question…", "اكتب سؤالك…")}" onkeydown="if(event.key==='Enter')askProduct()"><button id="pBtn" onclick="askProduct()">${tt("Ask", "اسأل")}</button></div></div>
-    ${contactButtons({ ...x, name: x.shop }, x.name)}
-    ${x.others.length ? `<div class="box"><h3 style="margin-top:0">${tt("More from this seller", "المزيد من هذا البائع")}</h3>${x.others.map(o => `<p style="margin:6px 0"><a href="?ps=${encodeURIComponent(x.seller)}&pk=${encodeURIComponent(o.key)}">${esc(o.name)}</a></p>`).join("")}</div>` : ""}`;
+    : [tt("How is it made?", "كيف يُصنع؟"), tt("Price?", "السعر؟"), tt("Market in the UAE?", "فرصه في الإمارات؟")];
+  $("leadPage").innerHTML = `<div class="ppHero">
+      ${x.photo ? `<img src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer">` : `<span class="ppNo">📦</span>`}
+      <div class="ppCap"><span class="ppShop">🏪 ${esc(shop)}${x.place ? " · " + esc(x.place) : ""}</span><h1>${esc(nm)}</h1>${x.price ? `<b class="ppPrice">${esc(x.price)} AED</b>` : ""}</div></div>
+    ${x.desc ? `<p class="ppDesc">${esc(lang === "ar" && x.descAr ? x.descAr : x.desc)}</p>` : ""}
+    ${x.video ? `<video src="${esc(x.video)}" controls playsinline preload="metadata" class="ppVid"></video>` : ""}
+    <div class="box ppChat" id="ppChat"><h2>✨ ${tt("Ask the AI", "اسأل الذكاء الاصطناعي")}</h2>
+      <div id="pLog">${PCHAT.length ? PCHAT.map(m => `<div class="bubble ${m.role === "user" ? "me" : "ai"}">${esc(m.content)}</div>`).join("") : `<div class="bubble ai">${tt("Hi! Ask me anything about this product.", "مرحباً! اسألني أي شيء عن هذا المنتج.")}</div>`}</div>
+      <div class="ppChips">${sug.map(q => `<button type="button" onclick="askProduct(this.textContent)">${esc(q)}</button>`).join("")}</div>
+      <div class="chatIn ppIn"><input id="pQ" placeholder="${tt("Type your question…", "اكتب سؤالك…")}" onkeydown="if(event.key==='Enter')askProduct()"><button id="pBtn" aria-label="${tt("Ask", "اسأل")}" onclick="askProduct()">➤</button></div></div>
+    <div id="ppContact">${contactButtons({ ...x, name: x.shop }, x.name)}</div>
+    ${x.others.length ? `<h3 class="ppMoreH">${tt("More from this seller", "المزيد من هذا البائع")}</h3><div class="ppMore">${x.others.map(o => `<a href="?ps=${encodeURIComponent(x.seller)}&pk=${encodeURIComponent(o.key)}">${o.photo ? `<img src="${esc(imgUrl(o.photo))}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<span>📦</span>`}<b>${esc(o.name)}</b></a>`).join("")}</div>` : ""}
+    ${(x.email || x.whatsapp) ? `<div class="ppBar"><button class="ghostw" onclick="document.getElementById('ppChat').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('pQ').focus(),400)">✨ ${tt("Ask AI", "اسأل")}</button><button onclick="const c=document.getElementById('ppContact');c.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const n=document.getElementById('ctName');if(n)n.focus()},400)">👋 ${tt("Say hi to the seller", "تواصل مع البائع")}</button></div>` : ""}`;
+  const lg = $("pLog"); if (lg && PCHAT.length) lg.lastElementChild && lg.lastElementChild.scrollIntoView({ block: "nearest" });
 }
 async function askProduct(text) {
   const q = (text || $("pQ").value || "").trim(); if (!q) return;
@@ -2546,7 +2730,8 @@ try {
   session = JSON.parse(localStorage.getItem("session"));
   if (session && !session.token) { session = null; localStorage.removeItem("session"); }   // old login from the previous version
   if (session && /^demo-/.test(String(session.id || ""))) { session = null; localStorage.removeItem("session"); }   // the old demo seller: gone
-  if (session && session.type !== "seller") { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
+  if (session && !["seller", "inv"].includes(session.type)) { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
+  if (session?.type === "inv" || QS.has("investor") || QS.get("band")) setTimeout(() => showWho("investor"), 0);
   if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} } }
   else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
   if (QS.get("shop")) openTagPage();
@@ -2629,6 +2814,68 @@ function editProf(field) {
   const el = field === "photo" ? $("ppIn") : field === "video" ? $("pVidList") : $(field);
   if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); if (el.focus && /INPUT|TEXTAREA/.test(el.tagName)) setTimeout(() => el.focus(), 300); }
 }
+
+// ================= INVESTOR: sign up with the wristband ID, then see every shop the wristband saved =================
+let IV = null, ivMode = "signin";
+function showWho(w) {
+  const inv = w === "investor";
+  $("investor").classList.toggle("hidden", !inv); $("seller").classList.toggle("hidden", inv);
+  $("wsInv").classList.toggle("on", inv); $("wsSeller").classList.toggle("on", !inv);
+  if (inv) { if (session?.type === "inv") ivLoad(); else { if (QS.get("band")) ivMode = "register"; ivDrawLogin(); } }
+}
+function ivDrawLogin() {
+  const reg = ivMode === "register", band = (QS.get("band") || "").replace(/[^0-9a-f]/gi, "").toUpperCase();
+  $("ivBox").innerHTML = `<div class="box"><h2>💼 Investor</h2>
+    <p class="muted">Tap your Wasla wristband on a seller's station to save the shop. Then sign in here to see all the shops you saved.</p>
+    <div class="whoSwitch" style="margin:0 0 6px"><button type="button" class="${reg ? "" : "on"}" onclick="ivMode='signin';ivDrawLogin()">Sign in</button><button type="button" class="${reg ? "on" : ""}" onclick="ivMode='register';ivDrawLogin()">New? Create account</button></div>
+    ${reg ? `<label for="ivBand">Wristband ID</label><input id="ivBand" value="${esc(band)}" placeholder="A3F21C09" autocapitalize="characters" autocomplete="off" style="font-family:ui-monospace,monospace;letter-spacing:1px">
+      <p class="hint">It's printed on the back of your wristband, and the station shows it every time you tap.</p>` : ""}
+    <label for="ivUser">Username</label><input id="ivUser" autocomplete="username" autocapitalize="none" placeholder="omar_k">
+    <label for="ivPass">${reg ? "Choose a password (8+ characters)" : "Password"}</label><input id="ivPass" type="password" autocomplete="${reg ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')ivGo()">
+    <div class="row"><button onclick="ivGo()">${reg ? "Create account" : "Sign in"}</button></div>
+    <div class="msg" id="ivMsg"></div></div>`;
+}
+async function ivGo() {
+  const reg = ivMode === "register", username = $("ivUser").value.trim(), password = $("ivPass").value, band = reg ? $("ivBand").value.replace(/[^0-9a-f]/gi, "").toUpperCase() : "";
+  if (reg && band.length < 6) return $("ivMsg").textContent = "Type your wristband ID (letters and numbers on the back of the band).";
+  if (!username || !password) return $("ivMsg").textContent = "Type your username and password.";
+  try {
+    const r = await api(reg ? "inv.register" : "inv.login", { username, password, band }, undefined);
+    session = { type: "inv", code: r.code, token: r.token }; try { localStorage.setItem("session", JSON.stringify(session)); } catch (e) {}
+    if (QS.get("band")) history.replaceState(null, "", location.pathname);
+    ivLoad();
+  } catch (e) {
+    $("ivMsg").textContent = { login: "Wrong username or password.", usertaken: "This username is taken. Choose another one.", bandtaken: "This wristband already belongs to an account. Sign in instead.",
+      username: "Username: 3 to 24 letters or numbers.", passShort: "The password needs at least 8 characters.", band: "Check the wristband ID." }[e.code] || errText(e);
+  }
+}
+async function ivLoad() {
+  $("ivBox").innerHTML = `<div class="box"><p>⏳ Loading your shops…</p></div>`;
+  try { IV = await api("inv.home", {}, session.token); } catch (e) { if (e.code === "auth" || e.code === "login") { ivLogout(); } else $("ivBox").innerHTML = `<div class="box"><p>⚠️ ${esc(errText(e))}</p></div>`; return; }
+  const L = IV.sellers || [], e = encodeURIComponent, who = IV.username || "investor";
+  const msg = n => `Hello ${n}! I'm ${who}, an investor. I saved your shop at the festival with my Wasla wristband and I'd like to talk about working together.`;
+  $("ivBox").innerHTML = `<div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">💼 Hi, ${esc(who)}</h2><button class="ghost" style="margin:0" onclick="ivLogout()">Log out</button></div>
+      <p class="muted" style="margin:12px 0 4px">Your wristband${(IV.bands || []).length > 1 ? "s" : ""}:</p>
+      ${(IV.bands || []).map(b => `<span class="ivBand">${esc(b)}</span>`).join("") || `<span class="muted">None yet.</span>`}
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">➕ Add a wristband</summary>
+        <div class="row" style="align-items:center"><input id="ivAdd" placeholder="A3F21C09" autocapitalize="characters" style="flex:1;font-family:ui-monospace,monospace"><button style="margin:0" onclick="ivAddBand()">Add</button></div><div class="msg" id="ivAddMsg"></div></details>
+    </div>
+    <div class="box"><h2>🏪 Shops you saved (${L.length})</h2>
+      ${L.map(x => `<div class="ivShop">${x.photo ? `<img src="${esc(imgUrl(x.photo))}" alt="" referrerpolicy="no-referrer">` : `<div class="ivNo">🏪</div>`}
+        <div class="ivT"><b>${esc(x.name)}</b><small>📍 ${esc(x.place || "")}</small><small>Saved ${esc(String(x.tappedAt || "").replace("T", " ").slice(0, 16))}</small>
+          <div class="row"><a class="btnlink" href="?shop=${e(x.id)}">✨ Open + ask AI</a>
+            ${x.whatsapp ? `<a class="btnlink" target="_blank" rel="noopener" href="https://wa.me/${esc(x.whatsapp)}?text=${e(msg(x.name))}">💬 WhatsApp</a>` : ""}
+            ${x.email ? `<a class="btnlink" href="mailto:${esc(x.email)}?subject=${e("Working together: " + x.name)}&body=${e(msg(x.name) + "\n\n")}">✉️ Email</a>` : ""}</div></div></div>`).join("")
+        || `<p class="muted">No shops yet. At the festival, tap your wristband on a seller's Wasla station: the shop appears here.</p>`}
+    </div>`;
+}
+async function ivAddBand() {
+  const band = $("ivAdd").value.replace(/[^0-9a-f]/gi, "").toUpperCase(); if (band.length < 6) return $("ivAddMsg").textContent = "Check the wristband ID.";
+  try { await api("inv.band", { band }, session.token); ivLoad(); }
+  catch (e) { $("ivAddMsg").textContent = e.code === "bandtaken" ? "This wristband already belongs to another account." : errText(e); }
+}
+function ivLogout() { session = null; IV = null; try { localStorage.removeItem("session"); } catch (e) {} ivMode = "signin"; ivDrawLogin(); }
 </script>
 <script>
 /* qrcode-generator by Kazuhiko Arase, MIT licence */
