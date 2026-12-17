@@ -276,6 +276,18 @@ A["s.addProduct"] = async (env, b, req) => {
   await fb(env, `sellers/${id}/products/${key}`, "PUT", p);
   return { key, link: `?ps=${encodeURIComponent(id)}&pk=${encodeURIComponent(key)}` };
 };
+// UPDATE a product: same key, so its NFC stickers, questions and taps stay linked to it
+A["s.updateProduct"] = async (env, b, req) => {
+  const id = await who(env, req, "s"), k = KEY(b.key); if (!k) throw bad("bad");
+  const old = await fb(env, `sellers/${id}/products/${k}`);
+  if (!old) throw new ApiError(404, "noproduct");
+  const p = cleanProduct(b.product);
+  if (!(p.nameEn || p.nameAr)) throw bad("product");
+  const oldVid = vidIdOf(old.video, id, "mp4|mov|webm");
+  if (oldVid && vidIdOf(p.video, id, "mp4|mov|webm") !== oldVid) await dropVideo(env, id, oldVid);   // the old video was replaced or removed
+  await fb(env, `sellers/${id}/products/${k}`, "PUT", { ...old, ...p });                              // keeps the sticker links (tags)
+  return { key: k };
+};
 A["s.delProduct"] = async (env, b, req) => {
   const id = await who(env, req, "s"), k = KEY(b.key); if (!k) throw bad("bad");
   const old = await fb(env, `sellers/${id}/products/${k}`);
