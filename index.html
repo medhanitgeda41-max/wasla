@@ -431,6 +431,7 @@
   .demoBtn { display:block; width:100%; margin:12px 0 0; padding:13px 16px; border-radius:12px; font-size:15px; font-weight:600;
              background:transparent; color:var(--madder,#7a4a22); border:1.5px solid var(--madder,#7a4a22); }
   .demoBtn:hover { background:var(--sand2); color:var(--madder2,var(--madder)); }
+.stSteps{margin:6px 0 10px 18px;padding:0;line-height:1.6}.stProg{margin:10px 0}.stBar{height:12px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden}.stBar i{display:block;height:100%;width:0;background:var(--saffron,#C9963F);transition:width .3s}
 </style>
 </head>
 <body>
@@ -532,7 +533,7 @@
           <div class="stat"><b id="sAllowed">0</b><span data-t="statAllowed"></span></div>
         </div>
         <div id="sMetrics"></div>
-        <p><span data-t="yourStation"></span> <b id="sStation">-</b> · <span class="muted" id="sWhoAmI"></span></p>
+        <p class="hidden"><span data-t="yourStation"></span> <b id="sStation">-</b> · <span class="muted" id="sWhoAmI"></span></p>
         <div id="tapLinkBox" class="hidden"></div>
         <div id="hasStation" class="row hidden" style="margin-top:0"><button class="red" onclick="unpairStation()" data-t="returnBtn"></button><button class="ghost" onclick="reportStation()">🚨 <span data-t="reportBtn"></span></button></div>
         <div class="msg" id="stMsg0"></div>
@@ -582,13 +583,20 @@
           <textarea id="pStoryEn"></textarea><textarea id="pStoryAr"></textarea><div id="pGallery"></div><textarea id="pVideos"></textarea></div>
       </div>
 
-      <!-- connect the station: at the bottom, after the profile -->
-      <div class="box hidden" id="noStationBox" data-sec="station" style="border:2px solid var(--saffron,#C9963F)">
-        <h2>📟 <span class="lx" data-en="Connect your station" data-ar="اربط جهازك"></span></h2>
-        <label for="lCode" data-t="stationId"></label><input id="lCode" maxlength="12" autocapitalize="characters" placeholder="ST482913" style="font-size:20px;letter-spacing:2px">
-        <div class="hint" data-t="stationHelp"></div>
-        <div class="row"><button onclick="pairStation()" data-t="linkBtn"></button></div>
-        <div class="msg" id="stMsg"></div>
+      <!-- send the shop to the station through its USB cable (no station number, no pairing code) -->
+      <div class="box" id="stationSyncBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
+        <h2>📟 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></h2>
+        <p class="muted lx" data-en="Copies your shop (details, photos, videos and products) onto the station's memory card through its USB cable. Then the station connects to Wi-Fi as usual for the AI, and keeps your shop up to date by itself." data-ar="ينسخ متجرك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. بعدها يتصل الجهاز بالواي فاي كالمعتاد من أجل المساعد ويحدّث متجرك بنفسه."></p>
+        <ol class="stSteps">
+          <li class="lx" data-en="Plug the station's USB cable into this phone or laptop (a phone needs a USB-C OTG adapter)." data-ar="صِل كابل USB الخاص بالجهاز بهذا الهاتف أو الحاسوب (الهاتف يحتاج محوّل USB-C OTG)."></li>
+          <li class="lx" data-en="Press “Send data to station” and choose the station (USB serial)." data-ar="اضغط «إرسال البيانات إلى الجهاز» واختر الجهاز (USB serial)."></li>
+          <li class="lx" data-en="Keep the cable in until it says Done. The station then sets up Wi-Fi as usual." data-ar="أبقِ الكابل حتى تظهر «تم». بعدها يضبط الجهاز الواي فاي كالمعتاد."></li>
+        </ol>
+        <button id="stSendBtn" style="width:100%;padding:14px;font-size:17px" onclick="sendToStation()">🔌 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></button>
+        <div id="stProg" class="stProg hidden"><div class="stBar"><i id="stBarIn"></i></div><div class="muted" id="stProgTxt"></div></div>
+        <div class="msg" id="stSyncMsg"></div>
+        <p class="hint lx" data-en="Works in Chrome or Edge on a laptop, and in Chrome on Android phones that support USB serial (not on iPhone)." data-ar="يعمل في Chrome أو Edge على الحاسوب، وفي Chrome على هواتف أندرويد التي تدعم USB serial (لا يعمل على آيفون)."></p>
+        <div style="display:none"><input id="lCode"><div id="stMsg"></div></div><!-- the old pairing code still reads these -->
       </div>
 
       <!-- products -->
@@ -605,6 +613,8 @@
         <select id="nType" class="hidden"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
         <label for="nNameEn">Product name</label><input id="nNameEn" placeholder="Sidr honey">
         <label for="nDescEn">Product description</label><textarea id="nDescEn" rows="3" placeholder="What it is, how it is made, price"></textarea>
+        <label for="nInfo"><span class="lx" data-en="Details for the station's AI (optional)" data-ar="تفاصيل لمساعد الجهاز (اختياري)"></span></label><textarea id="nInfo" rows="3" maxlength="1500" placeholder="Ingredients, protein / calories, allergens, how to use, where it is made…"></textarea>
+        <div class="hint lx" data-en="Visitors can ask the station about these by typing, e.g. “how much protein does it have?”" data-ar="يمكن للزوار سؤال الجهاز عنها بالكتابة، مثل «كم فيه بروتين؟»"></div>
         <label>Product photo</label>
         <div style="display:none"><input id="nNameAr"><input id="nDescAr"><input id="nPrice"><input id="nSize"></div>
         <div class="drops" style="grid-template-columns:1fr">
@@ -1054,7 +1064,7 @@ async function sellerRegister() {
   if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) return $("rMsg").textContent = "Username: at least 3 letters or numbers (no spaces).";
   if (password.length < 8) return $("rMsg").textContent = t("errPassShort");
   try { const r = await api("s.register", { username, password }); $("rMsg").textContent = ""; $("rPass").value = ""; startSellerSession(r);
-    setTimeout(() => { showSec("station"); $("stationAsk").classList.remove("hidden"); }, 400); }
+    setTimeout(() => showSec("profile"), 400); }
   catch (e) { $("rMsg").textContent = e.code === "exists" ? "This username is taken. Try another one." : errText(e); }
 }
 
@@ -1083,9 +1093,8 @@ async function loadSeller() {
   }
   $("sWhoAmI").textContent = S.email || S.id;
   $("sStation").textContent = S.station || "-";
-  $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
+  $("hasStation").classList.add("hidden");                                  // no station number or pairing any more: the cable does it
   const hasProfile = !!((S.profile || {}).nameEn || (S.profile || {}).nameAr);
-  $("noStationBox").classList.toggle("hidden", !!S.station || (localStorage.getItem("sSec") || "profile") !== "station");
   if (!S.station && !$("lCode").value) { let pid = ""; try { pid = localStorage.getItem("pairId") || ""; } catch (e) {} if (pid) $("lCode").value = "ST" + pid; }
   drawTapLink(S.station);
   $("stMsg").textContent = S.returnPending ? t("pendingReturn") : "";
@@ -1262,7 +1271,7 @@ function openEditProduct(key) {
   openAddProduct(); EDIT_KEY = key; setProdFormMode(true);
   $("nType").value = pr.type === "service" ? "service" : "product";
   $("nNameEn").value = pr.nameEn || ""; $("nNameAr").value = pr.nameAr || "";
-  $("nDescEn").value = pr.descEn || ""; $("nDescAr").value = pr.descAr || "";
+  $("nDescEn").value = pr.descEn || ""; $("nDescAr").value = pr.descAr || ""; $("nInfo").value = pr.info || "";
   $("nPrice").value = pr.price || ""; $("nSize").value = pr.size || "";
   $("nPhoto").value = pr.photo || ""; $("nVideo").value = pr.video || "";
   if (pr.photo) drawDrop("photo", "done", pr.photo);
@@ -1270,7 +1279,7 @@ function openEditProduct(key) {
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
-    descAr: $("nDescAr").value.trim(), price: $("nPrice").value.trim(), size: $("nSize").value.trim(), photo: $("nPhoto").value.trim(), video: $("nVideo").value.trim() };
+    descAr: $("nDescAr").value.trim(), info: $("nInfo").value.trim(), price: $("nPrice").value.trim(), size: $("nSize").value.trim(), photo: $("nPhoto").value.trim(), video: $("nVideo").value.trim() };
   if (VID_BUSY) return $("nMsg").textContent = tt("Wait until the video has finished uploading.", "انتظر حتى ينتهي رفع الفيديو.");
   if (!(product.nameEn || product.nameAr)) return $("nMsg").textContent = tt("Write the product name (English or Arabic).", "اكتب اسم المنتج (بالإنجليزية أو العربية).");
   try {
@@ -1284,7 +1293,7 @@ async function addProduct() {
     let key = r && r.key;
     await loadSeller();
     if (!key) { const ps = Object.entries((sellerHome && sellerHome.products) || {}).filter(([, p]) => (p.nameEn || "") === product.nameEn && (p.nameAr || "") === product.nameAr); key = ps.length ? ps[ps.length - 1][0] : ""; }
-    ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize"].forEach(i => $(i).value = ""); VID_UNSAVED = ""; resetDrops(); $("nMsg").textContent = "";
+    ["nNameEn","nNameAr","nDescEn","nDescAr","nInfo","nPrice","nSize"].forEach(i => $(i).value = ""); VID_UNSAVED = ""; resetDrops(); $("nMsg").textContent = "";
     closeAddProduct();
   } catch (e) { $("nMsg").textContent = errText(e); }
 }
@@ -1457,7 +1466,7 @@ async function useMedia(f, kind) {
 }
 function openAddProduct() {
   EDIT_KEY = ""; setProdFormMode(false);
-  ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize"].forEach(i => $(i).value = ""); $("nType").value = "product";
+  ["nNameEn","nNameAr","nDescEn","nDescAr","nInfo","nPrice","nSize"].forEach(i => $(i).value = ""); $("nType").value = "product";
   $("prodListView").classList.add("hidden"); $("prodAddView").classList.remove("hidden");
   $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = ""; resetDrops();
   $("prodAddView").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("nNameEn").focus(), 300);
@@ -2533,6 +2542,127 @@ async function unlinkTag(uid) {
   try { await api("s.tagUnlink", { uid }, tok()); loadSeller(); } catch (e) { toast(errText(e)); }
 }
 // ----- NFC: write the product link onto a small sticker (Android Chrome: here; iPhone: with the free NFC Tools app) -----
+// ================= SEND DATA TO STATION (the USB cable) =================
+// The seller plugs the station's USB cable into their phone or laptop and presses "Send data to station".
+// Chrome talks to the station through the cable (Web Serial API). The station gets its own hidden login and the shop
+// details, then ASKS for each photo/video it still needs ("GET <link>"); this page downloads it and passes it down the cable.
+// After that the station joins Wi-Fi as usual (for the AI) and keeps the shop up to date by itself.
+// Opening the cable restarts the station, so we keep saying hello until it is ready.
+const ST_BAUD = 921600, ST_BLOCK = 16384;
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+const hex8 = n => n.toString(16).padStart(8, "0");
+let ST_BUSY = false;
+function stProg(text, pct) {
+  $("stProg").classList.toggle("hidden", pct == null); if (pct != null) $("stBarIn").style.width = Math.max(2, Math.min(100, pct)) + "%";
+  $("stProgTxt").textContent = text || "";
+}
+function lineReader(port) {           // only lines that start with "@W " come from the station's program (the rest is its log)
+  const reader = port.readable.getReader(), dec = new TextDecoder(); let buf = "", pending = null;
+  return {
+    async next(ms = 20000) {
+      const t0 = Date.now();
+      for (;;) {
+        const i = buf.indexOf("\n");
+        if (i >= 0) { const ln = buf.slice(0, i).replace(/\r$/, ""); buf = buf.slice(i + 1); const k = ln.indexOf("@W "); if (k >= 0) return ln.slice(k + 3).trim(); continue; }
+        pending = pending || reader.read();
+        const left = ms - (Date.now() - t0); if (left <= 0) throw new Error("timeout");
+        const r = await Promise.race([pending, new Promise(z => setTimeout(() => z("timeout"), left))]);
+        if (r === "timeout") throw new Error("timeout");
+        pending = null; if (r.done) throw new Error("closed"); buf += dec.decode(r.value, { stream: true });
+        if (buf.length > 200000) buf = buf.slice(-2000);
+      }
+    },
+    async until(prefix, ms) { for (;;) { const ln = await this.next(ms); if (ln.startsWith(prefix)) return ln; if (ln.startsWith("BAD")) throw new Error(ln); } },
+    async close() { try { await reader.cancel(); } catch (e) {} try { reader.releaseLock(); } catch (e) {} }
+  };
+}
+const enc8 = s => new TextEncoder().encode(s);
+async function sendBlob(w, rd, bytes, onSent) {
+  for (let o = 0; o < bytes.length; o += ST_BLOCK) {
+    const part = bytes.subarray(o, Math.min(bytes.length, o + ST_BLOCK));
+    await w.write(part);
+    const ack = await rd.until("ACK ", 30000);
+    if (Number(ack.slice(4)) !== o + part.length) throw new Error(tt("The cable lost some data. Try again.", "فقد الكابل بعض البيانات. حاول مرة أخرى."));
+    onSent && onSent(o + part.length);
+  }
+}
+async function fetchAll(url, onPart) {              // a photo or a station video, in 512 KB pieces (how the Wasla server sends big files)
+  const parts = []; let got = 0, total = Infinity;
+  while (got < total) {
+    let r, tries = 0;
+    for (;;) { try { r = await fetch(url, { headers: { Range: `bytes=${got}-${got + 4 * 524288 - 1}` } }); if (r.status === 206 || r.status === 200) break; throw new Error("HTTP " + r.status); }
+               catch (e) { if (++tries >= 3) throw e; await new Promise(z => setTimeout(z, 800 * tries)); } }
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (r.status === 200) return b;
+    const m = (r.headers.get("Content-Range") || "").match(/\/(\d+)$/); if (m) total = Number(m[1]);
+    if (!b.length) break;
+    parts.push(b); got += b.length; onPart && onPart(got, total);
+  }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+async function sendToStation() {
+  if (ST_BUSY) return;
+  const msg = $("stSyncMsg"); msg.textContent = "";
+  if (!("serial" in navigator)) {
+    msg.innerHTML = `⚠️ ${tt("This browser can't use the cable. Use Chrome or Edge on a laptop, or Chrome on an Android phone that supports USB serial.", "هذا المتصفح لا يستطيع استخدام الكابل. استخدم Chrome أو Edge على حاسوب، أو Chrome على هاتف أندرويد يدعم USB serial.")}`;
+    return;
+  }
+  if (typeof profBusy === "function" && profBusy()) { msg.textContent = tt("Save your profile first.", "احفظ ملفك أولاً."); return; }
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch (e) { return; }            // the port chooser was closed
+  ST_BUSY = true; $("stSendBtn").disabled = true;
+  let rd = null, w = null, files = 0, missed = 0;
+  try {
+    await port.open({ baudRate: ST_BAUD, bufferSize: 65536 });
+    rd = lineReader(port); w = port.writable.getWriter();
+    stProg(tt("Waiting for the station to start…", "انتظار تشغيل الجهاز…"), 2);
+    let ready = false;
+    for (let i = 0; i < 40 && !ready; i++) {                                              // the station restarts when the cable opens
+      await w.write(enc8("\nWASLA HELLO 1\n"));
+      try { await rd.until("READY", 1000); ready = true; } catch (e) { if (!/timeout/.test(e.message)) throw e; }
+    }
+    if (!ready) throw new Error(tt("The station didn't answer. Check the cable and that the station is on, then try again.", "لم يرد الجهاز. تحقق من الكابل وأن الجهاز يعمل ثم حاول مرة أخرى."));
+    stProg(tt("Preparing your shop…", "تجهيز متجرك…"), 5);
+    const r = await api("s.cableStation", {}, tok());                                     // the station's own login + the shop details
+    await w.write(enc8(`CRED ${r.station} ${r.key}\n`)); await rd.until("OK login", 15000);
+    const sj = enc8(JSON.stringify(r.info));
+    await w.write(enc8(`SHOP ${sj.length} ${hex8(crc32(sj))}\n`)); await rd.until("GO", 15000);
+    await sendBlob(w, rd, sj); await rd.until("OK shop", 15000);
+    stProg(tt("The station is checking what it needs…", "الجهاز يتحقق مما يحتاجه…"), 10);
+    for (;;) {
+      const ln = await rd.next(120000);
+      if (ln.startsWith("DONE")) break;
+      if (ln.startsWith("BAD")) throw new Error(ln);
+      const m = ln.match(/^GET (?:(\d+)\/(\d+) )?(\S+)/); if (!m) continue;
+      const [, k, n, url] = m, label = n ? tt(`Item ${k} of ${n}`, `العنصر ${k} من ${n}`) : "", base = n ? 10 + 88 * (k - 1) / n : 50, step = n ? 88 / n : 0;
+      let bytes = null, last = 0;
+      const keepAlive = setInterval(() => { w.write(enc8("WAIT\n")).catch(() => {}); }, 2000);   // the station waits while we download
+      try { bytes = await fetchAll(url, (g, t) => { if (Date.now() - last > 400) { last = Date.now(); stProg(`${label} · ${tt("downloading", "تنزيل")} ${(g / 1048576).toFixed(1)} / ${(t / 1048576).toFixed(1)} MB`, base + step * 0.5 * g / t); } }); }
+      catch (e) { bytes = null; }
+      finally { clearInterval(keepAlive); }
+      if (!bytes || !bytes.length) { await w.write(enc8("MISS\n")); missed++; continue; }
+      await w.write(enc8(`DATA ${bytes.length} ${hex8(crc32(bytes))}\n`));
+      const go = await rd.until("", 30000);
+      if (!go.startsWith("GO")) { missed++; continue; }                                     // SKIP: too big for the station
+      await sendBlob(w, rd, bytes, s => stProg(`${label} · ${tt("sending", "إرسال")} ${(s / 1048576).toFixed(1)} / ${(bytes.length / 1048576).toFixed(1)} MB`, base + step * (0.5 + 0.5 * s / bytes.length)));
+      const res = await rd.until("", 120000);                                                // OK, or BAD if it arrived damaged
+      if (res.startsWith("OK")) files++; else missed++;
+    }
+    await w.write(enc8("BYE\n"));
+    stProg(tt("Done ✓", "تم ✓"), 100);
+    msg.innerHTML = `<span class="ok">✅ ${tt(`Your shop is on the station (${files} photo(s)/video(s) copied). It will now connect to Wi-Fi for the AI.`, `متجرك على الجهاز الآن (نُسخت ${files} صورة/فيديو). سيتصل الآن بالواي فاي من أجل المساعد.`)}</span>` +
+      (missed ? `<br>⚠️ ${tt(`${missed} item(s) could not be copied; the station will download them itself over Wi-Fi.`, `تعذّر نسخ ${missed} عنصر؛ سيُنزّلها الجهاز بنفسه عبر الواي فاي.`)}` : "");
+  } catch (e) {
+    stProg("", null);
+    const m = String(e.message || e);
+    msg.textContent = "❌ " + (e instanceof ApiErr ? errText(e) : /timeout/.test(m) ? tt("The station stopped answering. Check the cable and try again.", "توقف الجهاز عن الرد. تحقق من الكابل وحاول مرة أخرى.") : m);
+  } finally {
+    try { if (w) w.releaseLock(); } catch (e) {} if (rd) await rd.close(); try { await port.close(); } catch (e) {}
+    ST_BUSY = false; $("stSendBtn").disabled = false;
+    setTimeout(() => { if (!ST_BUSY) stProg("", null); }, 5000);
+  }
+}
 async function writeTag(key) {
   const link = prodLink(key);
   const box = document.createElement("div"); box.className = "nfcsheet";
