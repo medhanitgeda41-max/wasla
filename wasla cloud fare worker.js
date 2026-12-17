@@ -166,14 +166,14 @@ A["v.login"] = async (env, b) => {
   return { token: await makeToken(env, "v", code, 30), code };
 };
 // ----- the shared demo seller: anyone can open it from the login page with one click (no sign-up) -----
-const DEMO_SELLER_ID = "arowcafe", DEMO_SELLER_PASS = "12345678";
+const DEMO_SELLER_ID = "arow", DEMO_SELLER_PASS = "12345678";
 async function ensureDemoSeller(env) {               // made once, the first time someone opens it (an existing arowcafe account is left as it is)
   if (await fb(env, `sellers/${DEMO_SELLER_ID}/passHash`)) return;
   const P = (nameEn, price, descEn, size) => ({ type: "product", nameEn, nameAr: "", descEn, descAr: "", price, size, photo: "", video: "" });
   await fbMulti(env, {
     [`sellers/${DEMO_SELLER_ID}/passHash`]: await makeHash(DEMO_SELLER_ID + DEMO_SELLER_PASS),
     [`sellers/${DEMO_SELLER_ID}/demo`]: true,
-    [`sellers/${DEMO_SELLER_ID}/profile`]: { nameEn: "Arowcafe", nameAr: "مقهى أرو", placeEn: "Demo stall", aboutEn: "A small Emirati cafe: karak tea, Arabic coffee with dates, and fresh luqaimat. This is the Wasla demo seller account." },
+    [`sellers/${DEMO_SELLER_ID}/profile`]: { nameEn: "Arow", nameAr: "أرو", placeEn: "Demo stall", aboutEn: "A small Emirati cafe: karak tea, Arabic coffee with dates, and fresh luqaimat. This is the Wasla demo seller account." },
     [`sellers/${DEMO_SELLER_ID}/products/demo-karak`]: P("Karak tea", "5", "Strong black tea with milk, cardamom and saffron, made fresh at the stall.", "Cup"),
     [`sellers/${DEMO_SELLER_ID}/products/demo-gahwa`]: P("Arabic coffee with dates", "12", "Light-roast coffee with cardamom, served with three Khalas dates.", "Pot for 2"),
     [`sellers/${DEMO_SELLER_ID}/products/demo-luqaimat`]: P("Luqaimat", "15", "Sweet dumplings with date syrup and sesame, cooked to order.", "Box of 10"),
