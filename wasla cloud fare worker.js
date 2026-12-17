@@ -12,7 +12,7 @@
 
 const DEFAULT_DB = "https://liwaloop-default-rtdb.firebaseio.com";
 const ITER = 10000;              // password hashing rounds (kept small for the free plan's CPU limit)
-const MAX_TRIES = 5, LOCK_MIN = 15;
+const MAX_TRIES = 10, LOCK_MIN = 0.5;   // 10 wrong passwords in a row -> a short 30-second pause (no more 15-minute lock)
 const enc = new TextEncoder();
 
 class ApiError extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
@@ -188,8 +188,8 @@ A["s.login"] = async (env, b) => {
   if (isDemoSellerId(id) && pass === DEMO_SELLER_PASS) await ensureDemoSeller(env);
   const stored = await fb(env, `sellers/${id}/passHash`);
   if (!stored) throw new ApiError(404, "noseller");
-  if (isDemoSellerId(id)) {                             // the demo is never locked (strangers typing wrong passwords can't block it)
-    if (!(await checkHash(stored, id + pass))) throw new ApiError(403, "pass");
+  if (isDemoSellerId(id)) {                             // the demo: the demo password always opens it, and it is never locked
+    if (pass !== DEMO_SELLER_PASS && !(await checkHash(stored, id + pass))) throw new ApiError(403, "pass");
     return { token: await makeToken(env, "s", id, 1), id };
   }
   const lk = `s_${id}`, l = await getLock(env, lk);
@@ -255,7 +255,8 @@ A["s.home"] = async (env, b, req) => {
            contacts: await safe("contacts", () => contactsOf(S), []), contactsAI: S.contactsAI || null,
            pro: await safe("pro", () => sellerPro(env, id, S), false), demo: await safe("demo", () => isDemoSeller(id, S), false), coach: S.coach || null,
            subAsked: await safe("sub", async () => !!(await fb(env, `subRequests/seller_${id}`)), false), videoMaxMB: Math.round(vidMax(env) / 1048576),
-           stationVids: S.stationVids && typeof S.stationVids === "object" ? S.stationVids : {} };
+           stationVids: S.stationVids && typeof S.stationVids === "object" ? S.stationVids : {},
+           stationPhotos: S.stationPhotos && typeof S.stationPhotos === "object" ? S.stationPhotos : {} };
 };
 A["s.profile"] = async (env, b, req) => {
   const id = await who(env, req, "s"), p = b.profile || {};
@@ -1006,10 +1007,11 @@ A["s.upload"] = async (env, b, req) => {
   const id = await who(env, req, "s");
   const m = String(b.data || "").match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
   if (!m || m[1].length > 300000) throw bad("photo");
-  const list = await fb(env, `photoIndex/${id}`) || {};
-  if (Object.keys(list).length >= MAX_PHOTOS) throw bad("tooMany");
+  const station = !!b.station, idx = station ? "stationPhotoIndex" : "photoIndex";   // station copies (small, for the ESP32) have their own limit
+  const list = await fb(env, `${idx}/${id}`) || {};
+  if (Object.keys(list).length >= (station ? 200 : MAX_PHOTOS)) throw bad("tooMany");
   const key = pushKey().replace(/[^A-Za-z0-9_-]/g, "");
-  await fbMulti(env, { [`uploads/${id}/${key}`]: m[1], [`photoIndex/${id}/${key}`]: uaeNow() });
+  await fbMulti(env, { [`uploads/${id}/${key}`]: m[1], [`${idx}/${id}/${key}`]: uaeNow() });
   return { url: `${new URL(req.url).origin}/img/${id}/${key}.jpg` };
 };
 // ================= PRODUCT VIDEOS: uploaded straight from the phone, kept in the database in 512 KB pieces =================
@@ -1068,6 +1070,17 @@ function vidIdOf(u, seller, exts = "mp4|mov|webm|mjpeg") {
   const m = String(u || "").match(new RegExp(`/vid/([A-Za-z0-9_-]{1,40})/([A-Za-z0-9_-]{1,40})\\.(${exts})$`));
   return m && (!seller || m[1] === seller) ? m[2] : "";
 }
+// "<worker>/img/<seller>/<key>.jpg" -> "<key>" (only this seller's own uploads)
+function imgKeyOf(u, seller) { const m = String(u || "").match(/\/img\/([A-Za-z0-9_-]{1,40})\/([A-Za-z0-9_-]{1,40})\.jpg$/); return m && (!seller || m[1] === seller) ? m[2] : ""; }
+// the website made a small STATION COPY of a photo (480 px, ~40 KB instead of ~220 KB): the station downloads it 5x faster
+A["s.stationPhoto"] = async (env, b, req) => {
+  const id = await who(env, req, "s"), src = imgKeyOf(b.src, id), copy = imgKeyOf(b.url, id);
+  if (!src || !copy || !(await fb(env, `stationPhotoIndex/${id}/${copy}`))) throw bad("bad");
+  const old = imgKeyOf(await fb(env, `sellers/${id}/stationPhotos/${src}`), id);
+  if (old && old !== copy) await fbMulti(env, { [`uploads/${id}/${old}`]: null, [`stationPhotoIndex/${id}/${old}`]: null });
+  await fb(env, `sellers/${id}/stationPhotos/${src}`, "PUT", String(b.url));
+  return {};
+};
 // the website made a station copy of one of the seller's videos: remember which video it belongs to
 A["s.stationVid"] = async (env, b, req) => {
   const id = await who(env, req, "s"), src = vidIdOf(b.src, id, "mp4|mov|webm"), copy = vidIdOf(b.url, id, "mjpeg");
@@ -1100,9 +1113,12 @@ async function serveVideo(env, request, url) {           // phones ask for a par
   let a = rg && rg[1] !== "" ? Number(rg[1]) : 0, z = rg && rg[2] !== "" ? Number(rg[2]) : size - 1;
   if (rg && rg[1] === "" && rg[2] !== "") { a = Math.max(0, size - Number(rg[2])); z = size - 1; }   // "the last N bytes"
   if (a >= size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}`, "Access-Control-Allow-Origin": "*" } });
-  const n = Math.floor(a / VID_CHUNK); z = Math.min(z, size - 1, (n + 1) * VID_CHUNK - 1);              // at most one piece per answer
-  const piece = await videoPiece(env, m[1], m[2], n, url.origin, meta); if (!piece) return null;
-  const body = piece.subarray(a - n * VID_CHUNK, z - n * VID_CHUNK + 1);
+  const n = Math.floor(a / VID_CHUNK), per = m[3] === "mjpeg" ? 4 : 1;     // phones: one piece per answer; the station (mjpeg): up to 4 pieces = 4x fewer downloads
+  z = Math.min(z, size - 1, (n + per) * VID_CHUNK - 1);
+  const pieces = [];
+  for (let k = n; k * VID_CHUNK <= z; k++) { const pc = await videoPiece(env, m[1], m[2], k, url.origin, meta); if (!pc) return null; pieces.push(pc); }
+  const all = pieces.length === 1 ? pieces[0] : (() => { const out = new Uint8Array(pieces.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of pieces) { out.set(x, o); o += x.length; } return out; })();
+  const body = all.subarray(a - n * VID_CHUNK, z - n * VID_CHUNK + 1);
   return new Response(body, { status: 206, headers: { "Content-Type": meta.type, "Content-Length": String(body.length), "Content-Range": `bytes ${a}-${z}/${size}`,
     "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" } });
 }
@@ -1289,15 +1305,16 @@ async function stationApi(env, b, req) {
   if (b.action === "info") {
     if (!seller) return { seller: "" };
     const S = await fb(env, `sellers/${seller}`) || {}, p = S.profile || {}, SV = S.stationVids && typeof S.stationVids === "object" ? S.stationVids : {};
+    const SP = S.stationPhotos && typeof S.stationPhotos === "object" ? S.stationPhotos : {}, small = u => SP[imgKeyOf(u, seller)] || u;   // the small station copy if there is one
     const QS = await fb(env, `prodQs/${seller}`).catch(() => null) || {};
     const faqOf = k => { const c = {}; for (const x of Object.values(QS[k] || {})) { const q = String(x && x.q || "").replace(/[^\x20-\x7E]/g, "").trim(); if (q.length > 3) { const n = q.toLowerCase().replace(/[?.!\s]+$/, ""); c[n] = c[n] || [q.slice(0, 70), 0]; c[n][1]++; } }
       return Object.values(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); };
-    return { seller, ...sellerContact(S), qrKey: await qrKeyOf(env, st), qrStep: QR_STEP, leadsToday: (await fb(env, `leadCount/${seller}/${uaeNow().slice(0, 10)}`)) || 0, nameEn: str(p.nameEn, 60), placeEn: str(p.placeEn, 60), aboutEn: str(p.aboutEn, 200), photo: str(p.photo, 300),
+    return { seller, ...sellerContact(S), qrKey: await qrKeyOf(env, st), qrStep: QR_STEP, leadsToday: (await fb(env, `leadCount/${seller}/${uaeNow().slice(0, 10)}`)) || 0, nameEn: str(p.nameEn, 60), placeEn: str(p.placeEn, 60), aboutEn: str(p.aboutEn, 200), photo: str(small(p.photo), 300),
       visitors: Object.keys(S.fans || {}).length,
       products: Object.entries(S.products || {}).slice(0, 16).map(([k, x]) => ({ key: k, type: x.type === "service" ? "service" : "product", name: str(x.nameEn || x.nameAr, 40) || "Product",
-        price: str(x.price, 12), size: str(x.size, 20), desc: str(x.descEn || x.descAr, 160), photo: str(x.photo, 300), faq: faqOf(k),
+        price: str(x.price, 12), size: str(x.size, 20), desc: str(x.descEn || x.descAr, 160), photo: str(small(x.photo), 300), faq: faqOf(k),
         svid: str(SV[vidIdOf(x.video, seller, "mp4|mov|webm")] || "", 300) })),
-      gallery: (Array.isArray(p.gallery) ? p.gallery : []).map(u => str(u, 300)).filter(u => /^https:\/\//.test(u) && u !== p.photo).slice(0, 12),   // shop photos for the station's SD card
+      gallery: (Array.isArray(p.gallery) ? p.gallery : []).filter(u => /^https:\/\//.test(String(u || "")) && u !== p.photo).map(u => str(small(u), 300)).slice(0, 12),   // shop photos for the station's SD card
       videos: (Array.isArray(p.videos) ? p.videos : []).map(u => SV[vidIdOf(u, seller, "mp4|mov|webm")]).filter(Boolean).map(u => str(u, 300)).slice(0, 8) };   // station copies of the shop videos
   }
   if (b.action === "ptap") {                                // a product sticker tapped on the station's RFID reader
