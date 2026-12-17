@@ -413,7 +413,9 @@
   .authSwitch { text-align:center; margin:18px 0 0; font-size:14.5px; color:var(--muted); }
   .authSwitch a, .demoLink { color:var(--madder,#7a4a22); font-weight:600; text-decoration:none; cursor:pointer; }
   .authSwitch a:hover, .demoLink:hover { text-decoration:underline; }
-  .demoLine { text-align:center; margin:10px 0 0; font-size:14px; color:var(--muted); }
+  .demoBtn { display:block; width:100%; margin:12px 0 0; padding:13px 16px; border-radius:12px; font-size:15px; font-weight:600;
+             background:transparent; color:var(--madder,#7a4a22); border:1.5px solid var(--madder,#7a4a22); }
+  .demoBtn:hover { background:var(--sand2); color:var(--madder2,var(--madder)); }
 </style>
 </head>
 <body>
@@ -471,7 +473,7 @@
         </div>
         <button type="button" class="authGo" id="authGo" onclick="authSubmit()" data-t="login"></button>
         <p class="authSwitch" id="authSwitch"></p>
-        <p class="demoLine"><a href="#" class="demoLink" onclick="openDemoSeller();return false" data-t="demoTry"></a></p>
+        <button type="button" class="demoBtn" onclick="openDemoSeller()" data-t="demoTry"></button>
       </div>
     </div>
 
@@ -685,7 +687,7 @@ const T = {
    order:"Order on WhatsApp", visitSite:"Visit website", allowChat:"Allow this seller to message me", allowHelp:"They will only see your wristband's last 4 characters, never your number.",
    authTitleIn:"Seller login", authTitleUp:"Create your account", segUp:"Sign up", userPh:"Username", newUserPh:"Choose a username", pass8Ph:"Password (8+ characters)",
    forgot:"Forgot password?", forgotMsg:"Ask the Wasla team to reset your password.", newHere:"New here?", signUpNow:"Sign up now", haveAcc:"Have an account?",
-   demoTry:"Just looking? Try the demo (Arowcafe / 12345678)", demoToast:"You are in the demo seller account. Look around freely.",
+   demoTry:"Demo account", demoToast:"You are in the demo seller account. Look around freely.",
    sLoginTitle:"Seller login", emailOrId:"Email (or old seller ID)", email:"Email", password:"Password", newPassword:"Choose a password (8+ characters)",
    shopName:"Shop name (English or Arabic, optional)",
    sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
@@ -742,7 +744,7 @@ const T = {
    order:"اطلب عبر واتساب", visitSite:"زيارة الموقع", allowChat:"اسمح لهذا البائع بمراسلتي", allowHelp:"يرى البائع آخر 4 رموز من سوارك فقط، ولا يرى رقمك.",
    authTitleIn:"دخول البائع", authTitleUp:"أنشئ حسابك", segUp:"حساب جديد", userPh:"اسم المستخدم", newUserPh:"اختر اسم مستخدم", pass8Ph:"كلمة المرور (8 أحرف على الأقل)",
    forgot:"نسيت كلمة المرور؟", forgotMsg:"اطلب من فريق وصلة إعادة تعيين كلمة المرور.", newHere:"جديد هنا؟", signUpNow:"أنشئ حسابًا", haveAcc:"لديك حساب؟",
-   demoTry:"تريد التجربة فقط؟ جرّب الحساب التجريبي", demoToast:"أنت في حساب البائع التجريبي. تجوّل بحرية.",
+   demoTry:"الحساب التجريبي", demoToast:"أنت في حساب البائع التجريبي. تجوّل بحرية.",
    sLoginTitle:"دخول البائع", emailOrId:"البريد الإلكتروني (أو معرّف البائع القديم)", email:"البريد الإلكتروني", password:"كلمة المرور", newPassword:"اختر كلمة مرور (8 أحرف على الأقل)",
    shopName:"اسم المتجر (عربي أو إنجليزي، اختياري)",
    sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
