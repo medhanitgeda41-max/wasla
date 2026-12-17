@@ -586,11 +586,11 @@
       <!-- send the shop to the station through its USB cable (no station number, no pairing code) -->
       <div class="box" id="stationSyncBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
         <h2>📟 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></h2>
-        <p class="muted lx" data-en="Copies your shop (details, photos, videos and products) onto the station's memory card through its USB cable. Then the station connects to Wi-Fi as usual for the AI, and keeps your shop up to date by itself." data-ar="ينسخ متجرك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. بعدها يتصل الجهاز بالواي فاي كالمعتاد من أجل المساعد ويحدّث متجرك بنفسه."></p>
+        <p class="muted lx" data-en="Copies your shop (details, photos, videos and products) onto the station's memory card through its USB cable. The old shop on the station is deleted first. Your shop then stays on the station, even after it is switched off, until someone sends again. After that the station connects to Wi-Fi for the AI." data-ar="ينسخ متجرك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. يُحذف المتجر القديم أولاً. ثم يبقى متجرك على الجهاز، حتى بعد إطفائه، إلى أن يرسل أحد غيره. بعدها يتصل الجهاز بالواي فاي من أجل المساعد."></p>
         <ol class="stSteps">
           <li class="lx" data-en="Plug the station's USB cable into this phone or laptop (a phone needs a USB-C OTG adapter)." data-ar="صِل كابل USB الخاص بالجهاز بهذا الهاتف أو الحاسوب (الهاتف يحتاج محوّل USB-C OTG)."></li>
           <li class="lx" data-en="Press “Send data to station” and choose the station (USB serial)." data-ar="اضغط «إرسال البيانات إلى الجهاز» واختر الجهاز (USB serial)."></li>
-          <li class="lx" data-en="Keep the cable in until it says Done. The station then sets up Wi-Fi as usual." data-ar="أبقِ الكابل حتى تظهر «تم». بعدها يضبط الجهاز الواي فاي كالمعتاد."></li>
+          <li class="lx" data-en="Keep the cable in until it says Done. Only then does the station set up Wi-Fi, as usual." data-ar="أبقِ الكابل حتى تظهر «تم». بعدها يضبط الجهاز الواي فاي كالمعتاد."></li>
         </ol>
         <button id="stSendBtn" style="width:100%;padding:14px;font-size:17px" onclick="sendToStation()">🔌 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></button>
         <div id="stProg" class="stProg hidden"><div class="stBar"><i id="stBarIn"></i></div><div class="muted" id="stProgTxt"></div></div>
@@ -2651,8 +2651,8 @@ async function sendToStation() {
     }
     await w.write(enc8("BYE\n"));
     stProg(tt("Done ✓", "تم ✓"), 100);
-    msg.innerHTML = `<span class="ok">✅ ${tt(`Your shop is on the station (${files} photo(s)/video(s) copied). It will now connect to Wi-Fi for the AI.`, `متجرك على الجهاز الآن (نُسخت ${files} صورة/فيديو). سيتصل الآن بالواي فاي من أجل المساعد.`)}</span>` +
-      (missed ? `<br>⚠️ ${tt(`${missed} item(s) could not be copied; the station will download them itself over Wi-Fi.`, `تعذّر نسخ ${missed} عنصر؛ سيُنزّلها الجهاز بنفسه عبر الواي فاي.`)}` : "");
+    msg.innerHTML = `<span class="ok">✅ ${tt(`Your shop is on the station (${files} photo(s)/video(s) copied). It now connects to Wi-Fi for the AI. To change anything later, edit it here and press Send data to station again.`, `متجرك على الجهاز الآن (نُسخت ${files} صورة/فيديو). يتصل الآن بالواي فاي من أجل المساعد. لتغيير أي شيء لاحقاً عدّله هنا واضغط «إرسال البيانات إلى الجهاز» مرة أخرى.`)}</span>` +
+      (missed ? `<br>⚠️ ${tt(`${missed} photo(s)/video(s) could not be copied. Press Send data to station again to try again.`, `تعذّر نسخ ${missed} صورة/فيديو. اضغط «إرسال البيانات إلى الجهاز» مرة أخرى للمحاولة.`)}` : "");
   } catch (e) {
     stProg("", null);
     const m = String(e.message || e);
