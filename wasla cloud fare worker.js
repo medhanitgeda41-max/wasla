@@ -254,7 +254,8 @@ A["s.home"] = async (env, b, req) => {
            metrics: await safe("metrics", () => metricsOf(S), null),
            contacts: await safe("contacts", () => contactsOf(S), []), contactsAI: S.contactsAI || null,
            pro: await safe("pro", () => sellerPro(env, id, S), false), demo: await safe("demo", () => isDemoSeller(id, S), false), coach: S.coach || null,
-           subAsked: await safe("sub", async () => !!(await fb(env, `subRequests/seller_${id}`)), false), videoMaxMB: Math.round(vidMax(env) / 1048576) };
+           subAsked: await safe("sub", async () => !!(await fb(env, `subRequests/seller_${id}`)), false), videoMaxMB: Math.round(vidMax(env) / 1048576),
+           stationVids: S.stationVids && typeof S.stationVids === "object" ? S.stationVids : {} };
 };
 A["s.profile"] = async (env, b, req) => {
   const id = await who(env, req, "s"), p = b.profile || {};
@@ -1015,15 +1016,19 @@ A["s.upload"] = async (env, b, req) => {
 // With a Cloudflare R2 bucket bound as MEDIA, videos go there (10 GB free). Without it, they go to Firebase.
 const VID_CHUNK = 512 * 1024, vidMax = env => (env.MEDIA ? 60 : 25) * 1024 * 1024, vidPerSeller = env => env.MEDIA ? 60 : 15;
 const r2key = (seller, vid, n) => `v/${seller}/${vid}/${n}`;
-const VID_TYPES = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+const VID_TYPES = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "video/x-motion-jpeg": "mjpeg" };
+// "mjpeg" = the STATION COPY of a video: the seller's browser turns each uploaded video into small JPG pictures (320 px, 10 a second)
+// that the ESP32 station can play. Station copies don't count toward the seller's video limit.
+const isStationType = type => type === "video/x-motion-jpeg";
 A["s.vidStart"] = async (env, b, req) => {
   const id = await who(env, req, "s"), size = Math.floor(Number(b.size) || 0), type = String(b.type || "").toLowerCase();
   if (!VID_TYPES[type]) throw bad("videoType");
-  if (!(size > 0) || size > vidMax(env)) throw bad("videoBig");
-  const list = await fb(env, `videoIndex/${id}`) || {};
-  if (Object.keys(list).length >= vidPerSeller(env)) throw bad("tooMany");
+  const station = isStationType(type);
+  if (!(size > 0) || size > (station ? 20 * 1048576 : vidMax(env))) throw bad("videoBig");
+  const list = await fb(env, `${station ? "stationVidIndex" : "videoIndex"}/${id}`) || {};
+  if (Object.keys(list).length >= (station ? 40 : vidPerSeller(env))) throw bad("tooMany");
   const vid = pushKey().replace(/[^A-Za-z0-9_-]/g, ""), chunks = Math.ceil(size / VID_CHUNK);
-  await fbMulti(env, { [`media/${id}/${vid}/meta`]: { size, type, chunks, done: false, t: Date.now(), store: env.MEDIA ? "r2" : "fb" }, [`videoIndex/${id}/${vid}`]: uaeNow() });
+  await fbMulti(env, { [`media/${id}/${vid}/meta`]: { size, type, chunks, done: false, t: Date.now(), store: env.MEDIA ? "r2" : "fb" }, [`${station ? "stationVidIndex" : "videoIndex"}/${id}/${vid}`]: uaeNow() });
   return { vid, chunk: VID_CHUNK, chunks };
 };
 A["s.vidChunk"] = async (env, b, req) => {
@@ -1049,11 +1054,31 @@ A["s.vidDone"] = async (env, b, req) => {
   await fb(env, `media/${id}/${vid}/meta/done`, "PUT", true);
   return { url: `${new URL(req.url).origin}/vid/${id}/${vid}.${VID_TYPES[meta.type] || "mp4"}` };
 };
-async function dropVideo(env, id, vid) {                 // removes the pieces (R2 or Firebase) and the record
+async function dropVideo(env, id, vid, alsoCopy = true) {   // removes the pieces (R2 or Firebase) and the record (and its station copy)
   const meta = await fb(env, `media/${id}/${vid}/meta`);
   if (meta && meta.store === "r2" && env.MEDIA) await env.MEDIA.delete(Array.from({ length: meta.chunks }, (_, n) => r2key(id, vid, n)));
-  await fbMulti(env, { [`media/${id}/${vid}`]: null, [`videoIndex/${id}/${vid}`]: null });
+  await fbMulti(env, { [`media/${id}/${vid}`]: null, [`videoIndex/${id}/${vid}`]: null, [`stationVidIndex/${id}/${vid}`]: null });
+  if (alsoCopy) {
+    const copy = vidIdOf(await fb(env, `sellers/${id}/stationVids/${vid}`), id);
+    if (copy) { await dropVideo(env, id, copy, false); await fb(env, `sellers/${id}/stationVids/${vid}`, "DELETE"); }
+  }
 }
+// "<worker>/vid/<seller>/<vid>.mp4" -> "<vid>" (only this seller's own uploads)
+function vidIdOf(u, seller, exts = "mp4|mov|webm|mjpeg") {
+  const m = String(u || "").match(new RegExp(`/vid/([A-Za-z0-9_-]{1,40})/([A-Za-z0-9_-]{1,40})\\.(${exts})$`));
+  return m && (!seller || m[1] === seller) ? m[2] : "";
+}
+// the website made a station copy of one of the seller's videos: remember which video it belongs to
+A["s.stationVid"] = async (env, b, req) => {
+  const id = await who(env, req, "s"), src = vidIdOf(b.src, id, "mp4|mov|webm"), copy = vidIdOf(b.url, id, "mjpeg");
+  if (!src || !copy) throw bad("bad");
+  const [srcMeta, copyMeta] = await Promise.all([fb(env, `media/${id}/${src}/meta`), fb(env, `media/${id}/${copy}/meta`)]);
+  if (!srcMeta || !copyMeta || !copyMeta.done || !isStationType(copyMeta.type)) throw bad("bad");
+  const old = vidIdOf(await fb(env, `sellers/${id}/stationVids/${src}`), id);
+  if (old && old !== copy) await dropVideo(env, id, old, false);
+  await fb(env, `sellers/${id}/stationVids/${src}`, "PUT", String(b.url));
+  return {};
+};
 A["s.vidDelete"] = async (env, b, req) => {
   const id = await who(env, req, "s"), vid = KEY(b.vid); if (!vid) throw bad("bad");
   await dropVideo(env, id, vid); return {};
@@ -1069,7 +1094,7 @@ async function videoPiece(env, seller, vid, n, base, meta) {    // one 512 KB pi
   return bytes;
 }
 async function serveVideo(env, request, url) {           // phones ask for a part ("Range") at a time: we answer one piece at a time
-  const m = url.pathname.match(/^\/vid\/([A-Za-z0-9_-]{1,40})\/([A-Za-z0-9_-]{1,40})\.(mp4|mov|webm)$/); if (!m) return null;
+  const m = url.pathname.match(/^\/vid\/([A-Za-z0-9_-]{1,40})\/([A-Za-z0-9_-]{1,40})\.(mp4|mov|webm|mjpeg)$/); if (!m) return null;
   const meta = await fb(env, `media/${m[1]}/${m[2]}/meta`); if (!meta || !meta.done) return null;
   const size = meta.size, rg = (request.headers.get("Range") || "").match(/bytes=(\d*)-(\d*)/);
   let a = rg && rg[1] !== "" ? Number(rg[1]) : 0, z = rg && rg[2] !== "" ? Number(rg[2]) : size - 1;
@@ -1263,14 +1288,17 @@ async function stationApi(env, b, req) {
   const seller = ID(await fb(env, `stations/${st}/seller`));
   if (b.action === "info") {
     if (!seller) return { seller: "" };
-    const S = await fb(env, `sellers/${seller}`) || {}, p = S.profile || {};
+    const S = await fb(env, `sellers/${seller}`) || {}, p = S.profile || {}, SV = S.stationVids && typeof S.stationVids === "object" ? S.stationVids : {};
     const QS = await fb(env, `prodQs/${seller}`).catch(() => null) || {};
     const faqOf = k => { const c = {}; for (const x of Object.values(QS[k] || {})) { const q = String(x && x.q || "").replace(/[^\x20-\x7E]/g, "").trim(); if (q.length > 3) { const n = q.toLowerCase().replace(/[?.!\s]+$/, ""); c[n] = c[n] || [q.slice(0, 70), 0]; c[n][1]++; } }
       return Object.values(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); };
     return { seller, ...sellerContact(S), qrKey: await qrKeyOf(env, st), qrStep: QR_STEP, leadsToday: (await fb(env, `leadCount/${seller}/${uaeNow().slice(0, 10)}`)) || 0, nameEn: str(p.nameEn, 60), placeEn: str(p.placeEn, 60), aboutEn: str(p.aboutEn, 200), photo: str(p.photo, 300),
       visitors: Object.keys(S.fans || {}).length,
-      products: Object.entries(S.products || {}).slice(0, 12).map(([k, x]) => ({ key: k, type: x.type === "service" ? "service" : "product", name: str(x.nameEn || x.nameAr, 40) || "Product",
-        price: str(x.price, 12), size: str(x.size, 20), desc: str(x.descEn || x.descAr, 160), photo: str(x.photo, 300), faq: faqOf(k) })) };
+      products: Object.entries(S.products || {}).slice(0, 16).map(([k, x]) => ({ key: k, type: x.type === "service" ? "service" : "product", name: str(x.nameEn || x.nameAr, 40) || "Product",
+        price: str(x.price, 12), size: str(x.size, 20), desc: str(x.descEn || x.descAr, 160), photo: str(x.photo, 300), faq: faqOf(k),
+        svid: str(SV[vidIdOf(x.video, seller, "mp4|mov|webm")] || "", 300) })),
+      gallery: (Array.isArray(p.gallery) ? p.gallery : []).map(u => str(u, 300)).filter(u => /^https:\/\//.test(u) && u !== p.photo).slice(0, 12),   // shop photos for the station's SD card
+      videos: (Array.isArray(p.videos) ? p.videos : []).map(u => SV[vidIdOf(u, seller, "mp4|mov|webm")]).filter(Boolean).map(u => str(u, 300)).slice(0, 8) };   // station copies of the shop videos
   }
   if (b.action === "ptap") {                                // a product sticker tapped on the station's RFID reader
     if (!seller) return { result: "noseller" };
