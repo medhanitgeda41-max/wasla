@@ -1015,8 +1015,8 @@ function drawAuthSwitch() {                     // "New here? Sign up now"  or  
 }
 function authSubmit() { return authMode === "up" ? sellerRegister() : sellerLogin(); }
 function forgotPass() { $("sMsg").textContent = t("forgotMsg"); }
-// the shared demo seller (no sign-up): username arowcafe, password 12345678
-const DEMO_SELLER = { login: "Arowcafe", password: "12345678" };
+// the shared demo seller (no sign-up): username arow, password 12345678
+const DEMO_SELLER = { login: "arow", password: "12345678" };
 async function openDemoSeller() {
   authTab("in"); $("sId").value = DEMO_SELLER.login; $("sPass").value = DEMO_SELLER.password;   // show the demo username and password in the boxes
   await new Promise(r => setTimeout(r, 600));
