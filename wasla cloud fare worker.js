@@ -129,7 +129,7 @@ function cleanProfile(p) {
 }
 function cleanProduct(p) {
   p = p || {};
-  return { type: p.type === "service" ? "service" : "product", nameEn: str(p.nameEn, 80), nameAr: str(p.nameAr, 80), descEn: str(p.descEn, 400), descAr: str(p.descAr, 400),
+  return { type: p.type === "service" ? "service" : "product", nameEn: str(p.nameEn, 80), nameAr: str(p.nameAr, 80), descEn: str(p.descEn, 400), descAr: str(p.descAr, 400), info: str(p.info, 1500),   // info = details for the station's offline AI
            price: str(p.price, 12), size: str(p.size, 20), photo: str(p.photo, 300),
            video: /^https:\/\/[^\s"'<>]+\/vid\/[A-Za-z0-9_-]{1,40}\/[A-Za-z0-9_-]{1,40}\.(mp4|mov|webm)$/.test(String(p.video || "")) ? String(p.video) : "" };
 }
@@ -328,6 +328,25 @@ A["s.pair"] = async (env, b, req) => {          // the seller types the 6-digit 
   const reg = await fb(env, `registry/${st}`);
   if (reg) await fbMulti(env, { [`registry/${st}/status`]: "sold", [`registry/${st}/seller`]: id, ...(reg.soldAt ? {} : { [`registry/${st}/soldAt`]: new Date().toISOString() }) });
   return { station: st };
+};
+// The cable: the seller's phone/laptop sends the shop to the station through its USB cable ("Send data to station" on the website).
+// No code to type and no station number to see: this gives the station its own login (made here, invisible to the seller),
+// so it can later use the internet for the AI (Groq), sticker taps and contacts. One station per seller: an older one stops.
+A["s.cableStation"] = async (env, b, req) => {
+  const id = await who(env, req, "s");
+  if (isDemoSellerId(id) && String(env.DEMO_LOCK || "on") !== "off") throw new ApiError(403, "demo");
+  if (await fb(env, `banned/${id}`)) throw new ApiError(403, "banned");
+  let st = ST(await fb(env, `sellers/${id}/station`) || "");
+  if (st && (await fb(env, `registry/${st}`) || {}).status === "blocked") st = "";
+  const key = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join("");
+  if (!st) {
+    const n = ((await fb(env, "stationCounter")) || 100) + 1;
+    st = "ST" + n;
+    await fbMulti(env, { stationCounter: n, [`stations/${st}`]: { seller: id, since: new Date().toISOString(), cable: true }, [`sellers/${id}/station`]: st });
+  }
+  await fb(env, `stationKeys/${st}`, "PUT", await sha(key));
+  const info = await stationApi(env, { action: "info", station: st }, new Request("https://x/", { headers: { "X-Station-Key": key } }));
+  return { station: st, key, info };
 };
 A["s.unpair"] = async (env, b, req) => {        // lost, sold or stolen station: it stops working at once
   const id = await who(env, req, "s"), st = await fb(env, `sellers/${id}/station`);
@@ -762,7 +781,7 @@ async function productOf(env, b) {
   const sid = ID(b.ps), pk = KEY(b.pk); if (!sid || !pk) throw bad("product");
   const S = await fb(env, `sellers/${sid}`); const raw = S && S.products && S.products[pk]; if (!raw) throw new ApiError(404, "noproduct");
   const p = cleanProduct(raw), sp = cleanProfile(S.profile);
-  return { sid, pk, S, p, sp, view: { seller: sid, key: pk, type: p.type, name: p.nameEn || p.nameAr, nameAr: p.nameAr, desc: p.descEn || p.descAr, descAr: p.descAr, price: p.price, size: p.size, photo: p.photo, video: p.video || "",
+  return { sid, pk, S, p, sp, view: { seller: sid, key: pk, type: p.type, name: p.nameEn || p.nameAr, nameAr: p.nameAr, desc: p.descEn || p.descAr, descAr: p.descAr, info: p.info || "", price: p.price, size: p.size, photo: p.photo, video: p.video || "",
     shop: sp.nameEn || sp.nameAr || sid, shopAr: sp.nameAr, place: sp.placeEn || sp.placeAr, shopPhoto: sp.photo, station: S.station || "", ...sellerContact(S),
     others: Object.entries(S.products || {}).filter(([k]) => k !== pk).slice(0, 6).map(([k, x]) => ({ key: k, name: cleanProduct(x).nameEn || cleanProduct(x).nameAr, photo: cleanProduct(x).photo })) } };
 }
@@ -816,9 +835,9 @@ async function productAnswer(env, b, screen) {
   await fb(env, k, "PUT", n + 1);
   const hist = (Array.isArray(b.history) ? b.history : []).slice(-6).map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: str(m.content, 600) })).filter(m => m.content);
   const lang = screen ? "English" : b.lang === "ar" ? "Arabic" : "English";
-  const allProducts = Object.values(S.products || {}).map(cleanProduct).slice(0, 15).map(x => ({ name: x.nameEn || x.nameAr, type: x.type, price_aed: x.price || "", description: x.descEn || x.descAr }));
+  const allProducts = Object.values(S.products || {}).map(cleanProduct).slice(0, 15).map(x => ({ name: x.nameEn || x.nameAr, type: x.type, price_aed: x.price || "", description: x.descEn || x.descAr, ...(x.info ? { details: x.info } : {}) }));
   const facts = { seller: sp.nameEn || sp.nameAr || sid, place: sp.placeEn || sp.placeAr, about: sp.aboutEn || sp.aboutAr, story: str(sp.storyEn || sp.storyAr, 500), products: allProducts,
-    ...(view ? { product_in_focus: { name: view.name, kind: view.type, description: view.desc, price_aed: view.price || "ask the seller", size: view.size } } : {}) };
+    ...(view ? { product_in_focus: { name: view.name, kind: view.type, description: view.desc, price_aed: view.price || "ask the seller", size: view.size, ...(view.info ? { details: view.info } : {}) } } : {}) };
   const system = `${screen ? "You are Wasla, a smart AI sales assistant on a station at a seller's stall at a festival, market or event in the UAE. Visitors and investors ask you questions on the station." : "You are Wasla, the friendly AI assistant of this seller. A buyer or investor tapped the NFC sticker on one of the seller's products and opened the seller's page on their phone. They ask you about the seller, the products the seller has now, and the market."}
 Answer ANY question they ask, like a normal helpful AI: general knowledge, business and investment, MARKET OPPORTUNITIES (demand, buyers, export, trends, pricing in the UAE and GCC), how things are made, culture and heritage, the UAE, anything.
 ${view ? `They are looking at "${view.name}" right now: when the question is about "it" or "this", it means that product.` : ""}
@@ -1329,7 +1348,9 @@ async function stationApi(env, b, req) {
         price: str(x.price, 12), size: str(x.size, 20), desc: str(x.descEn || x.descAr, 160), photo: str(small(x.photo), 300), faq: faqOf(k),
         svid: str(SV[vidIdOf(x.video, seller, "mp4|mov|webm")] || "", 300) })),
       gallery: (Array.isArray(p.gallery) ? p.gallery : []).filter(u => /^https:\/\//.test(String(u || "")) && u !== p.photo).map(u => str(small(u), 300)).slice(0, 12),   // shop photos for the station's SD card
-      videos: (Array.isArray(p.videos) ? p.videos : []).map(u => SV[vidIdOf(u, seller, "mp4|mov|webm")]).filter(Boolean).map(u => str(u, 300)).slice(0, 8) };   // station copies of the shop videos
+      videos: (Array.isArray(p.videos) ? p.videos : []).map(u => SV[vidIdOf(u, seller, "mp4|mov|webm")]).filter(Boolean).map(u => str(u, 300)).slice(0, 8),   // station copies of the shop videos
+      // uploaded videos that have NO station copy yet (the website makes them when the seller opens their page): the station tells the seller
+      vidWaiting: [...(Array.isArray(p.videos) ? p.videos : []), ...Object.values(S.products || {}).map(x => x && x.video)].filter(u => { const v = vidIdOf(u, seller, "mp4|mov|webm"); return v && !SV[v]; }).length };
   }
   if (b.action === "ptap") {                                // a product sticker tapped on the station's RFID reader
     if (!seller) return { result: "noseller" };
