@@ -431,6 +431,9 @@
   .demoBtn { display:block; width:100%; margin:12px 0 0; padding:13px 16px; border-radius:12px; font-size:15px; font-weight:600;
              background:transparent; color:var(--madder,#7a4a22); border:1.5px solid var(--madder,#7a4a22); }
   .demoBtn:hover { background:var(--sand2); color:var(--madder2,var(--madder)); }
+.mapPick{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}
+.mapPick.hidden{display:none}.mapCard{background:var(--card,#fff);border-radius:16px;padding:14px;width:min(640px,100%);max-height:96vh;overflow:auto}
+.mapHead{display:flex;justify-content:space-between;align-items:center;gap:8px}.mapEl{height:min(60vh,420px);border-radius:12px;overflow:hidden}
 .stSteps{margin:6px 0 10px 18px;padding:0;line-height:1.6}.stProg{margin:10px 0}.stBar{height:12px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden}.stBar i{display:block;height:100%;width:0;background:var(--saffron,#C9963F);transition:width .3s}
 </style>
 </head>
@@ -565,7 +568,8 @@
         <div id="profForm">
         <label for="pNameEn">Full name</label><input id="pNameEn" autocomplete="name">
         <label for="pPlaceEn">Business location</label><input id="pPlaceEn" placeholder="Liwa, Al Dhafra">
-        <div class="row" style="margin-top:6px"><button class="ghost" style="margin:0" onclick="profileGPS()">📍 Use my location</button></div>
+        <div class="row" style="margin-top:6px"><button class="ghost" style="margin:0" onclick="profileMap()">🗺️ <span class="lx" data-en="Select location on a map" data-ar="اختر الموقع على الخريطة"></span></button></div>
+        <div class="muted" id="pMapInfo" style="font-size:13px;margin-top:4px"></div><input type="hidden" id="pLat"><input type="hidden" id="pLng">
         <label for="pCEmail">Business email address</label><input id="pCEmail" type="email" placeholder="name@email.com" autocomplete="email">
         <label for="pWa">WhatsApp number</label><input id="pWa" placeholder="971501234567" inputmode="numeric">
         <label>Shop photo</label>
@@ -589,7 +593,7 @@
         <p class="muted lx" data-en="Copies your shop (details, photos, videos and products) onto the station's memory card through its USB cable. The old shop on the station is deleted first. Your shop then stays on the station, even after it is switched off, until someone sends again. After that the station connects to Wi-Fi for the AI." data-ar="ينسخ متجرك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. يُحذف المتجر القديم أولاً. ثم يبقى متجرك على الجهاز، حتى بعد إطفائه، إلى أن يرسل أحد غيره. بعدها يتصل الجهاز بالواي فاي من أجل المساعد."></p>
         <ol class="stSteps">
           <li class="lx" data-en="Plug the station's USB cable into this phone or laptop (a phone needs a USB-C OTG adapter)." data-ar="صِل كابل USB الخاص بالجهاز بهذا الهاتف أو الحاسوب (الهاتف يحتاج محوّل USB-C OTG)."></li>
-          <li class="lx" data-en="Press “Send data to station” and choose the station (USB serial)." data-ar="اضغط «إرسال البيانات إلى الجهاز» واختر الجهاز (USB serial)."></li>
+          <li class="lx" data-en="Press “Send data to station”. The window lists ONLY the station's USB cable (no other ports of the computer): choose it and press Connect." data-ar="اضغط «إرسال البيانات إلى الجهاز». تعرض النافذة كابل USB الخاص بالجهاز فقط (بدون منافذ الحاسوب الأخرى): اختره واضغط اتصال."></li>
           <li class="lx" data-en="Keep the cable in until it says Done. Only then does the station set up Wi-Fi, as usual." data-ar="أبقِ الكابل حتى تظهر «تم». بعدها يضبط الجهاز الواي فاي كالمعتاد."></li>
         </ol>
         <button id="stSendBtn" style="width:100%;padding:14px;font-size:17px" onclick="sendToStation()">🔌 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></button>
@@ -1085,6 +1089,7 @@ async function loadSeller() {
     $("pNameEn").value = p.nameEn || ""; $("pNameAr").value = p.nameAr || "";
     $("pAboutEn").value = p.aboutEn || ""; $("pAboutAr").value = p.aboutAr || "";
     $("pPlaceEn").value = p.placeEn || ""; $("pPlaceAr").value = p.placeAr || "";
+    $("pLat").value = p.lat != null ? p.lat : ""; $("pLng").value = p.lng != null ? p.lng : ""; showMapInfo();
     $("pWa").value = p.whatsapp || ""; $("pCEmail").value = p.contactEmail || ""; $("pWeb").value = p.website || ""; $("pPhoto").value = p.photo || ""; $("pLinks").value = (p.links || []).join("\n");
     $("pStoryEn").value = p.storyEn || ""; $("pStoryAr").value = p.storyAr || "";
     PVIDS = (p.videos || []).filter(isOwnVideo); $("pVideos").value = (p.videos || []).filter(u => !isOwnVideo(u)).join("\n");
@@ -1093,7 +1098,7 @@ async function loadSeller() {
   }
   $("sWhoAmI").textContent = S.email || S.id;
   $("sStation").textContent = S.station || "-";
-  $("hasStation").classList.add("hidden");                                  // no station number or pairing any more: the cable does it
+  $("hasStation").classList.add("hidden");                                  // no station number or pairing: the cable does it
   const hasProfile = !!((S.profile || {}).nameEn || (S.profile || {}).nameAr);
   if (!S.station && !$("lCode").value) { let pid = ""; try { pid = localStorage.getItem("pairId") || ""; } catch (e) {} if (pid) $("lCode").value = "ST" + pid; }
   drawTapLink(S.station);
@@ -1187,6 +1192,7 @@ async function saveProfile() {
   if (!$("pNameEn").value.trim() && !$("pNameAr").value.trim()) return $("pMsg").textContent = t("errName");
   const profile = { nameEn: $("pNameEn").value.trim(), nameAr: $("pNameAr").value.trim(), aboutEn: $("pAboutEn").value.trim(),
     aboutAr: $("pAboutAr").value.trim(), placeEn: $("pPlaceEn").value.trim(), placeAr: $("pPlaceAr").value.trim(),
+    ...(isFinite(parseFloat($("pLat").value)) ? { lat: parseFloat($("pLat").value), lng: parseFloat($("pLng").value) } : {}),
     whatsapp: $("pWa").value.replace(/\D/g, ""), contactEmail: $("pCEmail").value.trim(), website: web ? safeLink(web) : "", photo: $("pPhoto").value.trim(),
     links: $("pLinks").value.split(/\s+/).map(x => x.trim()).filter(Boolean).slice(0, 5),
     storyEn: $("pStoryEn").value.trim(), storyAr: $("pStoryAr").value.trim(),
@@ -2601,6 +2607,16 @@ async function fetchAll(url, onPart) {              // a photo or a station vide
   }
   const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
 }
+// Only the USB chips that ESP32 boards use are offered, so the chooser shows the station and not every port on the computer.
+const STATION_USB = [{ usbVendorId: 0x10C4 }, { usbVendorId: 0x1A86 }, { usbVendorId: 0x0403 }, { usbVendorId: 0x303A }];
+const USB_NAME = { 0x10C4: "CP210x", 0x1A86: "CH340", 0x0403: "FTDI", 0x303A: "ESP32 USB" };
+const isStationPort = p => STATION_USB.some(f => f.usbVendorId === (p.getInfo() || {}).usbVendorId);
+function portName(p) { const i = p.getInfo() || {}; return (USB_NAME[i.usbVendorId] || "USB serial") + " port"; }
+async function pickStationPort() {
+  const known = (await navigator.serial.getPorts()).filter(isStationPort);      // the station's cable was chosen before: use it, no window
+  if (known.length === 1) return known[0];
+  return await navigator.serial.requestPort({ filters: STATION_USB });            // ONLY the USB cable of an ESP32 is listed - never Bluetooth or other ports
+}
 async function sendToStation() {
   if (ST_BUSY) return;
   const msg = $("stSyncMsg"); msg.textContent = "";
@@ -2610,13 +2626,17 @@ async function sendToStation() {
   }
   if (typeof profBusy === "function" && profBusy()) { msg.textContent = tt("Save your profile first.", "احفظ ملفك أولاً."); return; }
   let port;
-  try { port = await navigator.serial.requestPort(); } catch (e) { return; }            // the port chooser was closed
+  try { port = await pickStationPort(); }
+  catch (e) {                                                                        // closed, or no station port found
+    msg.innerHTML = `⚠️ ${tt("The station's USB cable was not found. Plug the cable into the station and this phone or laptop, wait 3 seconds, then press Send data to station again. If it is still not listed, try another USB cable (some cables only charge).", "لم يتم العثور على كابل USB الخاص بالجهاز. صِل الكابل بالجهاز وبهذا الهاتف أو الحاسوب، انتظر 3 ثوانٍ، ثم اضغط إرسال البيانات إلى الجهاز مرة أخرى. إذا لم يظهر، جرّب كابل USB آخر (بعض الكابلات للشحن فقط).")}`;
+    return;
+  }
   ST_BUSY = true; $("stSendBtn").disabled = true;
   let rd = null, w = null, files = 0, missed = 0;
   try {
     await port.open({ baudRate: ST_BAUD, bufferSize: 65536 });
     rd = lineReader(port); w = port.writable.getWriter();
-    stProg(tt("Waiting for the station to start…", "انتظار تشغيل الجهاز…"), 2);
+    stProg(tt(`Connected on the ${portName(port)}. Waiting for the station to start…`, `متصل عبر ${portName(port)}. انتظار تشغيل الجهاز…`), 2);
     let ready = false;
     for (let i = 0; i < 40 && !ready; i++) {                                              // the station restarts when the cable opens
       await w.write(enc8("\nWASLA HELLO 1\n"));
@@ -2932,7 +2952,7 @@ function tagMsg() {
 }
 function drawTagPage() {
   const x = TAG, nm = lang === "ar" && x.nameAr ? x.nameAr : x.name, about = lang === "ar" && x.aboutAr ? x.aboutAr : x.about, m = tagMsg(), e = encodeURIComponent;
-  const map = x.place ? `https://www.google.com/maps/search/?api=1&query=${e(x.place)}` : "";
+  const map = x.lat != null && x.lng != null ? `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}` : x.place ? `https://www.google.com/maps/search/?api=1&query=${e(x.place)}` : "";
   const acts = [x.whatsapp ? `<a class="tg-wa" href="https://wa.me/${esc(x.whatsapp)}?text=${e(m.wa)}"><span>💬</span>WhatsApp</a>` : "",
                 x.whatsapp ? `<a class="tg-call" href="tel:+${esc(x.whatsapp)}"><span>📞</span>${tt("Call", "اتصال")}</a>` : "",
                 x.email ? `<a class="tg-mail" href="mailto:${esc(x.email)}?subject=${e(m.subject)}&body=${e(m.body)}"><span>✉️</span>${tt("Email", "بريد")}</a>` : ""].filter(Boolean);
@@ -5298,7 +5318,7 @@ const VT = {
         passPh: "Password", go: "Continue", badEmail: "Please type a correct email, like name@gmail.com.",
         wrongPass: "This email already has an account, but the password is wrong. Please type it again.", short: "The password needs at least 8 letters.",
         made: "Your account is ready! ", back: "Welcome back! ", shopPh: "📷 Add a shop photo", prodPh: "📷 Add the product photo", skip: "Skip",
-        loc: "📍 Share my location", locNo: "I couldn't get your location. Please say the name of your town or area.",
+        loc: "🗺️ Select location on a map", locNo: "I couldn't get your location. Please say the name of your town or area.",
         done: "👀 See my page", listen: "Listening… tap again when you finish", think: "…", micNo: "I can't use the microphone here. You can type instead.",
         hearNo: "I couldn't hear that well. Please try again.", photoOk: "[I added the photo]", photoSkip: "[I will add the photo later]", typeHere: "Or type here…", net: "No internet connection.", namePh: "Type the product name", tap: "Tap and talk" },
   ar: { hi: "أهلاً! أنا مساعد وصلة. اكتب بريدك الإلكتروني وكلمة مرور للبدء. ثم تكلم معي عن متجرك ومنتجاتك.",
@@ -5307,7 +5327,7 @@ const VT = {
         passPh: "كلمة المرور", go: "متابعة", badEmail: "اكتب بريداً صحيحاً، مثل name@gmail.com.",
         wrongPass: "هذا البريد له حساب، لكن كلمة المرور خطأ. اكتبها مرة أخرى.", short: "كلمة المرور تحتاج 8 أحرف على الأقل.",
         made: "حسابك جاهز! ", back: "مرحباً بعودتك! ", shopPh: "📷 أضف صورة المتجر", prodPh: "📷 أضف صورة المنتج", skip: "لاحقاً",
-        loc: "📍 شارك موقعي", locNo: "لم أستطع معرفة موقعك. قل اسم مدينتك أو منطقتك.",
+        loc: "🗺️ اختر الموقع على الخريطة", locNo: "لم أستطع معرفة موقعك. قل اسم مدينتك أو منطقتك.",
         done: "👀 شاهد صفحتي", listen: "أستمع… اضغط مرة أخرى عندما تنتهي", think: "…", micNo: "لا أستطيع استخدام الميكروفون هنا. يمكنك الكتابة.",
         hearNo: "لم أسمعك جيداً. حاول مرة أخرى.", photoOk: "[أضفت الصورة]", photoSkip: "[سأضيف الصورة لاحقاً]", typeHere: "أو اكتب هنا…", net: "لا يوجد اتصال بالإنترنت.", namePh: "اكتب اسم المنتج", tap: "اضغط وتكلم" },
   hi: { hi: "नमस्ते! मैं वसला की सहायक हूँ। शुरू करने के लिए अपना ईमेल और पासवर्ड लिखिए। फिर मुझसे अपनी दुकान और प्रोडक्ट्स के बारे में बात कीजिए।",
@@ -5316,7 +5336,7 @@ const VT = {
         passPh: "पासवर्ड", go: "आगे", badEmail: "कृपया सही ईमेल लिखिए, जैसे name@gmail.com.",
         wrongPass: "इस ईमेल का खाता पहले से है, पर पासवर्ड गलत है। कृपया फिर से लिखिए।", short: "पासवर्ड में कम से कम 8 अक्षर चाहिए।",
         made: "आपका खाता तैयार है! ", back: "फिर से स्वागत है! ", shopPh: "📷 दुकान की फ़ोटो जोड़ें", prodPh: "📷 प्रोडक्ट की फ़ोटो जोड़ें", skip: "बाद में",
-        loc: "📍 मेरी लोकेशन भेजें", locNo: "मुझे आपकी लोकेशन नहीं मिली। कृपया अपने शहर या इलाके का नाम बोलिए।",
+        loc: "🗺️ नक्शे पर लोकेशन चुनें", locNo: "मुझे आपकी लोकेशन नहीं मिली। कृपया अपने शहर या इलाके का नाम बोलिए।",
         done: "👀 मेरा पेज देखें", listen: "सुन रही हूँ… बोलने के बाद फिर दबाएँ", think: "…", micNo: "यहाँ माइक्रोफ़ोन नहीं चल रहा। आप लिख सकते हैं।",
         hearNo: "मैं ठीक से सुन नहीं पाई। कृपया फिर से कोशिश करें।", photoOk: "[मैंने फ़ोटो जोड़ दी]", photoSkip: "[फ़ोटो बाद में जोड़ूँगा]", typeHere: "या यहाँ लिखें…", net: "इंटरनेट कनेक्शन नहीं है।", namePh: "प्रोडक्ट का नाम लिखिए", tap: "दबाएँ और बोलें" }
 };
@@ -5456,8 +5476,85 @@ async function placeFromGPS() {
 }
 async function vLocation() {
   vActs(""); const w = vBubble("📍 …", "me");
-  try { const p = await placeFromGPS(); w.textContent = "📍 " + (V.lang === "ar" ? p.ar : p.en); vAsk(`[GPS] ${p.en} / ${p.ar}`); }
+  try { const p = await pickOnMap(null); if (!p) { w.remove(); return; } w.textContent = "📍 " + (V.lang === "ar" ? p.ar : p.en); vAsk(`[GPS] ${p.en} / ${p.ar} (${p.lat}, ${p.lng})`); }
   catch (e) { w.remove(); vSay(vt("locNo")); }
+}
+// ================= PICK THE SHOP'S LOCATION ON A MAP =================
+// Instead of the phone's GPS: the seller searches a place or taps the map, then presses "Use this location".
+// Map: Leaflet + OpenStreetMap (free). Place names: the same free reverse-geocoder as before (English + Arabic).
+let MAP = null, MAP_PIN = null, MAP_DONE = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; js.onload = ok; js.onerror = () => no(new Error("map")); document.head.appendChild(js);
+  });
+}
+async function placeName(la, lo) {
+  const name = async l => { try { const r = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=${l}`)).json();
+    return [r.locality, r.city, r.principalSubdivision].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 2).join(", "); } catch (e) { return ""; } };
+  const [en, ar] = await Promise.all([name("en"), name("ar")]);
+  const xy = `${(+la).toFixed(4)}, ${(+lo).toFixed(4)}`;
+  return { en: en || xy, ar: ar || en || xy };
+}
+// opens the map; resolves with {lat, lng, en, ar} or null if closed
+async function pickOnMap(start) {
+  let box = $("mapPick");
+  if (!box) {
+    document.body.insertAdjacentHTML("beforeend", `<div id="mapPick" class="mapPick hidden"><div class="mapCard">
+      <div class="mapHead"><b>🗺️ ${tt("Select your shop's location", "اختر موقع متجرك")}</b><button class="ghost" style="margin:0" onclick="closeMapPick(null)">✕</button></div>
+      <div class="row" style="margin:8px 0"><input id="mapQ" placeholder="${tt("Search a place, e.g. Liwa Oasis", "ابحث عن مكان، مثل واحة ليوا")}" onkeydown="if(event.key==='Enter')mapSearch()"><button style="margin:0" onclick="mapSearch()">🔎</button></div>
+      <div id="mapEl" class="mapEl"></div>
+      <div class="muted" id="mapTxt" style="margin:8px 0">${tt("Tap the map to put the pin on your shop. You can drag the pin.", "اضغط على الخريطة لوضع الدبوس على متجرك. يمكنك سحب الدبوس.")}</div>
+      <button id="mapOk" style="width:100%" onclick="mapUse()" disabled>✅ ${tt("Use this location", "استخدم هذا الموقع")}</button></div></div>`);
+    box = $("mapPick");
+  }
+  box.classList.remove("hidden");
+  try { await loadLeaflet(); } catch (e) { box.classList.add("hidden"); throw e; }
+  const c = start && start.lat ? [start.lat, start.lng] : [24.3, 54.4];               // the UAE
+  if (!MAP) {
+    MAP = L.map("mapEl", { zoomControl: true }).setView(c, start && start.lat ? 14 : 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(MAP);
+    MAP.on("click", e => mapSetPin(e.latlng.lat, e.latlng.lng));
+  } else MAP.setView(c, start && start.lat ? 14 : 7);
+  setTimeout(() => MAP.invalidateSize(), 60);
+  if (start && start.lat) mapSetPin(start.lat, start.lng); else if (MAP_PIN) { MAP.removeLayer(MAP_PIN); MAP_PIN = null; $("mapOk").disabled = true; }
+  return new Promise(res => { MAP_DONE = res; });
+}
+function mapSetPin(la, lo) {
+  if (!MAP_PIN) { MAP_PIN = L.marker([la, lo], { draggable: true }).addTo(MAP); MAP_PIN.on("dragend", () => mapShow()); }
+  else MAP_PIN.setLatLng([la, lo]);
+  mapShow();
+}
+function mapShow() { const p = MAP_PIN.getLatLng(); $("mapTxt").textContent = `📍 ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`; $("mapOk").disabled = false; }
+async function mapSearch() {
+  const q = $("mapQ").value.trim(); if (!q) return;
+  $("mapTxt").textContent = "🔎 …";
+  try {
+    const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=${lang === "ar" ? "ar" : "en"}&q=${encodeURIComponent(q)}`)).json();
+    if (!r.length) { $("mapTxt").textContent = tt("Place not found. Try another name, or tap the map.", "لم يُعثر على المكان. جرّب اسماً آخر أو اضغط على الخريطة."); return; }
+    MAP.setView([+r[0].lat, +r[0].lon], 14); mapSetPin(+r[0].lat, +r[0].lon);
+  } catch (e) { $("mapTxt").textContent = tt("Search is not available right now. Tap the map instead.", "البحث غير متاح الآن. اضغط على الخريطة بدلاً من ذلك."); }
+}
+async function mapUse() {
+  if (!MAP_PIN) return;
+  const p = MAP_PIN.getLatLng(); $("mapOk").disabled = true; $("mapTxt").textContent = "📍 …";
+  const n = await placeName(p.lat, p.lng);
+  closeMapPick({ lat: Math.round(p.lat * 1e5) / 1e5, lng: Math.round(p.lng * 1e5) / 1e5, en: n.en, ar: n.ar });
+}
+function closeMapPick(v) { $("mapPick").classList.add("hidden"); const f = MAP_DONE; MAP_DONE = null; if (f) f(v); }
+function showMapInfo() {
+  const la = parseFloat($("pLat").value), lo = parseFloat($("pLng").value);
+  $("pMapInfo").innerHTML = isFinite(la) && isFinite(lo) ? `📍 ${la.toFixed(4)}, ${lo.toFixed(4)} · <a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">${tt("See on the map", "عرض على الخريطة")}</a>` : "";
+}
+async function profileMap() {                           // the Profile tab: the location is picked on a map
+  const la = parseFloat($("pLat").value), lo = parseFloat($("pLng").value);
+  try {
+    const v = await pickOnMap(isFinite(la) ? { lat: la, lng: lo } : null); if (!v) return;
+    $("pLat").value = v.lat; $("pLng").value = v.lng; $("pPlaceEn").value = v.en; $("pPlaceAr").value = v.ar; showMapInfo();
+    if (typeof markProfDirty === "function") markProfDirty();
+    $("pMsg").textContent = lang === "ar" ? "📍 تم. اضغط حفظ." : "📍 Done. Tap Save.";
+  } catch (e) { $("pMsg").textContent = tt("The map could not load. Check your internet and try again.", "تعذّر تحميل الخريطة. تحقق من الإنترنت وحاول مرة أخرى."); }
 }
 async function profileGPS() {                           // the Profile tab: location comes from the phone, not typed
   $("pMsg").textContent = "📍 …";
