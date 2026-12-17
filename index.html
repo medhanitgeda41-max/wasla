@@ -397,6 +397,30 @@
           padding:8px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(43,29,20,.12); }
   .snav button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; font-size:12px; }
   #sHome { padding-bottom:96px; }
+  /* ---- sign in / sign up card: tabs on top, fields with an icon box, a full-width button along the bottom ---- */
+  .authCard { max-width:460px; margin:18px auto 10px; background:var(--wool,#fff); border-radius:6px; overflow:hidden; box-shadow:0 10px 30px rgba(43,29,20,.14); }
+  .authTabs { display:flex; }
+  .authTabs button { flex:1; margin:0; border-radius:0; padding:19px 8px; background:var(--sand2); color:var(--muted); font-size:14px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; }
+  .authTabs button:hover { background:var(--sand2); color:var(--ink); }
+  .authTabs button.on, .authTabs button.on:hover { background:transparent; color:var(--madder2); }
+  .authPane { padding:34px 28px 18px; }
+  .authNote:empty { display:none; } .authNote { padding:14px 28px 0; }
+  .field { display:flex; align-items:stretch; margin:0 0 14px; border:1.5px solid var(--thread,#d9ccb8); border-radius:6px; overflow:hidden; background:#fff; }
+  .field:focus-within { border-color:var(--saffron,#c99a62); box-shadow:0 0 0 3px rgba(233,162,59,.35); }
+  .fIc { flex:none; width:52px; display:flex; align-items:center; justify-content:center; background:var(--sand2); color:var(--madder2,var(--brown2)); }
+  .fIc svg { width:20px; height:20px; }
+  .field input { border:0; border-radius:0; padding:15px 14px; background:transparent; }
+  .field input:focus { outline:none; box-shadow:none; }
+  .authRow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:4px 0 0; font-size:13.5px; color:var(--muted); }
+  .authRow label.remember { display:flex; align-items:center; gap:8px; margin:0; font-weight:500; cursor:pointer; }
+  .authRow label.remember input { width:18px; height:18px; margin:0; accent-color:var(--madder,#7a4a22); }
+  .authRow a.forgot { color:var(--muted); font-style:italic; text-decoration:none; } .authRow a.forgot:hover { text-decoration:underline; }
+  .authHelp { font-size:13.5px; color:var(--muted); margin:2px 0 0; }
+  .authCard .msg { margin-top:10px; }
+  .authGo { display:block; width:100%; margin:0; border-radius:0; padding:19px 16px; font-size:15px; letter-spacing:.16em; text-transform:uppercase; }
+  .demoBox { max-width:460px; margin:0 auto 18px; text-align:center; }
+  .demoBox p { margin:12px 0 8px; color:var(--muted); font-size:14px; }
+  .demoBox button { width:100%; margin:0; padding:14px 16px; }
 </style>
 </head>
 <body>
@@ -430,22 +454,37 @@
 
   <!-- ================= SELLER ================= -->
   <section id="seller">
-    <div id="sLogin" class="box">
-      <h2 data-t="sLoginTitle"></h2>
-      <label>Username</label><input id="sId" autocapitalize="none" placeholder="umahmed" autocomplete="username">
-      <label data-t="password"></label><input id="sPass" type="password" autocomplete="current-password">
-      <div class="row"><button onclick="sellerLogin()" data-t="login"></button></div>
-      <div class="msg" id="sMsg"></div>
-    </div>
-
-    <div id="sRegister" class="box">
-      <h2 data-t="regTitle"></h2>
-      <div id="regFields">
-        <label>Username</label><input id="rUser" autocomplete="username" autocapitalize="none" placeholder="umahmed">
-        <label data-t="newPassword"></label><input id="rPass" type="password" autocomplete="new-password">
-        <div class="row"><button onclick="sellerRegister()" data-t="register"></button></div>
+    <!-- sign in / sign up: one card with two tabs (sLogin = the whole card, sRegister = the sign-up part) -->
+    <div id="sLogin">
+      <div class="authCard">
+        <div class="authTabs" role="tablist">
+          <button type="button" role="tab" id="tabIn" class="on" aria-selected="true" onclick="authTab('in')" data-t="tabSignIn"></button>
+          <button type="button" role="tab" id="tabUp" aria-selected="false" onclick="authTab('up')" data-t="tabSignUp"></button>
+        </div>
+        <div class="authNote" id="authNote"></div>
+        <div id="sSignIn" class="authPane">
+          <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-5 4-8 9-8s9 3 9 8z"/></svg></span><input id="sId" autocapitalize="none" autocomplete="username" data-tp="userPh" aria-label="Username"></div>
+          <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg></span><input id="sPass" type="password" autocomplete="current-password" data-tp="password" aria-label="Password" onkeydown="if(event.key==='Enter')sellerLogin()"></div>
+          <div class="authRow">
+            <label class="remember"><input type="checkbox" id="sRemember" checked> <span data-t="remember"></span></label>
+            <a href="#" class="forgot" onclick="forgotPass();return false" data-t="forgot"></a>
+          </div>
+          <div class="msg" id="sMsg"></div>
+        </div>
+        <div id="sRegister" class="authPane hidden">
+          <div id="regFields">
+            <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-5 4-8 9-8s9 3 9 8z"/></svg></span><input id="rUser" autocomplete="username" autocapitalize="none" data-tp="newUserPh" aria-label="Username"></div>
+            <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg></span><input id="rPass" type="password" autocomplete="new-password" data-tp="password" aria-label="Password" onkeydown="if(event.key==='Enter')sellerRegister()"></div>
+            <p class="authHelp" data-t="regShort"></p>
+          </div>
+          <div class="msg" id="rMsg"></div>
+        </div>
+        <button type="button" class="authGo" id="authGo" onclick="authSubmit()" data-t="login"></button>
       </div>
-      <div class="msg" id="rMsg"></div>
+      <div class="demoBox">
+        <p data-t="demoAsk"></p>
+        <button type="button" class="ghost" onclick="openDemoSeller()" data-t="demoBtn"></button>
+      </div>
     </div>
 
     <div id="sHome" class="hidden">
@@ -656,6 +695,9 @@ const T = {
    nfcHold:"Hold your wristband to the back of your phone…", nfcNo:"Scanning works in Chrome on Android. Please type the code.", nfcFail:"Could not read the wristband. Please type the code.",
    vSavedTitle:"Sellers you tapped at the festival", savedOn:"Saved", noSaved:"You have not tapped any seller yet.",
    order:"Order on WhatsApp", visitSite:"Visit website", allowChat:"Allow this seller to message me", allowHelp:"They will only see your wristband's last 4 characters, never your number.",
+   tabSignIn:"Sign in", tabSignUp:"Sign up", userPh:"Username", newUserPh:"Choose a username", remember:"Remember me", forgot:"Forgot password?",
+   forgotMsg:"Passwords can't be reset on the website yet. Ask the Wasla team to reset yours.", regShort:"8+ characters. After this, fill in your profile and connect your station (its ID is printed on the back).",
+   demoAsk:"Just looking around? No account needed.", demoBtn:"Open the demo seller account", demoToast:"You are in the demo seller account. Look around freely.",
    sLoginTitle:"Seller login", emailOrId:"Email (or old seller ID)", email:"Email", password:"Password", newPassword:"Choose a password (8+ characters)",
    shopName:"Shop name (English or Arabic, optional)",
    sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
@@ -710,6 +752,9 @@ const T = {
    nfcHold:"قرّب سوارك من ظهر الهاتف…", nfcNo:"المسح يعمل في متصفح كروم على أندرويد. يرجى كتابة الرمز.", nfcFail:"تعذّرت قراءة السوار. يرجى كتابة الرمز.",
    vSavedTitle:"البائعون الذين زرتهم في المهرجان", savedOn:"تم الحفظ", noSaved:"لم تقم بزيارة أي بائع بعد.",
    order:"اطلب عبر واتساب", visitSite:"زيارة الموقع", allowChat:"اسمح لهذا البائع بمراسلتي", allowHelp:"يرى البائع آخر 4 رموز من سوارك فقط، ولا يرى رقمك.",
+   tabSignIn:"دخول", tabSignUp:"حساب جديد", userPh:"اسم المستخدم", newUserPh:"اختر اسم مستخدم", remember:"تذكرني", forgot:"نسيت كلمة المرور؟",
+   forgotMsg:"لا يمكن إعادة تعيين كلمة المرور من الموقع بعد. اطلب من فريق وصلة إعادة تعيينها.", regShort:"8 أحرف على الأقل. بعد ذلك املأ ملفك واربط جهازك (رقمه مطبوع على ظهره).",
+   demoAsk:"تريد التجربة فقط؟ لا حاجة لحساب.", demoBtn:"افتح حساب البائع التجريبي", demoToast:"أنت في حساب البائع التجريبي. تجوّل بحرية.",
    sLoginTitle:"دخول البائع", emailOrId:"البريد الإلكتروني (أو معرّف البائع القديم)", email:"البريد الإلكتروني", password:"كلمة المرور", newPassword:"اختر كلمة مرور (8 أحرف على الأقل)",
    shopName:"اسم المتجر (عربي أو إنجليزي، اختياري)",
    sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
@@ -792,7 +837,7 @@ async function api(action, data = {}, token) {
 const ERR = { fill:"errFill", pin:"errPin", pin6:"errPin6", nocard:"errNoCard", locked:"errLocked", seller:"errSeller", email:"errEmail",
   passShort:"errPassShort", exists:"errExists", noseller:"errNoSeller", pass:"errPass", station:"errStation", taken:"errStationTaken",
   product:"errProduct", nocode:"errNoCode", name:"errName", web:"errWeb", staff:"errStaff", notallowed:"notAllowed", auth:"errAuth" };
-const ERR2 = { fraud: ["🚨 Fraud detected: this station belongs to another seller. This attempt has been reported to Wasla.", "🚨 تم اكتشاف احتيال: هذا الجهاز يخص بائعًا آخر. تم إبلاغ وصلة بهذه المحاولة."], banned: ["🚫 This account has been blocked by Wasla. Contact Wasla if you think this is a mistake.", "🚫 تم حظر هذا الحساب من قبل وصلة. تواصل مع وصلة إذا كان هذا خطأ."], invalidstation: ["❌ Not a valid station code.", "❌ رمز جهاز غير صالح."], blocked: ["⛔ This station is blocked. Please contact Wasla.", "⛔ هذا الجهاز محظور. يرجى التواصل مع وصلة."], net: ["Can't reach the Wasla server. Check your internet. If it's fine: in Cloudflare, open the Worker and press Deploy.", "تعذّر الوصول إلى خادم Wasla. تحقق من الإنترنت، ثم في Cloudflare افتح الـWorker واضغط Deploy."],
+const ERR2 = { demo: ["This is the shared demo account: connecting or disconnecting a station is turned off.", "هذا حساب تجريبي مشترك: ربط الجهاز أو فصله غير متاح."], fraud: ["🚨 Fraud detected: this station belongs to another seller. This attempt has been reported to Wasla.", "🚨 تم اكتشاف احتيال: هذا الجهاز يخص بائعًا آخر. تم إبلاغ وصلة بهذه المحاولة."], banned: ["🚫 This account has been blocked by Wasla. Contact Wasla if you think this is a mistake.", "🚫 تم حظر هذا الحساب من قبل وصلة. تواصل مع وصلة إذا كان هذا خطأ."], invalidstation: ["❌ Not a valid station code.", "❌ رمز جهاز غير صالح."], blocked: ["⛔ This station is blocked. Please contact Wasla.", "⛔ هذا الجهاز محظور. يرجى التواصل مع وصلة."], net: ["Can't reach the Wasla server. Check your internet. If it's fine: in Cloudflare, open the Worker and press Deploy.", "تعذّر الوصول إلى خادم Wasla. تحقق من الإنترنت، ثم في Cloudflare افتح الـWorker واضغط Deploy."],
   setup: ["Server setup (1): the FIREBASE_SA secret is missing in Cloudflare (Worker → Settings → Variables and Secrets).", "إعداد الخادم (1): السر FIREBASE_SA غير موجود في Cloudflare."],
   dbauth: ["Server setup (2): the FIREBASE_SA secret is wrong. Paste the whole Firebase service-account JSON file again.", "إعداد الخادم (2): السر FIREBASE_SA غير صحيح. الصق ملف JSON كاملاً مرة أخرى."],
   db: ["Server setup (3): Firebase refused. Check the database is the LiwaLoop one (FIREBASE_DB) and is turned on.", "إعداد الخادم (3): رفضت Firebase. تأكد أن قاعدة البيانات هي قاعدة LiwaLoop وأنها مفعّلة."],
@@ -913,7 +958,9 @@ function logout() {
   ["aiLog", "sLog", "vList"].forEach(id => { const x = el(id); if (x) x.innerHTML = ""; });
   const th = el("sThread"); if (th) th.classList.add("hidden");
   const h = el("sHome"); if (h) h.classList.add("hidden");
-  ["sLogin", "sRegister"].forEach(id => { const x = el(id); if (x) x.classList.remove("hidden"); });
+  try { sessionStorage.removeItem("session"); } catch (e) {}
+  const lg = el("sLogin"); if (lg) lg.classList.remove("hidden");
+  if (typeof authTab === "function") authTab("in");
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
   window.scrollTo(0, 0);
 }
@@ -943,7 +990,10 @@ function openSellerHome() {
   renderChips();
 }
 function startSellerSession(r) {
-  session = { type: "seller", id: r.id, token: r.token }; localStorage.setItem("session", JSON.stringify(session));
+  session = { type: "seller", id: r.id, token: r.token };
+  const keep = !$("sRemember") || $("sRemember").checked;            // "Remember me" off: logged out when the browser closes
+  try { if (keep) { localStorage.setItem("session", JSON.stringify(session)); sessionStorage.removeItem("session"); }
+        else { sessionStorage.setItem("session", JSON.stringify(session)); localStorage.removeItem("session"); } } catch (e) {}
   openSellerHome();
   if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} }
 }
@@ -952,6 +1002,25 @@ const PAIR_CODE = (new URLSearchParams(location.search).get("pair") || "").repla
 async function autoPair() {
   try { await api("s.pair", { code: PAIR_CODE }, tok()); history.replaceState(null, "", location.pathname); await loadSeller(); $("stMsg").innerHTML = `<span class="ok">${t("linked")}</span>`; }
   catch (e) { $("lCode").value = PAIR_CODE; $("stMsg").textContent = t("errStation"); }
+}
+// ---- the sign in / sign up card ----
+let authMode = "in";
+function authTab(m) {
+  authMode = m === "up" ? "up" : "in";
+  $("sSignIn").classList.toggle("hidden", authMode !== "in"); $("sRegister").classList.toggle("hidden", authMode !== "up");
+  $("tabIn").classList.toggle("on", authMode === "in"); $("tabUp").classList.toggle("on", authMode === "up");
+  $("tabIn").setAttribute("aria-selected", authMode === "in"); $("tabUp").setAttribute("aria-selected", authMode === "up");
+  const b = $("authGo"); b.dataset.t = authMode === "in" ? "login" : "register"; b.textContent = t(b.dataset.t);
+  $("sMsg").textContent = ""; $("rMsg").textContent = "";
+  setTimeout(() => { const f = $(authMode === "in" ? "sId" : "rUser"); if (f && window.innerWidth > 700) f.focus(); }, 50);
+}
+function authSubmit() { return authMode === "up" ? sellerRegister() : sellerLogin(); }
+function forgotPass() { $("sMsg").textContent = t("forgotMsg"); }
+// the shared demo seller (no sign-up): username arowcafe, password 12345678
+const DEMO_SELLER = { login: "arowcafe", password: "12345678" };
+async function openDemoSeller() {
+  try { const r = await api("s.login", DEMO_SELLER); startSellerSession(r); toast(t("demoToast"), 4500); }
+  catch (e) { authTab("in"); $("sMsg").textContent = errText(e); }
 }
 async function sellerLogin() {
   const login = $("sId").value.trim(), password = $("sPass").value;
@@ -2543,12 +2612,12 @@ function downloadContacts() {
 
 applyLang();
 try {
-  session = JSON.parse(localStorage.getItem("session"));
+  session = JSON.parse(localStorage.getItem("session") || sessionStorage.getItem("session"));
   if (session && !session.token) { session = null; localStorage.removeItem("session"); }   // old login from the previous version
   if (session && /^demo-/.test(String(session.id || ""))) { session = null; localStorage.removeItem("session"); }   // the old demo seller: gone
   if (session && session.type !== "seller") { session = null; localStorage.removeItem("session"); }   // old investor logins: no longer used
   if (session?.type === "seller") { showTab("seller"); openSellerHome(); if (PAIR_CODE) { try { localStorage.setItem("pairId", PAIR_CODE); } catch (e) {} } }
-  else if (PAIR_CODE) { showTab("seller"); $("sRegister").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin-top:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
+  else if (PAIR_CODE) { showTab("seller"); $("authNote").insertAdjacentHTML("afterbegin", `<p class="msg ok" style="margin:0">📟 ${lang === "ar" ? "جهازك ST" + PAIR_CODE + ": أنشئ حسابك أو سجّل الدخول واملأ ملفك، ثم اربط الجهاز في الأسفل (الرقم مكتوب لك)." : "Station ST" + PAIR_CODE + ": sign up or log in, fill in your profile, then connect the station at the bottom (the ID is filled in for you)."}</p>`); }
   if (QS.get("shop")) openTagPage();
   else if (QS.get("ps") && QS.get("pk")) openProductPage();
   else if (QS.get("seller")) openSellerLink();
