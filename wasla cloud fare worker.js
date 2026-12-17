@@ -1125,7 +1125,9 @@ async function serveVideo(env, request, url) {           // phones ask for a par
   let a = rg && rg[1] !== "" ? Number(rg[1]) : 0, z = rg && rg[2] !== "" ? Number(rg[2]) : size - 1;
   if (rg && rg[1] === "" && rg[2] !== "") { a = Math.max(0, size - Number(rg[2])); z = size - 1; }   // "the last N bytes"
   if (a >= size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}`, "Access-Control-Allow-Origin": "*" } });
-  const n = Math.floor(a / VID_CHUNK), per = m[3] === "mjpeg" ? 4 : 1;     // phones: one piece per answer; the station (mjpeg): up to 4 pieces = 4x fewer downloads
+  // one 512 KB piece per answer. Only station copies kept in Cloudflare R2 send 4 pieces at once: pieces kept in Firebase must be
+  // decoded from text, and 4 at once could pass the free plan's 10 ms CPU limit per request (the download would then fail).
+  const n = Math.floor(a / VID_CHUNK), per = m[3] === "mjpeg" && meta.store === "r2" ? 4 : 1;
   z = Math.min(z, size - 1, (n + per) * VID_CHUNK - 1);
   const pieces = [];
   for (let k = n; k * VID_CHUNK <= z; k++) { const pc = await videoPiece(env, m[1], m[2], k, url.origin, meta); if (!pc) return null; pieces.push(pc); }
