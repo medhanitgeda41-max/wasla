@@ -460,7 +460,7 @@
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
     </div>
     <div class="heroVideo">
-      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=6" autoplay muted loop playsinline preload="auto" aria-label="A date producer shows how Wasla works: a short video"></video>
+      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=7" autoplay muted loop playsinline preload="auto" aria-label="A date producer shows how Wasla works: a short video"></video>
     </div>
     <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
   </div>
@@ -596,7 +596,7 @@
       <!-- send the shop to the station through its USB cable (no station number, no pairing code) -->
       <div class="box" id="stationSyncBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
         <h2>📟 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></h2>
-        <p class="muted lx" data-en="Copies your shop (details, photos, videos and products) onto the station's memory card through its USB cable. The old shop on the station is deleted first. Your shop then stays on the station, even after it is switched off, until someone sends again. After that the station connects to Wi-Fi for the AI." data-ar="ينسخ متجرك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. يُحذف المتجر القديم أولاً. ثم يبقى متجرك على الجهاز، حتى بعد إطفائه، إلى أن يرسل أحد غيره. بعدها يتصل الجهاز بالواي فاي من أجل المساعد."></p>
+        <p class="muted lx" data-en="Copies your shop data (details, photos, videos and products) onto the station's memory card through its USB cable. Your shop data then stays on the station, even after it is switched off. It only changes when you press Send data to station again: the new shop data replaces the old one. After that the station connects to Wi-Fi for the AI." data-ar="ينسخ بيانات متجرك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. ثم تبقى بيانات متجرك على الجهاز حتى بعد إطفائه، ولا تتغير إلا عندما تضغط «إرسال البيانات إلى الجهاز» مرة أخرى، فتحل البيانات الجديدة محل القديمة. بعدها يتصل الجهاز بالواي فاي من أجل المساعد."></p>
         <ol class="stSteps">
           <li class="lx" data-en="Plug the station's USB cable into this phone or laptop (a phone needs a USB-C OTG adapter)." data-ar="صِل كابل USB الخاص بالجهاز بهذا الهاتف أو الحاسوب (الهاتف يحتاج محوّل USB-C OTG)."></li>
           <li class="lx" data-en="Press “Send data to station”. The window lists ONLY the station's USB cable (no other ports of the computer): choose it and press Connect." data-ar="اضغط «إرسال البيانات إلى الجهاز». تعرض النافذة كابل USB الخاص بالجهاز فقط (بدون منافذ الحاسوب الأخرى): اختره واضغط اتصال."></li>
@@ -708,10 +708,10 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Your farm's story, told at every festival", heroText:"For local producers. You grow it, make it and pack it. Wasla tells buyers about it. Send your shop to the Wasla station with one cable, and visitors and investors can see your products, watch your videos and ask the AI anything. When they like what they see, they contact you directly.",
-   step1:"① Add your products", step2:"② Send to the station", step3:"③ Buyers contact you",
+   heroTitle:"Your farm's story, told at every festival", heroText:"For local producers. Send your shop data to the Wasla station from Chrome on your laptop. Then anyone, anywhere, can use the station to show your products, and it answers investors for you, even while you are busy talking at the festival. NFC tags on your products help buyers discover you, even from miles away.",
+   step1:"① Add your products", step2:"② Send your shop data", step3:"③ Buyers contact you",
    ab1t:"1. Make your producer page", ab1:"Sign up, then add your farm or workshop, your story, your place on the map and your products with photos, videos and a short description.",
-   ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. Your whole shop is copied onto the station in a few minutes.",
+   ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. Your whole shop data is copied onto the station in a few minutes.",
    ab3t:"3. Let Wasla sell", ab3:"At the festival, visitors and investors browse your products and ask the AI. Interested buyers contact you by WhatsApp or email, even while you are busy.",
    footer:"Wasla · Built for small sellers at every event",
    vLoginTitle:"See what you saved", vLoginHelp:"Enter your wristband code. The first time, choose a 6-digit PIN and keep it private.",
@@ -765,7 +765,7 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"قصة مزرعتك تُروى في كل مهرجان", heroText:"للمنتجين المحليين. أنت تزرع وتصنع وتعبّئ، وWasla يعرّف المشترين بمنتجك. أرسل متجرك إلى جهاز Wasla بكابل واحد، فيرى الزوار والمستثمرون منتجاتك ويشاهدون فيديوهاتك ويسألون الذكاء الاصطناعي أي سؤال. وإذا أعجبهم ما رأوا، يتواصلون معك مباشرة.",
+   heroTitle:"قصة مزرعتك تُروى في كل مهرجان", heroText:"للمنتجين المحليين. أرسل بيانات متجرك إلى جهاز Wasla من متصفح Chrome على حاسوبك. بعدها يستطيع أي شخص، في أي مكان، استخدام الجهاز لعرض منتجاتك، ويجيب الجهاز المستثمرين نيابةً عنك حتى وأنت مشغول بالحديث في المهرجان. وتساعد ملصقات NFC على منتجاتك المشترين على اكتشافك حتى من مسافات بعيدة.",
    step1:"① أضف منتجاتك", step2:"② أرسلها إلى الجهاز", step3:"③ يتواصل معك المشترون",
    ab1t:"1. أنشئ صفحتك كمنتج", ab1:"سجّل، ثم أضف مزرعتك أو ورشتك وقصتك وموقعك على الخريطة ومنتجاتك مع الصور والفيديوهات ووصف قصير.",
    ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. يُنسخ متجرك كاملاً إلى الجهاز خلال دقائق.",
