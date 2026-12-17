@@ -157,6 +157,10 @@
   .steps span::before { content:""; position:absolute; inset:3px; border:1px dashed rgba(155,42,31,.45); border-radius:2px; pointer-events:none; }
   .steps span:nth-child(2) { transform:rotate(-1.5deg); } .steps span:nth-child(3) { transform:rotate(1deg); }
 
+  .heroVideo { position:relative; background:#fff; padding:10px 10px 10px; border-radius:6px; box-shadow:0 14px 30px rgba(5,8,25,.45); transform:rotate(1.2deg); }
+  .heroVideo::before { content:""; position:absolute; top:-12px; left:50%; width:90px; height:24px; margin-left:-45px; background:rgba(233,214,170,.78); transform:rotate(-4deg); box-shadow:0 1px 2px rgba(0,0,0,.15); z-index:1; }
+  .heroVideo video { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#141828; border-radius:3px; }
+  @media (max-width:760px) { .heroVideo { transform:none; } }
   .collage { position:relative; height:430px; }
   .snap { position:absolute; background:#fff; padding:8px 8px 32px; box-shadow:0 14px 30px rgba(5,8,25,.45); }
   .snap i { display:block; width:100%; height:100%; background:#3a2a20 center/cover no-repeat; }
@@ -455,7 +459,10 @@
       <p data-t="heroText"></p>
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
     </div>
-    <div class="collage" id="collage" aria-hidden="true"></div>
+    <div class="heroVideo">
+      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4" autoplay muted loop playsinline preload="auto" aria-label="Wasla for local producers: a short video"></video>
+    </div>
+    <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
   </div>
 </div>
 <div class="sadu"></div>
@@ -501,7 +508,6 @@
         <button type="button" data-go="profile" onclick="showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
         <button type="button" data-go="products" onclick="showSec('products')">📦 <span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
         <button type="button" data-go="investors" onclick="showSec('investors')">📇 <span class="lx" data-en="Contacts" data-ar="جهات الاتصال"></span> <span id="navBadge"></span></button>
-        <button type="button" data-go="station" onclick="showSec('station')">📊 <span class="lx" data-en="Station" data-ar="الجهاز"></span></button>
       </nav>
       <div id="sNewMsgs" class="hidden" role="button" tabindex="0" onclick="openFirstUnread()" style="background:#7a2a1f;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:700;cursor:pointer"></div>
       <!-- assistant: removed from the simple version -->
@@ -529,7 +535,7 @@
       <div class="box hidden" id="stationAsk" style="border:2px solid #2F6B4A;text-align:center">
         <h2>📟 Do you have a Wasla station?</h2><p class="muted">Connect it now with the ID on its back (ST + 6 numbers), or skip and do it later here.</p>
         <div class="row" style="justify-content:center"><button class="ghost" onclick="$('stationAsk').classList.add('hidden');showSec('profile')">Skip for now</button></div></div>
-      <div class="box" data-sec="station"><h2 data-t="sStats"></h2>
+      <div class="box hidden" data-sec="removed"><h2 data-t="sStats"></h2>   <!-- the Station tab was removed (kept hidden: the page code still fills it) -->
         <div class="stats">
           <div class="stat"><b id="sFans">0</b><span data-t="statFans"></span></div>
           <div class="stat"><b id="sToday">0</b><span data-t="statToday"></span></div>
@@ -702,11 +708,11 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Your AI sales assistant at every festival", heroText:"Wasla sells for you, even when you're busy. Investors tap a product sample on the station and ask the AI anything about it, including market opportunities. If they like it, they send you a ready email or WhatsApp message in one tap.",
-   step1:"① Tap a sample", step2:"② Ask the AI", step3:"③ Email the seller",
-   ab1t:"1. Make your dashboard", ab1:"Scan the QR code on your station. Add your company, create your profile and add your products, each with a short description. Your station is linked by its ID.",
-   ab2t:"2. Tag your samples", ab2:"The station comes with 30–40 NFC stickers. Stick one on each sample, copy the product link from the website and write it to the sticker with the free NFC Tools app.",
-   ab3t:"3. Let Wasla sell", ab3:"At the festival investors tap a sample, ask the AI and email you in one tap. Their name, company and email arrive in your inbox, with no staff needed.",
+   heroTitle:"Your farm's story, told at every festival", heroText:"For local producers. You grow it, make it and pack it. Wasla tells buyers about it. Send your shop to the Wasla station with one cable, and visitors and investors can see your products, watch your videos and ask the AI anything. When they like what they see, they contact you directly.",
+   step1:"① Add your products", step2:"② Send to the station", step3:"③ Buyers contact you",
+   ab1t:"1. Make your producer page", ab1:"Sign up, then add your farm or workshop, your story, your place on the map and your products with photos, videos and a short description.",
+   ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. Your whole shop is copied onto the station in a few minutes.",
+   ab3t:"3. Let Wasla sell", ab3:"At the festival, visitors and investors browse your products and ask the AI. Interested buyers contact you by WhatsApp or email, even while you are busy.",
    footer:"Wasla · Built for small sellers at every event",
    vLoginTitle:"See what you saved", vLoginHelp:"Enter your wristband code. The first time, choose a 6-digit PIN and keep it private.",
    code:"Wristband code", pin:"PIN", login:"Log in", logout:"Log out", register:"Create seller account",
@@ -714,9 +720,9 @@ const T = {
    nfcHold:"Hold your wristband to the back of your phone…", nfcNo:"Scanning works in Chrome on Android. Please type the code.", nfcFail:"Could not read the wristband. Please type the code.",
    vSavedTitle:"Sellers you tapped at the festival", savedOn:"Saved", noSaved:"You have not tapped any seller yet.",
    order:"Order on WhatsApp", visitSite:"Visit website", allowChat:"Allow this seller to message me", allowHelp:"They will only see your wristband's last 4 characters, never your number.",
-   authTitleIn:"Seller login", authTitleUp:"Create your account", segUp:"Sign up", userPh:"Username", newUserPh:"Choose a username", pass8Ph:"Password (8+ characters)",
+   authTitleIn:"Producer login", authTitleUp:"Create your account", segUp:"Sign up", userPh:"Username", newUserPh:"Choose a username", pass8Ph:"Password (8+ characters)",
    forgot:"Forgot password?", forgotMsg:"Ask the Wasla team to reset your password.", newHere:"New here?", signUpNow:"Sign up now", haveAcc:"Have an account?",
-   demoTry:"Demo account", demoToast:"You are in the demo seller account. Look around freely.",
+   demoTry:"Try the demo producer", demoToast:"You are in the demo seller account. Look around freely.",
    sLoginTitle:"Seller login", emailOrId:"Email (or old seller ID)", email:"Email", password:"Password", newPassword:"Choose a password (8+ characters)",
    shopName:"Shop name (English or Arabic, optional)",
    sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
@@ -759,11 +765,11 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"مساعد مبيعات ذكي في كل مهرجان", heroText:"يبيع Wasla عنك حتى وأنت مشغول. يلمس المستثمرون عينة المنتج على الجهاز ويسألون الذكاء الاصطناعي أي سؤال عنها، ومنها فرص السوق. وإذا أعجبتهم، يرسلون لك بريداً أو رسالة واتساب جاهزة بلمسة واحدة.",
-   step1:"① المس العينة", step2:"② اسأل الذكاء الاصطناعي", step3:"③ راسل البائع",
-   ab1t:"1. أنشئ لوحتك", ab1:"امسح رمز QR على جهازك. أضف شركتك وأنشئ ملفك وأضف منتجاتك مع وصف قصير لكل منتج. يرتبط جهازك برقمه.",
-   ab2t:"2. ضع الملصقات على العينات", ab2:"يأتي الجهاز مع 30 إلى 40 ملصق NFC. ألصق واحداً على كل عينة، وانسخ رابط المنتج من الموقع واكتبه على الملصق بتطبيق NFC Tools المجاني.",
-   ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يلمس المستثمرون العينة ويسألون الذكاء الاصطناعي ويراسلونك بلمسة. يصلك اسمهم وشركتهم وبريدهم في بريدك، بلا موظفين.",
+   heroTitle:"قصة مزرعتك تُروى في كل مهرجان", heroText:"للمنتجين المحليين. أنت تزرع وتصنع وتعبّئ، وWasla يعرّف المشترين بمنتجك. أرسل متجرك إلى جهاز Wasla بكابل واحد، فيرى الزوار والمستثمرون منتجاتك ويشاهدون فيديوهاتك ويسألون الذكاء الاصطناعي أي سؤال. وإذا أعجبهم ما رأوا، يتواصلون معك مباشرة.",
+   step1:"① أضف منتجاتك", step2:"② أرسلها إلى الجهاز", step3:"③ يتواصل معك المشترون",
+   ab1t:"1. أنشئ صفحتك كمنتج", ab1:"سجّل، ثم أضف مزرعتك أو ورشتك وقصتك وموقعك على الخريطة ومنتجاتك مع الصور والفيديوهات ووصف قصير.",
+   ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. يُنسخ متجرك كاملاً إلى الجهاز خلال دقائق.",
+   ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يتصفح الزوار والمستثمرون منتجاتك ويسألون الذكاء الاصطناعي، ويتواصل معك المهتمون عبر واتساب أو البريد حتى وأنت مشغول.",
    footer:"وصلة · صُمّم للبائعين الصغار في كل فعالية",
    vLoginTitle:"شاهد ما حفظته", vLoginHelp:"أدخل رمز سوارك. في المرة الأولى اختر رقمًا سريًا من 6 أرقام ولا تشاركه مع أحد.",
    code:"رمز السوار", pin:"الرقم السري", login:"دخول", logout:"خروج", register:"إنشاء حساب بائع",
@@ -771,9 +777,9 @@ const T = {
    nfcHold:"قرّب سوارك من ظهر الهاتف…", nfcNo:"المسح يعمل في متصفح كروم على أندرويد. يرجى كتابة الرمز.", nfcFail:"تعذّرت قراءة السوار. يرجى كتابة الرمز.",
    vSavedTitle:"البائعون الذين زرتهم في المهرجان", savedOn:"تم الحفظ", noSaved:"لم تقم بزيارة أي بائع بعد.",
    order:"اطلب عبر واتساب", visitSite:"زيارة الموقع", allowChat:"اسمح لهذا البائع بمراسلتي", allowHelp:"يرى البائع آخر 4 رموز من سوارك فقط، ولا يرى رقمك.",
-   authTitleIn:"دخول البائع", authTitleUp:"أنشئ حسابك", segUp:"حساب جديد", userPh:"اسم المستخدم", newUserPh:"اختر اسم مستخدم", pass8Ph:"كلمة المرور (8 أحرف على الأقل)",
+   authTitleIn:"دخول المنتج", authTitleUp:"أنشئ حسابك", segUp:"حساب جديد", userPh:"اسم المستخدم", newUserPh:"اختر اسم مستخدم", pass8Ph:"كلمة المرور (8 أحرف على الأقل)",
    forgot:"نسيت كلمة المرور؟", forgotMsg:"اطلب من فريق وصلة إعادة تعيين كلمة المرور.", newHere:"جديد هنا؟", signUpNow:"أنشئ حسابًا", haveAcc:"لديك حساب؟",
-   demoTry:"الحساب التجريبي", demoToast:"أنت في حساب البائع التجريبي. تجوّل بحرية.",
+   demoTry:"جرّب حساب المنتج التجريبي", demoToast:"أنت في حساب البائع التجريبي. تجوّل بحرية.",
    sLoginTitle:"دخول البائع", emailOrId:"البريد الإلكتروني (أو معرّف البائع القديم)", email:"البريد الإلكتروني", password:"كلمة المرور", newPassword:"اختر كلمة مرور (8 أحرف على الأقل)",
    shopName:"اسم المتجر (عربي أو إنجليزي، اختياري)",
    sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
@@ -941,7 +947,7 @@ function drawCollage() {                      // the three photo cards with real
   const local = { fest: "photos/festival.jpg", fort: "photos/fort.jpg", dates: "photos/dates.jpg" };
   const snap = (k, art, n, en, ar) => `<div class="snap s${n}"><i style="background-image:${[local[k], ...REAL[k].srcs].map(u => `url('${q(u)}')`).join(",")},url('${q(art)}')"></i><b>${esc(lang === "ar" ? ar : en)}</b></div>`;
   $("collage").innerHTML = snap("fest", PIC_FESTIVAL, 1, "Al Dhafra festival", "مهرجان الظفرة") + snap("fort", PIC_FORT, 2, "Liwa Oasis palms", "نخيل واحة ليوا") + snap("dates", PIC_DATES, 3, "Liwa dates festival", "مهرجان ليوا للرطب");
-  $("photoCredits").innerHTML = (lang === "ar" ? "الصور: " : "Photos: ") + Object.values(REAL).map(p => `<a href="${p.page}" target="_blank" rel="noopener">${esc(p.credit)}</a>`).join(", ") + " (Wikimedia Commons)";
+  if ($("photoCredits")) $("photoCredits").innerHTML = (lang === "ar" ? "صور الفيديو والحساب التجريبي: " : "Video and demo photos: ") + `<a href="https://commons.wikimedia.org/wiki/Category:Dates_(fruit)" target="_blank" rel="noopener">Wikimedia Commons</a>`;
 }
 drawCollage();
 
@@ -2255,7 +2261,7 @@ function stallCardHtml() {
     ${pageMedia(x)}
     ${STALL_DONE ? `<p class="ok" style="margin:8px 0 0"><b>✅ ${tt("Hi sent, and the stall is saved.", "أُرسلت التحية وحُفظ الكشك.")}</b> ${tt("Later, open Investor → Stalls you tapped → Open page + AI analysis.", "لاحقاً افتح المستثمر ← الأكشاك ← افتح الصفحة + التحليل الذكي.")}</p>
         <button class="light" onclick="openSellerPage('${esc(x.seller)}')">📖 ${tt("Open the seller’s page now", "افتح صفحة البائع الآن")}</button>`
-      : session?.type === "investor" && !(INV && INV.needsSetup) ? `<label style="margin-top:8px">${tt("Say hi to the seller", "قل مرحباً للبائع")}</label><textarea id="hiText" rows="2">${esc(tt("👋 Hi! I just scanned your stall. I’d like to know more about your products.", "👋 مرحباً! مسحت كشكك للتو وأود معرفة المزيد عن منتجاتك."))}</textarea>
+      : session?.type === "investor" && !(INV && INV.needsSetup) ? `<label style="margin-top:8px">${tt("Contact the producer", "تواصل مع المنتج")}</label><textarea id="hiText" rows="2">${esc(tt("👋 Hi! I just scanned your stall. I’d like to know more about your products.", "👋 مرحباً! مسحت كشكك للتو وأود معرفة المزيد عن منتجاتك."))}</textarea>
         <button onclick="sayHi()">👋 ${tt("Send hi and save this stall", "أرسل التحية واحفظ الكشك")}</button>`
       : session?.type === "investor" ? `<p style="margin:8px 0 0;font-weight:600">👋 ${tt("Finish your account below, then say hi to this seller.", "أكمل حسابك بالأسفل ثم قل مرحباً لهذا البائع.")}</p>`
       : `<p style="margin:8px 0 0;font-weight:600">👋 ${tt("First time with Wasla? Create an account below, then say hi to this seller.", "أول مرة مع Wasla؟ أنشئ حساباً بالأسفل ثم قل مرحباً لهذا البائع.")}</p>`}</div>`;
@@ -2523,9 +2529,9 @@ async function sendDraft(id) {
 function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be cleared.", "بدء تحليل جديد؟ سيُمسح الحالي."))) return; AG = { step: 0, picked: INV.sellers.slice(0, 6).map(s => s.id), results: {}, notes: {}, logs: {}, sent: {} }; saveAG(); drawStalls(); drawAgent(); }
 // ================= SELLER MENU: Profile / Products / Investors =================
 function showSec(name) {
-  if (!["profile", "products", "investors", "station"].includes(name)) name = "profile";
+  if (!["profile", "products", "investors"].includes(name)) name = "profile";
   document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station))));
-  if (name !== "station" && $("stationAsk")) $("stationAsk").classList.add("hidden");
+  if ($("stationAsk")) $("stationAsk").classList.add("hidden");
   const h = $("sHome"); if (h && !h.classList.contains("hidden") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".snav")) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
   document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   try { localStorage.setItem("sSec", name); } catch (e) {}
@@ -2754,7 +2760,7 @@ function contactTemplates(x, productName, me) {
 function contactButtons(x, productName) {
   if (!x || !(x.email || x.whatsapp)) return "";
   CT = { x, product: productName || "" }; const d = myDetails();
-  return `<div class="box"><h2>👋 ${tt("Say hi to the seller", "قل مرحباً للبائع")}</h2>
+  return `<div class="box"><h2>👋 ${tt("Contact the producer", "تواصل مع المنتج")}</h2>
     <label for="ctName">${tt("Full name *", "الاسم الكامل *")}</label><input id="ctName" autocomplete="name" value="${esc(d.name || "")}">
     <label for="ctCo">${tt("Company name", "اسم الشركة")}</label><input id="ctCo" autocomplete="organization" value="${esc(d.company || "")}">
     <label for="ctEmail">${tt("Email address *", "البريد الإلكتروني *")}</label><input id="ctEmail" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(d.email || "")}">
