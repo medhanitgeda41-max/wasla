@@ -397,30 +397,23 @@
           padding:8px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(43,29,20,.12); }
   .snav button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; font-size:12px; }
   #sHome { padding-bottom:96px; }
-  /* ---- sign in / sign up card: tabs on top, fields with an icon box, a full-width button along the bottom ---- */
-  .authCard { max-width:460px; margin:18px auto 10px; background:var(--wool,#fff); border-radius:6px; overflow:hidden; box-shadow:0 10px 30px rgba(43,29,20,.14); }
-  .authTabs { display:flex; }
-  .authTabs button { flex:1; margin:0; border-radius:0; padding:19px 8px; background:var(--sand2); color:var(--muted); font-size:14px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; }
-  .authTabs button:hover { background:var(--sand2); color:var(--ink); }
-  .authTabs button.on, .authTabs button.on:hover { background:transparent; color:var(--madder2); }
-  .authPane { padding:34px 28px 18px; }
-  .authNote:empty { display:none; } .authNote { padding:14px 28px 0; }
-  .field { display:flex; align-items:stretch; margin:0 0 14px; border:1.5px solid var(--thread,#d9ccb8); border-radius:6px; overflow:hidden; background:#fff; }
-  .field:focus-within { border-color:var(--saffron,#c99a62); box-shadow:0 0 0 3px rgba(233,162,59,.35); }
-  .fIc { flex:none; width:52px; display:flex; align-items:center; justify-content:center; background:var(--sand2); color:var(--madder2,var(--brown2)); }
-  .fIc svg { width:20px; height:20px; }
-  .field input { border:0; border-radius:0; padding:15px 14px; background:transparent; }
-  .field input:focus { outline:none; box-shadow:none; }
-  .authRow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:4px 0 0; font-size:13.5px; color:var(--muted); }
-  .authRow label.remember { display:flex; align-items:center; gap:8px; margin:0; font-weight:500; cursor:pointer; }
-  .authRow label.remember input { width:18px; height:18px; margin:0; accent-color:var(--madder,#7a4a22); }
-  .authRow a.forgot { color:var(--muted); font-style:italic; text-decoration:none; } .authRow a.forgot:hover { text-decoration:underline; }
-  .authHelp { font-size:13.5px; color:var(--muted); margin:2px 0 0; }
-  .authCard .msg { margin-top:10px; }
-  .authGo { display:block; width:100%; margin:0; border-radius:0; padding:19px 16px; font-size:15px; letter-spacing:.16em; text-transform:uppercase; }
-  .demoBox { max-width:460px; margin:0 auto 18px; text-align:center; }
-  .demoBox p { margin:12px 0 8px; color:var(--muted); font-size:14px; }
-  .demoBox button { width:100%; margin:0; padding:14px 16px; }
+  /* ---- log in / sign up card: title, a two-part switch, plain boxes, one big button, "New here? Sign up now" ---- */
+  .authCard { max-width:400px; margin:22px auto 18px; background:var(--wool,#fff); border-radius:16px; padding:30px 28px 24px; box-shadow:0 10px 30px rgba(43,29,20,.13); }
+  .authTitle { text-align:center; font-size:26px; font-weight:700; color:var(--ink); margin:0 0 20px; }
+  .seg { display:flex; border:1.5px solid var(--thread,#d9ccb8); border-radius:12px; overflow:hidden; margin:0 0 22px; }
+  .seg button { flex:1; margin:0; border-radius:0; padding:11px 8px; background:transparent; color:var(--ink); font-size:15px; font-weight:600; }
+  .seg button:hover { background:var(--sand2); color:var(--ink); }
+  .seg button.on, .seg button.on:hover { background:var(--madder,#7a4a22); color:#fff; border-radius:10px; }
+  .authCard input { display:block; margin:0 0 14px; padding:13px 14px; border-radius:12px; }
+  .authCard .forgot { display:inline-block; margin:-6px 0 4px; font-size:14px; color:var(--madder,#7a4a22); text-decoration:none; }
+  .authCard .forgot:hover { text-decoration:underline; }
+  .authCard .msg { margin:4px 0 0; }
+  .authNote:empty { display:none; } .authNote { margin:0 0 14px; }
+  .authGo { display:block; width:100%; margin:12px 0 0; padding:14px 16px; border-radius:12px; font-size:16px; }
+  .authSwitch { text-align:center; margin:18px 0 0; font-size:14.5px; color:var(--muted); }
+  .authSwitch a, .demoLink { color:var(--madder,#7a4a22); font-weight:600; text-decoration:none; cursor:pointer; }
+  .authSwitch a:hover, .demoLink:hover { text-decoration:underline; }
+  .demoLine { text-align:center; margin:10px 0 0; font-size:14px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -454,36 +447,31 @@
 
   <!-- ================= SELLER ================= -->
   <section id="seller">
-    <!-- sign in / sign up: one card with two tabs (sLogin = the whole card, sRegister = the sign-up part) -->
+    <!-- log in / sign up (sLogin = the whole card, sSignIn = log in part, sRegister = sign up part) -->
     <div id="sLogin">
       <div class="authCard">
-        <div class="authTabs" role="tablist">
-          <button type="button" role="tab" id="tabIn" class="on" aria-selected="true" onclick="authTab('in')" data-t="tabSignIn"></button>
-          <button type="button" role="tab" id="tabUp" aria-selected="false" onclick="authTab('up')" data-t="tabSignUp"></button>
+        <h2 class="authTitle" id="authTitle" data-t="authTitleIn"></h2>
+        <div class="seg" role="tablist">
+          <button type="button" role="tab" id="tabIn" class="on" aria-selected="true" onclick="authTab('in')" data-t="login"></button>
+          <button type="button" role="tab" id="tabUp" aria-selected="false" onclick="authTab('up')" data-t="segUp"></button>
         </div>
         <div class="authNote" id="authNote"></div>
-        <div id="sSignIn" class="authPane">
-          <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-5 4-8 9-8s9 3 9 8z"/></svg></span><input id="sId" autocapitalize="none" autocomplete="username" data-tp="userPh" aria-label="Username"></div>
-          <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg></span><input id="sPass" type="password" autocomplete="current-password" data-tp="password" aria-label="Password" onkeydown="if(event.key==='Enter')sellerLogin()"></div>
-          <div class="authRow">
-            <label class="remember"><input type="checkbox" id="sRemember" checked> <span data-t="remember"></span></label>
-            <a href="#" class="forgot" onclick="forgotPass();return false" data-t="forgot"></a>
-          </div>
+        <div id="sSignIn">
+          <input id="sId" autocapitalize="none" autocomplete="username" data-tp="userPh" aria-label="Username">
+          <input id="sPass" type="password" autocomplete="current-password" data-tp="password" aria-label="Password" onkeydown="if(event.key==='Enter')sellerLogin()">
+          <a href="#" class="forgot" onclick="forgotPass();return false" data-t="forgot"></a>
           <div class="msg" id="sMsg"></div>
         </div>
-        <div id="sRegister" class="authPane hidden">
+        <div id="sRegister" class="hidden">
           <div id="regFields">
-            <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-5 4-8 9-8s9 3 9 8z"/></svg></span><input id="rUser" autocomplete="username" autocapitalize="none" data-tp="newUserPh" aria-label="Username"></div>
-            <div class="field"><span class="fIc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg></span><input id="rPass" type="password" autocomplete="new-password" data-tp="password" aria-label="Password" onkeydown="if(event.key==='Enter')sellerRegister()"></div>
-            <p class="authHelp" data-t="regShort"></p>
+            <input id="rUser" autocomplete="username" autocapitalize="none" data-tp="newUserPh" aria-label="Username">
+            <input id="rPass" type="password" autocomplete="new-password" data-tp="pass8Ph" aria-label="Password" onkeydown="if(event.key==='Enter')sellerRegister()">
           </div>
           <div class="msg" id="rMsg"></div>
         </div>
         <button type="button" class="authGo" id="authGo" onclick="authSubmit()" data-t="login"></button>
-      </div>
-      <div class="demoBox">
-        <p data-t="demoAsk"></p>
-        <button type="button" class="ghost" onclick="openDemoSeller()" data-t="demoBtn"></button>
+        <p class="authSwitch" id="authSwitch"></p>
+        <p class="demoLine"><a href="#" class="demoLink" onclick="openDemoSeller();return false" data-t="demoTry"></a></p>
       </div>
     </div>
 
@@ -695,9 +683,9 @@ const T = {
    nfcHold:"Hold your wristband to the back of your phone…", nfcNo:"Scanning works in Chrome on Android. Please type the code.", nfcFail:"Could not read the wristband. Please type the code.",
    vSavedTitle:"Sellers you tapped at the festival", savedOn:"Saved", noSaved:"You have not tapped any seller yet.",
    order:"Order on WhatsApp", visitSite:"Visit website", allowChat:"Allow this seller to message me", allowHelp:"They will only see your wristband's last 4 characters, never your number.",
-   tabSignIn:"Sign in", tabSignUp:"Sign up", userPh:"Username", newUserPh:"Choose a username", remember:"Remember me", forgot:"Forgot password?",
-   forgotMsg:"Passwords can't be reset on the website yet. Ask the Wasla team to reset yours.", regShort:"8+ characters. After this, fill in your profile and connect your station (its ID is printed on the back).",
-   demoAsk:"Just looking around? No account needed.", demoBtn:"Open the demo seller account", demoToast:"You are in the demo seller account. Look around freely.",
+   authTitleIn:"Seller login", authTitleUp:"Create your account", segUp:"Sign up", userPh:"Username", newUserPh:"Choose a username", pass8Ph:"Password (8+ characters)",
+   forgot:"Forgot password?", forgotMsg:"Ask the Wasla team to reset your password.", newHere:"New here?", signUpNow:"Sign up now", haveAcc:"Have an account?",
+   demoTry:"Just looking? Try the demo", demoToast:"You are in the demo seller account. Look around freely.",
    sLoginTitle:"Seller login", emailOrId:"Email (or old seller ID)", email:"Email", password:"Password", newPassword:"Choose a password (8+ characters)",
    shopName:"Shop name (English or Arabic, optional)",
    sStats:"Your stall", statFans:"investors contacted you", statToday:"contacted you today", statAllowed:"met at your stall", sProfile:"Your profile",
@@ -709,7 +697,7 @@ const T = {
    descEn:"Description (English)", descAr:"Description (Arabic)", price:"Price (AED)", size:"Size",
    add:"Add product", del:"Delete", aed:"AED",
    errFill:"Please fill in the code and PIN.", errPin:"Wrong PIN.", errNoCard:"This wristband has not been tapped at a stall yet.",
-   errPin6:"First time: please choose a 6-digit PIN.", errLocked:"Too many wrong tries. Please wait 15 minutes.", errAuth:"Please log in again.",
+   errPin6:"First time: please choose a 6-digit PIN.", errLocked:"Too many wrong tries. Wait 30 seconds and try again.", errAuth:"Please log in again.",
    resetTitle:"Reset a wristband PIN", resetHelp:"Only when the owner shows you the wristband. Read the code printed on it, or scan it with an Android phone.", resetBtn:"Reset PIN", resetDone:"Done. The owner can choose a new PIN now.",
    pairTitle:"Add a station", pairHelp:"Switch the station on. After Wi-Fi setup it shows a 6-digit pair code. Type the station number from its sticker and that code.",
    pairStation:"Station number", pairCode:"Code on the station screen", pairBtn:"Pair station", pairDone:"is paired. It will show “ready” in a few seconds.",
@@ -752,9 +740,9 @@ const T = {
    nfcHold:"قرّب سوارك من ظهر الهاتف…", nfcNo:"المسح يعمل في متصفح كروم على أندرويد. يرجى كتابة الرمز.", nfcFail:"تعذّرت قراءة السوار. يرجى كتابة الرمز.",
    vSavedTitle:"البائعون الذين زرتهم في المهرجان", savedOn:"تم الحفظ", noSaved:"لم تقم بزيارة أي بائع بعد.",
    order:"اطلب عبر واتساب", visitSite:"زيارة الموقع", allowChat:"اسمح لهذا البائع بمراسلتي", allowHelp:"يرى البائع آخر 4 رموز من سوارك فقط، ولا يرى رقمك.",
-   tabSignIn:"دخول", tabSignUp:"حساب جديد", userPh:"اسم المستخدم", newUserPh:"اختر اسم مستخدم", remember:"تذكرني", forgot:"نسيت كلمة المرور؟",
-   forgotMsg:"لا يمكن إعادة تعيين كلمة المرور من الموقع بعد. اطلب من فريق وصلة إعادة تعيينها.", regShort:"8 أحرف على الأقل. بعد ذلك املأ ملفك واربط جهازك (رقمه مطبوع على ظهره).",
-   demoAsk:"تريد التجربة فقط؟ لا حاجة لحساب.", demoBtn:"افتح حساب البائع التجريبي", demoToast:"أنت في حساب البائع التجريبي. تجوّل بحرية.",
+   authTitleIn:"دخول البائع", authTitleUp:"أنشئ حسابك", segUp:"حساب جديد", userPh:"اسم المستخدم", newUserPh:"اختر اسم مستخدم", pass8Ph:"كلمة المرور (8 أحرف على الأقل)",
+   forgot:"نسيت كلمة المرور؟", forgotMsg:"اطلب من فريق وصلة إعادة تعيين كلمة المرور.", newHere:"جديد هنا؟", signUpNow:"أنشئ حسابًا", haveAcc:"لديك حساب؟",
+   demoTry:"تريد التجربة فقط؟ جرّب الحساب التجريبي", demoToast:"أنت في حساب البائع التجريبي. تجوّل بحرية.",
    sLoginTitle:"دخول البائع", emailOrId:"البريد الإلكتروني (أو معرّف البائع القديم)", email:"البريد الإلكتروني", password:"كلمة المرور", newPassword:"اختر كلمة مرور (8 أحرف على الأقل)",
    shopName:"اسم المتجر (عربي أو إنجليزي، اختياري)",
    sStats:"كشكك", statFans:"مستثمرون تواصلوا معك", statToday:"تواصلوا اليوم", statAllowed:"قابلتهم عند كشكك", sProfile:"ملفك التعريفي",
@@ -766,7 +754,7 @@ const T = {
    descEn:"الوصف (إنجليزي)", descAr:"الوصف (عربي)", price:"السعر (درهم)", size:"الحجم",
    add:"إضافة المنتج", del:"حذف", aed:"درهم",
    errFill:"يرجى إدخال الرمز والرقم السري.", errPin:"الرقم السري غير صحيح.", errNoCard:"لم يتم استخدام هذا السوار عند أي كشك بعد.",
-   errPin6:"في المرة الأولى: اختر رقمًا سريًا من 6 أرقام.", errLocked:"محاولات خاطئة كثيرة. يرجى الانتظار 15 دقيقة.", errAuth:"يرجى تسجيل الدخول مرة أخرى.",
+   errPin6:"في المرة الأولى: اختر رقمًا سريًا من 6 أرقام.", errLocked:"محاولات خاطئة كثيرة. انتظر 30 ثانية وحاول مرة أخرى.", errAuth:"يرجى تسجيل الدخول مرة أخرى.",
    resetTitle:"إعادة تعيين الرقم السري للسوار", resetHelp:"فقط عندما يُريك صاحب السوار سواره. اقرأ الرمز المطبوع عليه، أو امسحه بهاتف أندرويد.", resetBtn:"إعادة التعيين", resetDone:"تم. يمكن لصاحب السوار اختيار رقم سري جديد الآن.",
    pairTitle:"إضافة جهاز", pairHelp:"شغّل الجهاز. بعد إعداد الواي فاي يظهر على شاشته رمز ربط من 6 أرقام. اكتب رقم الجهاز من الملصق وهذا الرمز.",
    pairStation:"رقم الجهاز", pairCode:"الرمز على شاشة الجهاز", pairBtn:"ربط الجهاز", pairDone:"تم ربطه. سيظهر «جاهز» على الجهاز خلال ثوانٍ.",
@@ -934,6 +922,7 @@ function applyLang() {
   $("langBtn").textContent = lang === "ar" ? "English" : "العربية";
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
   document.querySelectorAll("[data-tp]").forEach(el => el.placeholder = t(el.dataset.tp));
+  if (typeof drawAuthSwitch === "function") drawAuthSwitch();
   if (!micLangChosen) setMicLang(lang, true);
   applyLx();
   if (session?.type === "visitor" && visitorData) drawVisitor();
@@ -1007,12 +996,20 @@ async function autoPair() {
 let authMode = "in";
 function authTab(m) {
   authMode = m === "up" ? "up" : "in";
-  $("sSignIn").classList.toggle("hidden", authMode !== "in"); $("sRegister").classList.toggle("hidden", authMode !== "up");
-  $("tabIn").classList.toggle("on", authMode === "in"); $("tabUp").classList.toggle("on", authMode === "up");
-  $("tabIn").setAttribute("aria-selected", authMode === "in"); $("tabUp").setAttribute("aria-selected", authMode === "up");
-  const b = $("authGo"); b.dataset.t = authMode === "in" ? "login" : "register"; b.textContent = t(b.dataset.t);
+  const up = authMode === "up";
+  $("sSignIn").classList.toggle("hidden", up); $("sRegister").classList.toggle("hidden", !up);
+  $("tabIn").classList.toggle("on", !up); $("tabUp").classList.toggle("on", up);
+  $("tabIn").setAttribute("aria-selected", !up); $("tabUp").setAttribute("aria-selected", up);
+  const ti = $("authTitle"); ti.dataset.t = up ? "authTitleUp" : "authTitleIn"; ti.textContent = t(ti.dataset.t);
+  const b = $("authGo"); b.dataset.t = up ? "register" : "login"; b.textContent = t(b.dataset.t);
+  drawAuthSwitch();
   $("sMsg").textContent = ""; $("rMsg").textContent = "";
-  setTimeout(() => { const f = $(authMode === "in" ? "sId" : "rUser"); if (f && window.innerWidth > 700) f.focus(); }, 50);
+  setTimeout(() => { const f = $(up ? "rUser" : "sId"); if (f && window.innerWidth > 700) f.focus(); }, 50);
+}
+function drawAuthSwitch() {                     // "New here? Sign up now"  or  "Have an account? Log in"
+  const el = $("authSwitch"); if (!el) return;
+  const up = authMode === "up";
+  el.innerHTML = `${esc(t(up ? "haveAcc" : "newHere"))} <a href="#" onclick="authTab('${up ? "in" : "up"}');return false">${esc(t(up ? "login" : "signUpNow"))}</a>`;
 }
 function authSubmit() { return authMode === "up" ? sellerRegister() : sellerLogin(); }
 function forgotPass() { $("sMsg").textContent = t("forgotMsg"); }
@@ -1295,13 +1292,44 @@ async function uploadStationCopy(blob, onPct) {
     return (await api("s.vidDone", { vid: st.vid }, tok())).url;
   } catch (e) { api("s.vidDelete", { vid: st.vid }, tok()).catch(() => {}); throw e; }
 }
+// small STATION COPY of a photo: max 480 x 360, about 40 KB (the station downloads it ~5x faster than the 1024 px original)
+const imgKeyOfUrl = u => { const m = String(u || "").match(/\/img\/[A-Za-z0-9_-]+\/([A-Za-z0-9_-]+)\.jpg$/); return m ? m[1] : ""; };
+async function smallPhotoFrom(url) {
+  const img = new Image(); img.crossOrigin = "anonymous";
+  await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("img")); img.src = url; setTimeout(() => rej(new Error("timeout")), 20000); });
+  const s = Math.min(480 / img.naturalWidth, 360 / img.naturalHeight, 1), W = Math.max(8, Math.round(img.naturalWidth * s)), H = Math.max(8, Math.round(img.naturalHeight * s));
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H);
+  for (const q of [0.82, 0.7, 0.55]) { const d = c.toDataURL("image/jpeg", q); if (d.length < 290000) return d; }
+  throw new Error("big");
+}
+async function makeStationPhotoCopies() {
+  const have = sellerHome.stationPhotos || {}, pr = sellerHome.profile || {};
+  const own = [pr.photo, ...(pr.gallery || []), ...Object.values(sellerHome.products || {}).map(x => x && x.photo)]
+    .filter(u => imgKeyOfUrl(u) && !have[imgKeyOfUrl(u)] && !SV_FAILED.has(u));
+  const todo = [...new Set(own)];
+  for (let i = 0; i < todo.length; i++) {
+    const src = todo[i];
+    svStatus(tt(`📺 Preparing photos for the station: ${i + 1} of ${todo.length}`, `📺 تجهيز الصور للجهاز: ${i + 1} من ${todo.length}`));
+    try {
+      const data = await smallPhotoFrom(src);
+      const url = (await api("s.upload", { data, station: true }, tok())).url;
+      await api("s.stationPhoto", { src, url }, tok());
+      (sellerHome.stationPhotos = sellerHome.stationPhotos || {})[imgKeyOfUrl(src)] = url;
+    } catch (e) { SV_FAILED.add(src); console.log("station photo failed", src, e); }
+  }
+  return todo.length;
+}
 async function makeStationCopies() {
   if (SV_BUSY || !sellerHome || !session || session.type !== "seller") return;
+  SV_BUSY = true;
+  let photos = 0; try { photos = await makeStationPhotoCopies(); } catch (e) {}
+  SV_BUSY = false;
   const have = sellerHome.stationVids || {};
   const own = [...Object.values(sellerHome.products || {}).map(x => x && x.video), ...((sellerHome.profile && sellerHome.profile.videos) || [])]
     .filter(u => vidKeyOf(u) && !have[vidKeyOf(u)] && !SV_FAILED.has(u));
   const todo = [...new Set(own)];
-  if (!todo.length) return;
+  if (!todo.length) { if (photos) { svStatus(tt("📺 Your photos are ready for the station ✓", "📺 الصور جاهزة للجهاز ✓")); setTimeout(() => svStatus(""), 5000); } return; }
   SV_BUSY = true;
   for (let i = 0; i < todo.length; i++) {
     const src = todo[i], lbl = todo.length > 1 ? ` (${i + 1}/${todo.length})` : "";
