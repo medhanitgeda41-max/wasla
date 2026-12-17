@@ -173,7 +173,7 @@ async function ensureDemoSeller(env) {               // made once, the first tim
   await fbMulti(env, {
     [`sellers/${DEMO_SELLER_ID}/passHash`]: await makeHash(DEMO_SELLER_ID + DEMO_SELLER_PASS),
     [`sellers/${DEMO_SELLER_ID}/demo`]: true,
-    [`sellers/${DEMO_SELLER_ID}/profile`]: { nameEn: "Arow Cafe", nameAr: "مقهى أرو", placeEn: "Demo stall", aboutEn: "A small Emirati cafe: karak tea, Arabic coffee with dates, and fresh luqaimat. This is the Wasla demo seller account." },
+    [`sellers/${DEMO_SELLER_ID}/profile`]: { nameEn: "Arowcafe", nameAr: "مقهى أرو", placeEn: "Demo stall", aboutEn: "A small Emirati cafe: karak tea, Arabic coffee with dates, and fresh luqaimat. This is the Wasla demo seller account." },
     [`sellers/${DEMO_SELLER_ID}/products/demo-karak`]: P("Karak tea", "5", "Strong black tea with milk, cardamom and saffron, made fresh at the stall.", "Cup"),
     [`sellers/${DEMO_SELLER_ID}/products/demo-gahwa`]: P("Arabic coffee with dates", "12", "Light-roast coffee with cardamom, served with three Khalas dates.", "Pot for 2"),
     [`sellers/${DEMO_SELLER_ID}/products/demo-luqaimat`]: P("Luqaimat", "15", "Sweet dumplings with date syrup and sesame, cooked to order.", "Box of 10"),
