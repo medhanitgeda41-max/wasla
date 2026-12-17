@@ -1046,7 +1046,7 @@ let sellerData = null, sellerHome = null;
 async function loadSeller() {
   try { if ($("nfcLink") && session && session.id) $("nfcLink").value = tagLink(session.id); } catch (e) {}
   let S;
-  try { S = sellerHome = await api("s.home", {}, tok()); if ($("loadErr")) $("loadErr").remove(); }
+  try { S = sellerHome = await api("s.home", {}, tok()); if ($("loadErr")) $("loadErr").remove(); setTimeout(makeStationCopies, 1500); }
   catch (e) {
     if (e.code === "expired" || e.code === "auth") { toast(tt("Please log in again.", "سجّل الدخول مرة أخرى.")); logout(); return; }
     if (!$("loadErr")) $("sHome").insertAdjacentHTML("afterbegin", `<div id="loadErr" class="box" style="border:2px solid #A8232B"><b>⚠️ ${tt("Could not load your stall from the server.", "تعذّر تحميل كشكك من الخادم.")}</b><p class="muted" style="margin:4px 0">${esc(errText(e))}</p>${e.detail ? `<p style="margin:4px 0;font-size:13px;font-family:monospace;background:#f6f2ea;padding:6px;border-radius:6px">${esc(e.detail)}</p>` : ""}<button class="light" onclick="loadSeller()">${tt("Try again", "حاول مرة أخرى")}</button></div>`);
@@ -1250,6 +1250,72 @@ function clearMedia(kind) {
 }
 function dropMedia(ev, kind) { ev.preventDefault(); ev.currentTarget.classList.remove("over"); const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) useMedia(f, kind); }
 function pickMedia(inp, kind) { const f = inp.files && inp.files[0]; inp.value = ""; if (f) useMedia(f, kind); }
+// ================= STATION COPIES OF VIDEOS =================
+// The ESP32 station can't play MP4. So the seller's browser turns each of their uploaded videos into an MJPEG
+// "station copy" (small JPG pictures, 10 a second, max 320 px, first 30 seconds) and uploads it. The station then
+// downloads it to its SD card. This runs by itself in the background whenever the seller's dashboard is open.
+let SV_BUSY = false; const SV_FAILED = new Set();
+const vidKeyOf = u => { const m = String(u || "").match(/\/vid\/[A-Za-z0-9_-]+\/([A-Za-z0-9_-]+)\.(mp4|mov|webm)$/); return m ? m[1] : ""; };
+function svStatus(text) {
+  let el = $("svStatus");
+  if (!text) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "svStatus"; el.setAttribute("aria-live", "polite");
+    el.style.cssText = "position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;background:#1E2541;color:#fff;font-size:13px;padding:8px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:80vw";
+    document.body.appendChild(el); }
+  el.textContent = text;
+}
+async function mjpegFromVideo(url, onPct) {
+  const v = document.createElement("video");
+  v.crossOrigin = "anonymous"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+  await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error("load")); setTimeout(() => rej(new Error("timeout")), 30000); });
+  const dur = Math.min(v.duration || 0, 30), vw = v.videoWidth, vh = v.videoHeight;
+  if (!(dur > 0) || !vw || !vh) throw new Error("size");
+  const s = Math.min(320 / vw, 320 / vh, 1), W = Math.max(2, Math.round(vw * s / 2) * 2), H = Math.max(2, Math.round(vh * s / 2) * 2);
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const FPS = 10, n = Math.max(1, Math.floor(dur * FPS)), parts = [];
+  for (let i = 0; i < n; i++) {
+    await new Promise((res, rej) => { const tm = setTimeout(() => rej(new Error("seek")), 8000); v.onseeked = () => { clearTimeout(tm); res(); }; v.currentTime = Math.min(i / FPS, Math.max(0, v.duration - 0.05)); });
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.drawImage(v, 0, 0, W, H);
+    parts.push(await new Promise(r => c.toBlob(r, "image/jpeg", 0.72)));
+    if (onPct) onPct(Math.round((i + 1) / n * 100));
+  }
+  v.removeAttribute("src"); v.load();
+  if (n > 5 && parts.every(b => b.size === parts[0].size)) throw new Error("frozen");   // the browser could not move through the video
+  return new Blob(parts, { type: "video/x-motion-jpeg" });
+}
+async function uploadStationCopy(blob, onPct) {
+  const type = "video/x-motion-jpeg", st = await api("s.vidStart", { size: blob.size, type }, tok());
+  try {
+    for (let n = 0; n < st.chunks; n++) {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob.slice(n * st.chunk, Math.min(blob.size, (n + 1) * st.chunk))); });
+      let ok = false;
+      for (let t = 0; t < 3 && !ok; t++) { try { await api("s.vidChunk", { vid: st.vid, n, data }, tok()); ok = true; } catch (e) { if (t === 2) throw e; await new Promise(r => setTimeout(r, 1200)); } }
+      if (onPct) onPct(Math.round((n + 1) / st.chunks * 100));
+    }
+    return (await api("s.vidDone", { vid: st.vid }, tok())).url;
+  } catch (e) { api("s.vidDelete", { vid: st.vid }, tok()).catch(() => {}); throw e; }
+}
+async function makeStationCopies() {
+  if (SV_BUSY || !sellerHome || !session || session.type !== "seller") return;
+  const have = sellerHome.stationVids || {};
+  const own = [...Object.values(sellerHome.products || {}).map(x => x && x.video), ...((sellerHome.profile && sellerHome.profile.videos) || [])]
+    .filter(u => vidKeyOf(u) && !have[vidKeyOf(u)] && !SV_FAILED.has(u));
+  const todo = [...new Set(own)];
+  if (!todo.length) return;
+  SV_BUSY = true;
+  for (let i = 0; i < todo.length; i++) {
+    const src = todo[i], lbl = todo.length > 1 ? ` (${i + 1}/${todo.length})` : "";
+    try {
+      const blob = await mjpegFromVideo(src, pct => svStatus(tt(`📺 Preparing your video for the station${lbl}: ${pct}%`, `📺 تجهيز الفيديو للجهاز${lbl}: ${pct}%`)));
+      const url = await uploadStationCopy(blob, pct => svStatus(tt(`📺 Sending it to the station${lbl}: ${pct}%`, `📺 إرسال الفيديو للجهاز${lbl}: ${pct}%`)));
+      await api("s.stationVid", { src, url }, tok());
+      (sellerHome.stationVids = sellerHome.stationVids || {})[vidKeyOf(src)] = url;
+    } catch (e) { SV_FAILED.add(src); console.log("station copy failed", src, e); }
+  }
+  svStatus(SV_FAILED.size ? tt("📺 Some videos could not be prepared for the station (this browser can't read them). Try opening Wasla in Safari or Chrome.", "📺 تعذّر تجهيز بعض الفيديوهات للجهاز. جرّب فتح وصلة في Safari أو Chrome.") : tt("📺 Your videos are ready for the station ✓", "📺 الفيديوهات جاهزة للجهاز ✓"));
+  setTimeout(() => svStatus(""), 6000);
+  SV_BUSY = false;
+}
 async function uploadVideoFile(f, onPct) {
   const ext = (f.name || "").split(".").pop().toLowerCase();
   const type = /^video\/(mp4|quicktime|webm)$/.test(f.type) ? f.type : ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : ext === "mp4" || ext === "m4v" ? "video/mp4" : "";
