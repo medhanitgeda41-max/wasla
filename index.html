@@ -391,7 +391,22 @@
   #profView .pvIc { font-size:20px; width:28px; text-align:center; padding-top:2px; }
   #profView .pvTx { flex:1; min-width:0; } #profView .pvTx small { display:block; color:#6E5E4E; font-size:13px; } #profView .pvTx b { font-weight:600; word-break:break-word; }
   #profView .pvTx video { width:100%; max-height:260px; border-radius:12px; margin-top:6px; background:#000; }
-  #profView .pvEd { margin:0; padding:6px 10px; background:#FBF4E8; border:1px solid #E6D8C0; border-radius:10px; font-size:16px; line-height:1; flex:none; }
+  #profView .pvEd { margin:0; width:38px; height:38px; padding:0; display:inline-flex; align-items:center; justify-content:center; flex:none;
+                    background:#fff; color:var(--madder,#7a4a22); border:1.5px solid var(--thread,#E6D8C0); border-radius:50%; box-shadow:0 1px 4px rgba(43,29,20,.08); }
+  #profView .pvEd:hover { background:var(--sand2); color:var(--madder2,var(--madder)); }
+  .pen { width:18px; height:18px; display:block; }
+  /* product cards: photo, name, price, short description and three clear buttons */
+  .sprod { flex-wrap:wrap; align-items:flex-start; padding:14px; border-radius:16px; box-shadow:0 2px 10px rgba(43,29,20,.05); }
+  .sprod img, .sprodNo { order:-1; width:84px; height:84px; }
+  .sprodText .pr { color:var(--madder,#7a4a22); font-weight:700; margin-top:2px; }
+  .sprodText .ds { color:var(--muted); font-size:14px; margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .pActs { order:2; flex-basis:100%; display:flex; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #EFE6D6; }
+  .pActs button { flex:1; margin:0; padding:10px 6px; font-size:14px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; }
+  .pActs .pen { width:16px; height:16px; }
+  .pActs .upd { background:#fff; color:var(--madder,#7a4a22); border:1.5px solid var(--madder,#7a4a22); }
+  .pActs .upd:hover { background:var(--sand2); }
+  .pActs .del { background:#fff; color:#A8232B; border:1.5px solid #E7B9B9; }
+  .pActs .del:hover { background:#FBEDED; }
   /* the seller menu: an app-style bar fixed at the bottom of the screen */
   .snav { position:fixed; top:auto; bottom:0; left:0; right:0; z-index:60; margin:0 auto; max-width:620px; border-radius:18px 18px 0 0; border-bottom:0;
           padding:8px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(43,29,20,.12); }
@@ -560,7 +575,7 @@
         <div id="pVidList" class="mgrid"></div>
         <label for="pAboutEn">Small business description</label><textarea id="pAboutEn" rows="3" placeholder="What you sell and what makes it special"></textarea>
         <div class="msg" id="pMediaMsg"></div>
-        <div class="row"><button onclick="saveProfile()" data-t="save"></button><button class="ghost hidden" id="profCancel" onclick="showProfView()">Cancel</button></div>
+        <div class="row"><button onclick="saveProfile()" data-t="save"></button><button class="ghost hidden" id="profCancel" onclick="cancelProfEdit()">Cancel</button></div>
         </div>
         <div class="msg" id="pMsg"></div>
         <div style="display:none"><input id="pNameAr"><textarea id="pAboutAr"></textarea><input id="pPlaceAr"><input id="pWeb"><span id="pLinksL"></span><textarea id="pLinks"></textarea><span id="pLinksH"></span>
@@ -585,7 +600,7 @@
         </div>
         <div id="prodAddView" class="hidden">
           <div id="addStep1">
-        <h3 style="margin-top:0">➕ <span class="lx" data-en="Add a product" data-ar="أضف منتجاً"></span></h3>
+        <h3 style="margin-top:0"><span class="lx" id="prodFormTitle" data-en="Add a product" data-ar="أضف منتجاً"></span></h3>
         <label for="nType" class="lx hidden" data-en="Type" data-ar="النوع"></label>
         <select id="nType" class="hidden"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
         <label for="nNameEn">Product name</label><input id="nNameEn" placeholder="Sidr honey">
@@ -603,7 +618,7 @@
           </label>
         </div>
         <input type="hidden" id="nPhoto"><input type="hidden" id="nVideo">
-        <div class="row"><button onclick="addProduct()">✅ <span class="lx" data-en="Save product" data-ar="احفظ المنتج"></span></button><button class="ghost" onclick="closeAddProduct()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button></div>
+        <div class="row"><button onclick="addProduct()"><span class="lx" id="prodSaveLbl" data-en="Save product" data-ar="احفظ المنتج"></span></button><button class="ghost" onclick="closeAddProduct()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button></div>
         <div class="msg" id="nMsg"></div>
           </div>
           <div id="addStep2" class="hidden"></div>
@@ -1054,14 +1069,18 @@ async function loadSeller() {
     return;
   }
   const p = S.profile || {};
-  $("pNameEn").value = p.nameEn || ""; $("pNameAr").value = p.nameAr || "";
-  $("pAboutEn").value = p.aboutEn || ""; $("pAboutAr").value = p.aboutAr || "";
-  $("pPlaceEn").value = p.placeEn || ""; $("pPlaceAr").value = p.placeAr || "";
-  if ($("profForm") && $("profForm").classList.contains("hidden") || !$("profView").innerHTML) setTimeout(showProfView, 0);
-  $("pWa").value = p.whatsapp || ""; $("pCEmail").value = p.contactEmail || ""; $("pWeb").value = p.website || ""; $("pPhoto").value = p.photo || ""; $("pLinks").value = (p.links || []).join("\n");
-  $("pStoryEn").value = p.storyEn || ""; $("pStoryAr").value = p.storyAr || "";
-  PVIDS = (p.videos || []).filter(isOwnVideo); $("pVideos").value = (p.videos || []).filter(u => !isOwnVideo(u)).join("\n");
-  GALLERY = (p.gallery || []).slice(); drawGallery(); drawProfPhoto(); drawProfVideos();
+  // The dashboard refreshes every minute. While the seller is editing the profile (typing, or a photo/video is uploading)
+  // the form is NOT refilled from the server, so nothing they typed or uploaded is lost before they press Save.
+  if (!profBusy()) {
+    $("pNameEn").value = p.nameEn || ""; $("pNameAr").value = p.nameAr || "";
+    $("pAboutEn").value = p.aboutEn || ""; $("pAboutAr").value = p.aboutAr || "";
+    $("pPlaceEn").value = p.placeEn || ""; $("pPlaceAr").value = p.placeAr || "";
+    $("pWa").value = p.whatsapp || ""; $("pCEmail").value = p.contactEmail || ""; $("pWeb").value = p.website || ""; $("pPhoto").value = p.photo || ""; $("pLinks").value = (p.links || []).join("\n");
+    $("pStoryEn").value = p.storyEn || ""; $("pStoryAr").value = p.storyAr || "";
+    PVIDS = (p.videos || []).filter(isOwnVideo); $("pVideos").value = (p.videos || []).filter(u => !isOwnVideo(u)).join("\n");
+    GALLERY = (p.gallery || []).slice(); drawGallery(); drawProfPhoto(); drawProfVideos();
+    if ($("profForm") && $("profForm").classList.contains("hidden") || !$("profView").innerHTML) setTimeout(showProfView, 0);
+  }
   $("sWhoAmI").textContent = S.email || S.id;
   $("sStation").textContent = S.station || "-";
   $("hasStation").classList.toggle("hidden", !S.station || S.returnPending);
@@ -1145,7 +1164,15 @@ async function sellerSend() {
   try { await api("s.send", { ref: openCard, text }, tok()); await sellerChat(); }
   catch (e) { $("sLog").insertAdjacentHTML("beforeend", `<div class="muted">${errText(e)}</div>`); }
 }
+// ---- unsaved profile changes are kept until Save (or Cancel) ----
+let PROF_DIRTY = false;
+function profBusy() { return PROF_DIRTY || PVID_BUSY || PPHOTO_BUSY; }
+function markProfDirty() { PROF_DIRTY = true; }
+function cancelProfEdit() { PROF_DIRTY = false; loadSeller().then(showProfView); }
+document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#profForm")) markProfDirty(); });
+window.addEventListener("beforeunload", e => { if (session && session.type === "seller" && (profBusy() || VID_BUSY)) { e.preventDefault(); e.returnValue = ""; } });
 async function saveProfile() {
+  if (PVID_BUSY || PPHOTO_BUSY) return $("pMsg").textContent = tt("Wait until the upload has finished, then press Save.", "انتظر حتى ينتهي الرفع، ثم اضغط حفظ.");
   const web = $("pWeb").value.trim();
   if (web && !safeLink(web)) return $("pMsg").textContent = t("errWeb");
   if (!$("pNameEn").value.trim() && !$("pNameAr").value.trim()) return $("pMsg").textContent = t("errName");
@@ -1160,7 +1187,7 @@ async function saveProfile() {
   if (profile.links.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
   profile.links = profile.links.map(safeLink);
   try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`;
-    await loadSeller(); showProfView(); setTimeout(() => { if ($("pMsg")) $("pMsg").innerHTML = ""; }, 2500); window.scrollTo({ top: $("profView").getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }
+    PROF_DIRTY = false; await loadSeller(); showProfView(); setTimeout(() => { if ($("pMsg")) $("pMsg").innerHTML = ""; }, 2500); window.scrollTo({ top: $("profView").getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }
   catch (e) { $("pMsg").textContent = errText(e); }
 }
 // simple numbers from the station's ultrasonic sensor + saves
@@ -1209,14 +1236,37 @@ async function showQuestions(pk) {
          <p class="muted" style="margin:10px 0 0;font-size:13px">📟 ${tt("asked on the station", "على الجهاز")} · 📱 ${tt("asked on a phone", "على الهاتف")}</p>`;
   } catch (e) { $("qSum").innerHTML = `<p class="msg">${esc(errText(e))}</p>`; }
 }
+// a drawn pencil (always the same on every phone: tip at the bottom-left, pointing "/")
+const PEN = `<svg class="pen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg>`;
 function renderSellerProducts(products) {
   const html = Object.entries(products || {}).map(([key, pr]) => `<div class="sprod">
       <div class="sprodText"><b>${esc(pick(pr, "name"))}</b>
-        <div class="row" style="gap:8px;margin-top:8px">
-          <button style="margin:0;padding:8px 12px;font-size:14px" onclick="writeTag('${esc(key)}')">📲 Write NFC tag</button>
-          <button class="red" style="margin:0;padding:8px 12px;font-size:14px" onclick="if(confirm('Delete this product?'))delProduct('${esc(key)}')">🗑️ Delete</button></div></div>
+        ${pr.price ? `<div class="pr">${esc(pr.price)} AED</div>` : ""}
+        ${pick(pr, "desc") ? `<div class="ds">${esc(pick(pr, "desc"))}</div>` : ""}</div>
+        <div class="pActs">
+          <button class="upd" onclick="openEditProduct('${esc(key)}')">${PEN}${tt("Update", "تعديل")}</button>
+          <button onclick="writeTag('${esc(key)}')">${tt("NFC tag", "ملصق NFC")}</button>
+          <button class="del" onclick="if(confirm(tt('Delete this product?', 'حذف هذا المنتج؟')))delProduct('${esc(key)}')">${tt("Delete", "حذف")}</button></div>
       ${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : `<div class="sprodNo">📦</div>`}</div>`).join("");
   $("sProductList").innerHTML = html || `<p class="muted" style="text-align:center">📦 No products yet. Press “Add product”.</p>`;
+}
+// ---- the same form adds a new product or UPDATES an existing one ----
+let EDIT_KEY = "";
+function setProdFormMode(editing) {
+  const t1 = $("prodFormTitle"), t2 = $("prodSaveLbl");
+  if (t1) { t1.dataset.en = editing ? "Update product" : "Add a product"; t1.dataset.ar = editing ? "تعديل المنتج" : "أضف منتجاً"; t1.textContent = lang === "ar" ? t1.dataset.ar : t1.dataset.en; }
+  if (t2) { t2.dataset.en = editing ? "Save changes" : "Save product"; t2.dataset.ar = editing ? "احفظ التعديلات" : "احفظ المنتج"; t2.textContent = lang === "ar" ? t2.dataset.ar : t2.dataset.en; }
+}
+function openEditProduct(key) {
+  const pr = ((sellerHome && sellerHome.products) || {})[key]; if (!pr) return;
+  openAddProduct(); EDIT_KEY = key; setProdFormMode(true);
+  $("nType").value = pr.type === "service" ? "service" : "product";
+  $("nNameEn").value = pr.nameEn || ""; $("nNameAr").value = pr.nameAr || "";
+  $("nDescEn").value = pr.descEn || ""; $("nDescAr").value = pr.descAr || "";
+  $("nPrice").value = pr.price || ""; $("nSize").value = pr.size || "";
+  $("nPhoto").value = pr.photo || ""; $("nVideo").value = pr.video || "";
+  if (pr.photo) drawDrop("photo", "done", pr.photo);
+  if (pr.video) drawDrop("video", "done", pr.video);
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
@@ -1225,6 +1275,11 @@ async function addProduct() {
   if (!(product.nameEn || product.nameAr)) return $("nMsg").textContent = tt("Write the product name (English or Arabic).", "اكتب اسم المنتج (بالإنجليزية أو العربية).");
   try {
     $("nMsg").textContent = "⏳";
+    if (EDIT_KEY) {                                    // updating: same product, its NFC stickers keep working
+      await api("s.updateProduct", { key: EDIT_KEY, product }, tok());
+      EDIT_KEY = ""; VID_UNSAVED = ""; await loadSeller(); resetDrops(); $("nMsg").textContent = ""; closeAddProduct(); toast(tt("Product updated ✓", "تم تعديل المنتج ✓"));
+      return;
+    }
     const r = await api("s.addProduct", { product }, tok());
     let key = r && r.key;
     await loadSeller();
@@ -1401,11 +1456,14 @@ async function useMedia(f, kind) {
   VID_BUSY = false;
 }
 function openAddProduct() {
+  EDIT_KEY = ""; setProdFormMode(false);
+  ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize"].forEach(i => $(i).value = ""); $("nType").value = "product";
   $("prodListView").classList.add("hidden"); $("prodAddView").classList.remove("hidden");
   $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = ""; resetDrops();
   $("prodAddView").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("nNameEn").focus(), 300);
 }
 function closeAddProduct() {
+  EDIT_KEY = "";
   const stillOnForm = $("addStep2").classList.contains("hidden");
   if (VID_UNSAVED && stillOnForm) clearMedia("video");                    // cancelled: the uploaded video isn't kept
   $("prodAddView").classList.add("hidden"); $("prodListView").classList.remove("hidden"); loadSeller();
@@ -2097,21 +2155,24 @@ function drawGallery() {
     + (GALLERY.length < 12 ? dropTile("addGallery", tt("Add photos", "أضف صوراً"), "image/*", true) : "");
 }
 async function addGallery(files) {
+  markProfDirty();
   files = files.filter(f => /^image\//.test(f.type || "") || /\.(jpe?g|png|heic|webp)$/i.test(f.name || "")).slice(0, 12 - GALLERY.length);
   for (const f of files) { $("pMediaMsg").textContent = "⏳ " + tt("Uploading photo…", "جارٍ رفع الصورة…"); try { GALLERY.push(await uploadFile(f)); drawGallery(); } catch (e) { $("pMediaMsg").textContent = tt("A photo could not be uploaded.", "تعذّر رفع صورة."); return; } }
   pMediaNote();
 }
-function pMediaNote() { $("pMediaMsg").innerHTML = `<b>${tt("Press Save to keep the changes.", "اضغط حفظ لحفظ التغييرات.")}</b>`; }
+function pMediaNote() { markProfDirty(); $("pMediaMsg").innerHTML = `<b>${tt("Press Save to keep the changes.", "اضغط حفظ لحفظ التغييرات.")}</b>`; }
 // shop photo
 function drawProfPhoto() {
   const u = $("pPhoto").value, el = $("ppIn"); if (!el) return;
   el.innerHTML = u ? `<img src="${esc(imgUrl(u))}" alt="" referrerpolicy="no-referrer" style="height:180px"><button type="button" class="rm" onclick="event.preventDefault();event.stopPropagation();$('pPhoto').value='';drawProfPhoto();pMediaNote()">✕</button>`
     : `<span class="plus">＋</span><b>${tt("Add your shop photo", "أضف صورة متجرك")}</b><small>${tt("Tap, or drop a photo here", "اضغط أو اسحب صورة هنا")}</small>`;
 }
+let PPHOTO_BUSY = false;
 async function profPhoto(f) {
   if (!f) return; const el = $("ppIn"); el.innerHTML = `<b>⏳ ${tt("Uploading photo…", "جارٍ رفع الصورة…")}</b>`;
+  PPHOTO_BUSY = true; markProfDirty();
   try { $("pPhoto").value = await uploadFile(f); pMediaNote(); } catch (e) { $("pMediaMsg").textContent = tt("The photo could not be uploaded. Try another photo.", "تعذّر رفع الصورة. جرّب صورة أخرى."); }
-  drawProfPhoto();
+  PPHOTO_BUSY = false; drawProfPhoto();
 }
 // uploaded videos (YouTube links stay in the box below)
 let PVIDS = [];
@@ -2124,7 +2185,7 @@ function drawProfVideos() {
 let PVID_BUSY = false;
 async function addProfVideos(files) {
   const f = files[0]; if (!f || PVID_BUSY) return;
-  PVID_BUSY = true; drawProfVideos(); $("pMediaMsg").textContent = "";
+  PVID_BUSY = true; markProfDirty(); drawProfVideos(); $("pMediaMsg").textContent = "";
   try { const r = await uploadVideoFile(f, pct => { if ($("pvBar")) $("pvBar").style.width = pct + "%"; if ($("pvPct")) $("pvPct").textContent = pct + "%"; }); PVIDS.push(r.url); pMediaNote(); }
   catch (e) { $("pMediaMsg").textContent = e.userMsg || tt("The video could not be uploaded. Check your internet and try again.", "تعذّر رفع الفيديو. تحقق من الإنترنت وحاول مرة أخرى."); }
   PVID_BUSY = false; drawProfVideos();
@@ -2770,24 +2831,24 @@ async function tagAsk(q) {
 }
 function tagScroll() { const c = $("tgChat"); if (c) c.scrollIntoView({ block: "end", behavior: "smooth" }); }
 
-// ----- Profile: once saved it looks like a dashboard; the ✏️ pencil opens the form at that field -----
+// ----- Profile: once saved it looks like a dashboard; the pencil opens the form at that field -----
 function profDone() { const p = (sellerHome && sellerHome.profile) || {}; return !!((p.nameEn || p.nameAr) && (p.placeEn || p.contactEmail || p.whatsapp || p.aboutEn)); }
 function showProfView() {
   const p = (sellerHome && sellerHome.profile) || {};
   if (!profDone()) return showProfForm();
   const vid = (p.videos || [])[0] || "";
   const row = (icon, label, val, field) => `<div class="pvRow"><span class="pvIc">${icon}</span><div class="pvTx"><small>${label}</small><b>${val ? esc(val) : '<span class="muted">Not added</span>'}</b></div>
-      <button class="pvEd" aria-label="Edit ${label}" onclick="editProf('${field}')">✏️</button></div>`;
+      <button class="pvEd" aria-label="Edit ${label}" onclick="editProf('${field}')">${PEN}</button></div>`;
   $("profView").innerHTML = `
     <div class="pvHero">${p.photo ? `<img src="${esc(imgUrl(p.photo))}" alt="" referrerpolicy="no-referrer">` : `<div class="pvNo">🏪</div>`}
-      <button class="pvEd pvEdPhoto" aria-label="Change shop photo" onclick="editProf('photo')">✏️</button></div>
-    <h2 class="pvName">${esc(p.nameEn || p.nameAr || "")} <button class="pvEd" aria-label="Edit name" onclick="editProf('pNameEn')">✏️</button></h2>
+      <button class="pvEd pvEdPhoto" aria-label="Change shop photo" onclick="editProf('photo')">${PEN}</button></div>
+    <h2 class="pvName">${esc(p.nameEn || p.nameAr || "")} <button class="pvEd" aria-label="Edit name" onclick="editProf('pNameEn')">${PEN}</button></h2>
     ${row("📍", "Business location", p.placeEn, "pPlaceEn")}
     ${row("✉️", "Business email", p.contactEmail, "pCEmail")}
     ${row("💬", "WhatsApp", p.whatsapp ? "+" + p.whatsapp : "", "pWa")}
     ${row("📝", "About the business", p.aboutEn, "pAboutEn")}
     <div class="pvRow"><span class="pvIc">🎬</span><div class="pvTx"><small>Description video</small>${vid ? `<video src="${esc(vid)}" controls playsinline preload="metadata"></video>` : '<b><span class="muted">Not added</span></b>'}</div>
-      <button class="pvEd" aria-label="Edit video" onclick="editProf('video')">✏️</button></div>`;
+      <button class="pvEd" aria-label="Edit video" onclick="editProf('video')">${PEN}</button></div>`;
   $("profView").classList.remove("hidden"); $("profForm").classList.add("hidden");
 }
 function showProfForm() { $("profView").classList.add("hidden"); $("profForm").classList.remove("hidden"); $("profCancel").classList.toggle("hidden", !profDone()); }
