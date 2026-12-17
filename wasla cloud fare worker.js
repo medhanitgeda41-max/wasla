@@ -165,13 +165,33 @@ A["v.login"] = async (env, b) => {
   if (l) await fb(env, `locks/${lk}`, "DELETE");
   return { token: await makeToken(env, "v", code, 30), code };
 };
+// ----- the shared demo seller: anyone can open it from the login page with one click (no sign-up) -----
+const DEMO_SELLER_ID = "arowcafe", DEMO_SELLER_PASS = "12345678";
+async function ensureDemoSeller(env) {               // made once, the first time someone opens it (an existing arowcafe account is left as it is)
+  if (await fb(env, `sellers/${DEMO_SELLER_ID}/passHash`)) return;
+  const P = (nameEn, price, descEn, size) => ({ type: "product", nameEn, nameAr: "", descEn, descAr: "", price, size, photo: "", video: "" });
+  await fbMulti(env, {
+    [`sellers/${DEMO_SELLER_ID}/passHash`]: await makeHash(DEMO_SELLER_ID + DEMO_SELLER_PASS),
+    [`sellers/${DEMO_SELLER_ID}/demo`]: true,
+    [`sellers/${DEMO_SELLER_ID}/profile`]: { nameEn: "Arow Cafe", nameAr: "مقهى أرو", placeEn: "Demo stall", aboutEn: "A small Emirati cafe: karak tea, Arabic coffee with dates, and fresh luqaimat. This is the Wasla demo seller account." },
+    [`sellers/${DEMO_SELLER_ID}/products/demo-karak`]: P("Karak tea", "5", "Strong black tea with milk, cardamom and saffron, made fresh at the stall.", "Cup"),
+    [`sellers/${DEMO_SELLER_ID}/products/demo-gahwa`]: P("Arabic coffee with dates", "12", "Light-roast coffee with cardamom, served with three Khalas dates.", "Pot for 2"),
+    [`sellers/${DEMO_SELLER_ID}/products/demo-luqaimat`]: P("Luqaimat", "15", "Sweet dumplings with date syrup and sesame, cooked to order.", "Box of 10"),
+  });
+}
+const isDemoSellerId = id => id === DEMO_SELLER_ID;
 A["s.login"] = async (env, b) => {
   const login = String(b.login || "").trim(), pass = String(b.password || "");
   if (!login || !pass) throw bad("seller");
   const id = login.includes("@") ? ID(await fb(env, `emails/${emailKey(login)}`)) : ID(login);
   if (!id) throw new ApiError(404, "noseller");
+  if (isDemoSellerId(id) && pass === DEMO_SELLER_PASS) await ensureDemoSeller(env);
   const stored = await fb(env, `sellers/${id}/passHash`);
   if (!stored) throw new ApiError(404, "noseller");
+  if (isDemoSellerId(id)) {                             // the demo is never locked (strangers typing wrong passwords can't block it)
+    if (!(await checkHash(stored, id + pass))) throw new ApiError(403, "pass");
+    return { token: await makeToken(env, "s", id, 1), id };
+  }
   const lk = `s_${id}`, l = await getLock(env, lk);
   if (!(await checkHash(stored, id + pass))) { await failed(env, lk, l); throw new ApiError(403, "pass"); }
   if (await fb(env, `banned/${id}`)) throw new ApiError(403, "banned");          // banned by Wasla for fraud
@@ -264,6 +284,7 @@ A["s.delProduct"] = async (env, b, req) => {
 };
 A["s.pair"] = async (env, b, req) => {          // the seller types the 6-digit code shown on their new station: no staff needed
   const id = await who(env, req, "s"), code = String(b.code || "").replace(/\D/g, "");
+  if (isDemoSellerId(id) && String(env.DEMO_LOCK || "on") !== "off") throw new ApiError(403, "demo");   // visitors in the shared demo can't take or move a station (owner: set DEMO_LOCK = off for a minute to connect one)
   if (!/^\d{6}$/.test(code)) throw new ApiError(404, "nocode");
   const l = await getLock(env, "pair_" + id);
   if (await fb(env, `banned/${id}`)) throw new ApiError(403, "banned");
@@ -296,6 +317,7 @@ A["s.pair"] = async (env, b, req) => {          // the seller types the 6-digit 
 };
 A["s.unpair"] = async (env, b, req) => {        // lost, sold or stolen station: it stops working at once
   const id = await who(env, req, "s"), st = await fb(env, `sellers/${id}/station`);
+  if (isDemoSellerId(id) && String(env.DEMO_LOCK || "on") !== "off") throw new ApiError(403, "demo");   // visitors in the shared demo can't switch the real station off
   if (st) await fbMulti(env, { [`stationKeys/${ST(st)}`]: null, [`stations/${ST(st)}`]: null, [`sellers/${id}/station`]: null });
   return {};
 };
