@@ -464,7 +464,7 @@
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
     </div>
     <div class="heroVideo">
-      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=9" autoplay muted loop playsinline preload="auto" aria-label="A date producer shows how Wasla works: a short video"></video>
+      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=10" autoplay muted loop playsinline preload="auto" aria-label="Demo use case: a date producer uses the Wasla station as an AI assistant"></video>
     </div>
     <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
   </div>
@@ -600,16 +600,11 @@
       <!-- send the shop to the station through its USB cable (no station number, no pairing code) -->
       <div class="box" id="stationSyncBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
         <h2>📟 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></h2>
-        <p class="muted lx" data-en="Copies your product data (details, photos, videos and products) onto the station's memory card through its USB cable. Your product data then stays on the station, even after it is switched off. It only changes when you press Send data to station again: the new product data replaces the old one. After that the station connects to Wi-Fi for the AI." data-ar="ينسخ بيانات منتجاتك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. ثم تبقى بيانات منتجاتك على الجهاز حتى بعد إطفائه، ولا تتغير إلا عندما تضغط «إرسال البيانات إلى الجهاز» مرة أخرى، فتحل البيانات الجديدة محل القديمة. بعدها يتصل الجهاز بالواي فاي من أجل المساعد."></p>
-        <ol class="stSteps">
-          <li class="lx" data-en="Plug the station's USB cable into this phone or laptop (a phone needs a USB-C OTG adapter)." data-ar="صِل كابل USB الخاص بالجهاز بهذا الهاتف أو الحاسوب (الهاتف يحتاج محوّل USB-C OTG)."></li>
-          <li class="lx" data-en="Press “Send data to station”. The window lists ONLY the station's USB cable (no other ports of the computer): choose it and press Connect." data-ar="اضغط «إرسال البيانات إلى الجهاز». تعرض النافذة كابل USB الخاص بالجهاز فقط (بدون منافذ الحاسوب الأخرى): اختره واضغط اتصال."></li>
-          <li class="lx" data-en="Keep the cable in until it says Done. Only then does the station set up Wi-Fi, as usual." data-ar="أبقِ الكابل حتى تظهر «تم». بعدها يضبط الجهاز الواي فاي كالمعتاد."></li>
-        </ol>
-        <button id="stSendBtn" style="width:100%;padding:14px;font-size:17px" onclick="sendToStation()">🔌 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></button>
+        <p class="muted lx" style="margin:0 0 10px;font-size:14px" data-en="Copies your products, photos and videos to the station. Turn the station on first." data-ar="ينسخ منتجاتك وصورك وفيديوهاتك إلى الجهاز. شغّل الجهاز أولاً."></p>
+        <button id="stSendBtn" style="width:100%;padding:14px;font-size:17px" onclick="sendToStation()">📤 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></button>
         <div id="stProg" class="stProg hidden"><div class="stBar"><i id="stBarIn"></i></div><div class="muted" id="stProgTxt"></div></div>
         <div class="msg" id="stSyncMsg"></div>
-        <p class="hint lx" data-en="Works in Chrome or Edge on a laptop, and in Chrome on Android phones that support USB serial (not on iPhone)." data-ar="يعمل في Chrome أو Edge على الحاسوب، وفي Chrome على هواتف أندرويد التي تدعم USB serial (لا يعمل على آيفون)."></p>
+        <p class="hint" id="stHow" style="margin:8px 0 0;font-size:12.5px"></p>
         <div style="display:none"><input id="lCode"><div id="stMsg"></div></div><!-- the old pairing code still reads these -->
       </div>
 
@@ -712,8 +707,8 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Can't be at the festival? Your station can.", heroText:"Imagine you made lots of products at home to sell at a festival. Then, just before it starts, something important comes up: you can't go, or you have no one to help you at the festival to sell your products and pitch them to investors.", heroText2:"Wasla solves this. Create a Wasla profile, then send your product data to the station from your laptop. The station shows your products and answers investors' questions about any of them for you. On their phone, the AI even answers in their own language. Put our NFC tags on your products, and people you have never met can find you with one tap.",
-   step1:"① Create your Wasla profile", step2:"② Send your product data", step3:"③ The station answers investors",
+   heroTitle:"Your AI assistant at every festival", heroText:"At a crowded festival, producers can\'t answer every customer\'s and investor\'s questions about their products fast enough, and buyers walk away.", heroText2:"Wasla\'s station is your AI assistant. Send your product data to it, and it shows your products and answers questions instantly, for you. NFC tags on your products let new buyers find you with one tap.",
+   step1:"① Create your Wasla profile", step2:"② Send your product data", step3:"③ The AI answers for you",
    ab1t:"1. Make your producer page", ab1:"Sign up, then add your farm or workshop, your story, your place on the map and your products with photos, videos and a short description.",
    ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. All your product data is copied onto the station in a few minutes.",
    ab3t:"3. Let Wasla sell", ab3:"At the festival, visitors and investors browse your products and ask the AI. Interested buyers contact you by WhatsApp or email, even while you are busy.",
@@ -769,8 +764,8 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"لا تستطيع حضور المهرجان؟ جهازك يحضر عنك.", heroText:"تخيّل أنك صنعت في البيت منتجات كثيرة لتبيعها في مهرجان. وقبل بدايته بقليل يطرأ أمر مهم: لا تستطيع الذهاب، أو لا يوجد من يساعدك في المهرجان على بيع منتجاتك وعرضها على المستثمرين.", heroText2:"Wasla يحل هذه المشكلة. أنشئ ملفاً في Wasla، ثم أرسل بيانات منتجاتك إلى الجهاز من حاسوبك. يعرض الجهاز منتجاتك ويجيب عن أسئلة المستثمرين عن أي منتج نيابةً عنك، وعلى هواتفهم يجيب الذكاء الاصطناعي بلغتهم. وضع ملصقات NFC على منتجاتك، فيجدك أشخاص لم تلتقِ بهم من قبل بلمسة واحدة.",
-   step1:"① أنشئ ملفك في Wasla", step2:"② أرسل بيانات منتجاتك", step3:"③ الجهاز يجيب المستثمرين",
+   heroTitle:"مساعدك الذكي في كل مهرجان", heroText:"في المهرجان المزدحم، لا يستطيع المنتجون الإجابة بسرعة عن كل أسئلة الزبائن والمستثمرين عن منتجاتهم، فيذهب المشترون.", heroText2:"جهاز Wasla هو مساعدك الذكي. أرسل إليه بيانات منتجاتك، فيعرض منتجاتك ويجيب عن الأسئلة فوراً نيابةً عنك. وتتيح ملصقات NFC على منتجاتك للمشترين الجدد أن يجدوك بلمسة واحدة.",
+   step1:"① أنشئ ملفك في Wasla", step2:"② أرسل بيانات منتجاتك", step3:"③ الذكاء الاصطناعي يجيب عنك",
    ab1t:"1. أنشئ صفحتك كمنتج", ab1:"سجّل، ثم أضف مزرعتك أو ورشتك وقصتك وموقعك على الخريطة ومنتجاتك مع الصور والفيديوهات ووصف قصير.",
    ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. تُنسخ بيانات منتجاتك كاملة إلى الجهاز خلال دقائق.",
    ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يتصفح الزوار والمستثمرون منتجاتك ويسألون الذكاء الاصطناعي، ويتواصل معك المهتمون عبر واتساب أو البريد حتى وأنت مشغول.",
@@ -972,8 +967,9 @@ function applyLang() {
   if (typeof PROD !== "undefined" && PROD && $("pLog")) drawProductPage();
   if (typeof LEAD !== "undefined" && LEAD && $("leadPage") && !$("leadPage").classList.contains("hidden")) drawLeadPage();
   if (STALL && $("iStallCard")) drawStallCard();
-
+  if (typeof updateStHow === "function") updateStHow();
 }
+setTimeout(() => { if (typeof updateStHow === "function") updateStHow(); }, 0);
 function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); }
 function showTab(which) {
   $("seller").classList.remove("hidden");   // seller only (investors don't need an account)
@@ -2639,7 +2635,7 @@ async function pickStationPort() {
   if (known.length === 1) return known[0];
   return await navigator.serial.requestPort({ filters: STATION_USB });            // ONLY the USB cable of an ESP32 is listed - never Bluetooth or other ports
 }
-async function sendToStation() {
+async function sendByCable() {
   if (ST_BUSY) return;
   const msg = $("stSyncMsg"); msg.textContent = "";
   if (!("serial" in navigator)) {
@@ -2704,6 +2700,106 @@ async function sendToStation() {
     ST_BUSY = false; $("stSendBtn").disabled = false;
     setTimeout(() => { if (!ST_BUSY) stProg("", null); }, 5000);
   }
+}
+
+// ================= SEND DATA TO STATION: picks the way that works on this device =================
+// Laptop with Chrome/Edge: the USB cable (Web Serial). Phones (iPhone, Android) and other browsers: the station's own
+// Wi-Fi. The website gets everything ready while online, the phone joins the station's Wi-Fi, and the page at
+// http://192.168.4.1 (served by the station) receives the data from this page and uploads it to the station.
+const IS_PHONE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const CAN_CABLE = "serial" in navigator && !IS_PHONE;
+function updateStHow() {
+  const el = $("stHow"); if (!el) return;
+  el.innerHTML = CAN_CABLE
+    ? `${tt("Laptop: plug in the station's USB cable.", "الحاسوب: صِل كابل USB الخاص بالجهاز.")} <a href="#" onclick="event.preventDefault();sendByWifi()">${tt("Using a phone? Send over Wi-Fi", "تستخدم هاتفاً؟ أرسل عبر الواي فاي")}</a>`
+    : tt("Phone: you will join the station's Wi-Fi for a moment (its name and password are on the station screen).", "الهاتف: ستتصل بشبكة الواي فاي الخاصة بالجهاز لحظات (اسمها وكلمة مرورها على شاشة الجهاز).");
+}
+function sendToStation() { return CAN_CABLE ? sendByCable() : sendByWifi(); }
+async function buildStationPackage(onProg) {          // ONE file with the station's login, the product data and every photo/video it needs
+  const r = await api("s.cableStation", {}, tok());
+  const info = r.info || {}, urls = [];
+  const add = u => { u = String(u || "").trim(); if (/^https?:\/\//.test(u) && !urls.includes(u)) urls.push(u); };
+  add(info.photo); (info.products || []).forEach(x => { add(x && x.photo); add(x && x.svid); });
+  (info.gallery || []).forEach(add); (info.videos || []).forEach(add);
+  const parts = [], sj = enc8(JSON.stringify(info));
+  parts.push(enc8(`WPKG1\nCRED ${r.station} ${r.key}\nSHOP ${sj.length} ${hex8(crc32(sj))}\n`), sj);
+  let missed = 0;
+  for (let i = 0; i < urls.length; i++) {
+    onProg && onProg(tt(`Getting photo/video ${i + 1} of ${urls.length}…`, `تجهيز صورة/فيديو ${i + 1} من ${urls.length}…`), 5 + 90 * i / Math.max(1, urls.length));
+    try { const b = await fetchAll(urls[i]); if (b && b.length) { parts.push(enc8(`FILE ${b.length} ${hex8(crc32(b))} ${urls[i]}\n`), b); } else missed++; }
+    catch (e) { missed++; }
+  }
+  parts.push(enc8("END\n"));
+  let n = 0; parts.forEach(x => n += x.length);
+  const out = new Uint8Array(n); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; });
+  return { bytes: out, missed, files: urls.length - missed };
+}
+let WIFI_PKG = null;
+function wifiSheet(html) {
+  let box = $("wifiSheet");
+  if (!box) { box = document.createElement("div"); box.id = "wifiSheet"; box.className = "nfcsheet"; document.body.appendChild(box); }
+  box.innerHTML = `<div class="box" style="max-width:460px">${html}</div>`; return box;
+}
+function closeWifiSheet() { const b = $("wifiSheet"); if (b) b.remove(); ST_BUSY = false; $("stSendBtn").disabled = false; }
+async function sendByWifi() {
+  if (ST_BUSY) return;
+  if (typeof profBusy === "function" && profBusy()) { $("stSyncMsg").textContent = tt("Save your profile first.", "احفظ ملفك أولاً."); return; }
+  ST_BUSY = true; $("stSendBtn").disabled = true; WIFI_PKG = null;
+  const step1 = (txt, pct) => wifiSheet(`<h2>📤 ${tt("Send data to station", "إرسال البيانات إلى الجهاز")}</h2>
+      <p><b>${tt("Step 1 of 2: getting your product data ready", "الخطوة 1 من 2: تجهيز بيانات منتجاتك")}</b></p>
+      <div class="stBar"><i style="width:${Math.round(pct)}%"></i></div><p class="muted">${esc(txt)}</p>
+      <p class="muted" style="font-size:13px">${tt("Stay on your normal internet for now.", "ابقَ على الإنترنت العادي الآن.")}</p>
+      <button class="ghost" onclick="closeWifiSheet()">${tt("Cancel", "إلغاء")}</button>`);
+  try {
+    step1(tt("Starting…", "جارٍ البدء…"), 2);
+    WIFI_PKG = await buildStationPackage((t, p) => { if ($("wifiSheet")) step1(t, p); });
+    if (!$("wifiSheet")) return;                                 // cancelled
+    wifiStep2();
+  } catch (e) {
+    wifiSheet(`<h2>❌ ${tt("Could not get your product data ready", "تعذّر تجهيز بيانات منتجاتك")}</h2><p>${esc(e instanceof ApiErr ? errText(e) : String(e.message || e))}</p>
+      <button onclick="closeWifiSheet()">${tt("Close", "إغلاق")}</button>`);
+  }
+}
+function wifiStep2(note) {
+  const mb = (WIFI_PKG.bytes.length / 1048576).toFixed(1);
+  wifiSheet(`<h2>📶 ${tt("Step 2 of 2: send it over the station's Wi-Fi", "الخطوة 2 من 2: أرسلها عبر واي فاي الجهاز")}</h2>
+    <p class="ok">✅ ${tt(`Your product data is ready (${mb} MB).`, `بيانات منتجاتك جاهزة (${mb} ميغابايت).`)}</p>
+    <ol style="padding-inline-start:20px;line-height:1.6;margin:8px 0">
+      <li>${tt("On the station press <b>Send new data</b>.", "على الجهاز اضغط <b>Send new data</b>.")}</li>
+      <li>${tt("Open your phone's Wi-Fi settings and join <b>Wasla-Station-…</b> with the password shown on the station screen.", "افتح إعدادات الواي فاي في هاتفك واتصل بشبكة <b>Wasla-Station-…</b> بكلمة المرور الظاهرة على شاشة الجهاز.")}</li>
+      <li>${tt("Come back here and press <b>Send now</b>.", "ارجع إلى هنا واضغط <b>أرسل الآن</b>.")}</li></ol>
+    ${note ? `<p class="msg">${note}</p>` : ""}
+    <div class="stBar hidden" id="wfBar"><i id="wfBarIn"></i></div><p class="muted" id="wfTxt"></p>
+    <button id="wfGo" style="width:100%;padding:13px;font-size:17px" onclick="wifiSendNow()">📶 ${tt("Send now", "أرسل الآن")}</button>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">${tt("Android: if the station page does not open, turn off mobile data for a moment.", "أندرويد: إذا لم تفتح صفحة الجهاز، أوقف بيانات الجوال لحظات.")}
+      <a href="#" onclick="event.preventDefault();wifiSaveFile()">${tt("Or save it as a file", "أو احفظها كملف")}</a></p>
+    <button class="ghost" style="margin-top:8px" onclick="closeWifiSheet()">${tt("Close", "إغلاق")}</button>`);
+}
+function wifiSaveFile() {                             // the fallback: a file the producer picks on the station page (192.168.4.1)
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([WIFI_PKG.bytes], { type: "application/octet-stream" }));
+  a.download = "wasla-product-data.wasla"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  wifiStep2(tt("Saved. Now join the station's Wi-Fi, open <b>192.168.4.1</b> in your browser and choose this file there.", "تم الحفظ. اتصل الآن بواي فاي الجهاز، وافتح <b>192.168.4.1</b> في المتصفح واختر هذا الملف هناك."));
+}
+function wifiSendNow() {
+  const win = window.open("http://192.168.4.1/", "waslaStation");
+  const txt = m => { const e = $("wfTxt"); if (e) e.innerHTML = m; }, bar = pct => { const b = $("wfBar"); if (b) { b.classList.remove("hidden"); $("wfBarIn").style.width = pct + "%"; } };
+  if (!win) { txt("⚠️ " + tt("Your browser blocked the station page. Allow pop-ups for this site, or use “Or save it as a file”.", "منع المتصفح صفحة الجهاز. اسمح بالنوافذ المنبثقة لهذا الموقع، أو استخدم «أو احفظها كملف».")); return; }
+  $("wfGo").disabled = true; txt(tt("Opening the station page…", "فتح صفحة الجهاز…"));
+  let sent = false, finished = false;
+  const stop = () => { window.removeEventListener("message", on); clearTimeout(tm); const g = $("wfGo"); if (g) g.disabled = false; };
+  const on = e => {
+    const d = e.data; if (!d || !d.wasla) return;
+    if (d.wasla === "ready" && !sent) { sent = true; win.postMessage({ wasla: "pkg", buf: WIFI_PKG.bytes.buffer }, "*"); txt(tt("Sending to the station…", "الإرسال إلى الجهاز…")); bar(1); }
+    else if (d.wasla === "progress") { bar(d.pct); txt(tt(`Sending to the station… ${d.pct}%`, `الإرسال إلى الجهاز… ${d.pct}%`)); }
+    else if (d.wasla === "done") { finished = true; stop(); bar(100);
+      wifiSheet(`<h2>✅ ${tt("Done!", "تم!")}</h2><p>${tt(`The station received your product data (${WIFI_PKG.files} photo(s)/video(s)) and is saving it now. Watch its screen: then it sets up Wi-Fi as usual.`, `استلم الجهاز بيانات منتجاتك (${WIFI_PKG.files} صورة/فيديو) ويحفظها الآن. راقب شاشته: بعدها يضبط الواي فاي كالمعتاد.`)}</p>
+        <p class="muted">${tt("You can now reconnect this phone to your normal Wi-Fi. Your product data stays on the station until you send new data.", "يمكنك الآن إعادة هاتفك إلى الواي فاي المعتاد. تبقى بيانات منتجاتك على الجهاز حتى ترسل بيانات جديدة.")}</p>
+        ${WIFI_PKG.missed ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.missed} photo(s)/video(s) could not be included.`, `تعذّر تضمين ${WIFI_PKG.missed} صورة/فيديو.`)}</p>` : ""}
+        <button onclick="closeWifiSheet()">OK</button>`); }
+    else if (d.wasla === "fail") { stop(); txt("⚠️ " + tt("The station could not take the data. Stay on the station's Wi-Fi and press Send now again.", "لم يستطع الجهاز استلام البيانات. ابقَ على واي فاي الجهاز واضغط أرسل الآن مرة أخرى.")); }
+  };
+  window.addEventListener("message", on);
+  const tm = setTimeout(() => { if (!sent && !finished) { stop(); txt("⚠️ " + tt("The station page did not answer. Check that this phone is connected to the Wasla-Station Wi-Fi and the station shows “Send your product data”, then press Send now again.", "لم تُجب صفحة الجهاز. تأكد أن هاتفك متصل بواي فاي Wasla-Station وأن الجهاز يعرض «Send your product data»، ثم اضغط أرسل الآن مرة أخرى.")); } }, 25000);
 }
 async function writeTag(key) {
   const link = prodLink(key);
