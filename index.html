@@ -772,6 +772,14 @@
   }
   @media (max-width:420px) { .kpis, .kpis.k4 { grid-template-columns:1fr 1fr; gap:10px; } .kpi b { font-size:21px; } .kpi { padding:12px; } }
 </style>
+<style id="v20css">
+  .ctRow { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .ctRow select, .ctRow input { width:100%; }
+  .ctPrev { white-space:pre-wrap; background:#f6f1e7; border:1px solid #e6dcc8; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.5; min-height:48px; }
+  .enqStat select { margin:0 0 0 6px; padding:4px 8px; font-size:14px; width:auto; }
+  .roiGrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px 14px; } .roiGrid label { font-size:14px; } .roiGrid input { width:100%; margin-top:4px; }
+  .roiOut { margin-top:12px; } .provList { margin:8px 0 0; padding-inline-start:18px; font-size:13.5px; line-height:1.6; }
+  @media (max-width:520px) { .ctRow { grid-template-columns:1fr; } }
+</style>
 </head>
 <body>
 
@@ -1916,7 +1924,7 @@ async function aiFillFromPhoto(again) {
   let d = null, err = null;
   for (let t = 0; t < 4 && !d; t++) {                       // up to 4 tries (about 30 seconds) before giving up
     if (t) { m.innerHTML = `<span class="spin"></span>${tt("Still working, one moment…", "ما زال يعمل، لحظة…")}`; await wait(err && err.code === "ai_busy" ? 6000 : 2500); }
-    try { d = (await api("s.productFromPhoto", { photos, photo: photos[0] }, tok())).draft || {}; }
+    try { const res = await api("s.productFromPhoto", { photos, photo: photos[0] }, tok()); d = res.draft || {}; d._prov = res.provenance || null; }
     catch (e) { err = e; if (e && (e.code === "auth" || e.code === "photo")) break; }
   }
   btn.disabled = false;
@@ -1925,7 +1933,16 @@ async function aiFillFromPhoto(again) {
   put("nNameEn", d.nameEn); put("nNameAr", d.nameAr); put("nDescEn", d.descEn); put("nDescAr", d.descAr);
   put("nPrice", d.price); put("nSize", d.size); put("nInfo", d.info);
   if (d.type) $("nType").value = d.type;
-  m.innerHTML = `<span class="ok">✨ ${tt("Filled in. Check the price, then save.", "تم الملء. راجع السعر ثم احفظ.")}</span>`; pfStep(3);
+  m.innerHTML = `<span class="ok">✨ ${tt("Filled in. Check every field, then save. Nothing is published until you press Save.", "تم الملء. راجع كل حقل ثم احفظ. لا يُنشر شيء قبل أن تضغط حفظ.")}</span>${provNote(d._prov)}`; pfStep(3);
+}
+// v20: where each AI-filled field came from (label = printed on the package; AI = written by the AI; estimated; missing)
+function provNote(p) {
+  if (!p) return "";
+  const nm = { nameEn: tt("name", "الاسم"), nameAr: tt("Arabic name", "الاسم العربي"), size: tt("size", "الحجم"), price: tt("price", "السعر"), descEn: tt("description", "الوصف"), info: tt("details", "التفاصيل") };
+  const g = kind => Object.entries(p).filter(([k, v]) => v === kind && nm[k]).map(([k]) => nm[k]).filter((x, i, a) => a.indexOf(x) === i);
+  const parts = [[g("label"), tt("Read from the label", "مقروء من الملصق")], [g("ai"), tt("Written by AI (check it)", "كتبه الذكاء الاصطناعي (راجعه)")],
+    [g("estimated"), tt("Estimated, not verified", "تقديري وغير مؤكد")], [g("missing"), tt("Not found: please enter", "غير موجود: أدخله أنت")]].filter(x => x[0].length);
+  return `<ul class="provList">${parts.map(([f, l]) => `<li><b>${esc(l)}:</b> ${esc(f.join(", "))}</li>`).join("")}</ul>`;
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
@@ -3357,7 +3374,31 @@ function renderAnalytics() {
         <tbody>${P.map(([k, pr]) => [k, pr, dayTotal(views[k]), dayTotal(taps[k]), +qs[k] || 0]).sort((a, b) => (b[2] + b[3] + b[4]) - (a[2] + a[3] + a[4])).map(([k, pr, v, t, q]) => `<tr><td>${esc(prodName(pr))}</td><td>${fmtN(v)}</td><td>${fmtN(t)}</td><td>${fmtN(q)}</td>
           <td><button type="button" class="linkBtn" onclick="showQuestions('${esc(k)}')">${esc(T2("What they ask", "ماذا يسألون"))}</button></td></tr>`).join("")}</tbody></table></div>`
         : empty("Add products to see their numbers here.", "أضف منتجات لترى أرقامها هنا.")}
-      <div class="row"><button type="button" class="ghost" onclick="showQuestions('_general')">💬 ${esc(T2("General questions (not about one product)", "أسئلة عامة (ليست عن منتج واحد)"))}</button></div></div>`;
+      <div class="row"><button type="button" class="ghost" onclick="showQuestions('_general')">💬 ${esc(T2("General questions (not about one product)", "أسئلة عامة (ليست عن منتج واحد)"))}</button></div></div>
+    ${questionInsights()}`;
+}
+// v20: topics come from the intent stored with each question (worked out by code on the server), counted here
+const TOPICS = { GET_PRICE: ["Price", "السعر"], FILTER_BY_BUDGET: ["Budget", "الميزانية"], RECOMMEND_GIFT: ["Gifts", "الهدايا"], GET_INGREDIENTS: ["Ingredients and allergens", "المكونات والحساسية"],
+  GET_ORIGIN: ["Origin", "المنشأ"], COMPARE_PRODUCTS: ["Comparing products", "مقارنة المنتجات"], REQUEST_BULK_ORDER: ["Bulk orders", "طلبات الجملة"], REQUEST_WHOLESALE_INFORMATION: ["Wholesale", "الجملة"],
+  REQUEST_PARTNERSHIP: ["Partnerships", "الشراكات"], START_CONTACT: ["Contacting you", "التواصل معك"], GET_PRODUCER_STORY: ["Your story", "قصتك"], LIST_PRODUCTS: ["What you sell", "ما تبيعه"],
+  SHOW_PRODUCT: ["A product", "منتج"], FIND_PRODUCT: ["Finding a product", "البحث عن منتج"], GET_PRODUCT_DETAILS: ["Product details", "تفاصيل المنتج"], SHOW_GALLERY: ["Photos and videos", "الصور والفيديو"], RETURN_HOME: ["Navigation", "التنقل"], UNKNOWN: ["Other", "أخرى"] };
+const topicName = k => { const t = TOPICS[k] || TOPICS.UNKNOWN; return T2(t[0], t[1]); };
+function questionInsights() {
+  const q = sellerHome.qStats; if (!q) return "";
+  if (!q.total) return `<div class="dCard"><h3>${esc(T2("What visitors ask about", "ماذا يسأل الزوار"))}</h3>${empty("No questions in the last 30 days yet.", "لا أسئلة في آخر 30 يوماً بعد.")}</div>`;
+  const merged = {}; for (const [k, v] of Object.entries(q.intents || {})) { const n = topicName(k); merged[n] = (merged[n] || 0) + v; }
+  const langs = { en: T2("English", "الإنجليزية"), ar: T2("Arabic", "العربية"), hi: T2("Hindi", "الهندية") };
+  const P = Object.fromEntries(prodEntries()), tips = [];
+  for (const [pk, byI] of Object.entries(q.missing || {})) for (const [it, n] of Object.entries(byI)) if (n >= 2)
+    tips.push(T2(`Visitors asked ${n} times about ${topicName(it).toLowerCase()} for ${pk === "_general" ? "your stall" : prodName(P[pk] || {}) || "a product"}, and your details do not say. Consider adding it.`,
+                 `سأل الزوار ${n} مرات عن ${topicName(it)} في ${pk === "_general" ? "كشكك" : prodName(P[pk] || {}) || "منتج"}، وتفاصيلك لا تذكر ذلك. فكّر في إضافته.`));
+  return `<div class="dRow">
+    <div class="dCard"><h3>${esc(T2("What visitors ask about", "ماذا يسأل الزوار"))}</h3><p class="muted dSub">${esc(T2(`${q.total} questions in the last 30 days, grouped by topic.`, `${q.total} سؤالاً في آخر 30 يوماً، حسب الموضوع.`))}</p>
+      ${hbars(Object.entries(merged).sort((a, b) => b[1] - a[1]).slice(0, 8))}</div>
+    <div class="dCard"><h3>${esc(T2("Question language", "لغة الأسئلة"))}</h3><p class="muted dSub">${esc(T2("The language a question was asked in (it says nothing about who asked).", "اللغة التي طُرح بها السؤال (لا تدل على هوية السائل)."))}</p>
+      ${hbars(Object.entries(q.langs || {}).map(([k, v]) => [langs[k] || k, v]))}</div></div>
+    <div class="dCard"><h3>${esc(T2("Information visitors could not find", "معلومات لم يجدها الزوار"))}</h3>
+      ${tips.length ? `<ul class="dSteps">${tips.slice(0, 6).map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : empty("No repeated unanswered questions in the last 30 days.", "لا أسئلة متكررة بلا إجابة في آخر 30 يوماً.")}</div>`;
 }
 function renderNfc() {
   const S = sellerHome, P = prodEntries(), views = S.views || {}, taps = S.nfcTaps || {};
@@ -3428,7 +3469,32 @@ function renderSettings() {
     </div>
     <div class="dCard"><h3>${esc(T2("Public storefront", "المتجر العام"))}</h3>
       <p class="muted dSub">${esc(T2("Share this link or print it as a QR code. It shows your profile and products to anyone.", "شارك هذا الرابط أو اطبعه كرمز QR. يعرض ملفك ومنتجاتك لأي شخص."))}</p>
-      <div class="linkBox"><code dir="ltr">${esc(link)}</code><button type="button" class="ghost" onclick="copyText('${esc(link)}')">${esc(T2("Copy", "نسخ"))}</button><a class="btnlink" target="_blank" rel="noopener" href="${esc(link)}">${esc(T2("Open", "فتح"))}</a></div></div>`;
+      <div class="linkBox"><code dir="ltr">${esc(link)}</code><button type="button" class="ghost" onclick="copyText('${esc(link)}')">${esc(T2("Copy", "نسخ"))}</button><a class="btnlink" target="_blank" rel="noopener" href="${esc(link)}">${esc(T2("Open", "فتح"))}</a></div></div>
+    <div class="dCard" id="roiCard"><h3>${esc(T2("Is Wasla worth it for me? (calculator)", "هل وصلة مجدية لي؟ (حاسبة)"))}</h3>
+      <p class="muted dSub">${esc(T2("Change the numbers to match your business. These are estimates, not guaranteed sales. Prices are Wasla's proposed prices.", "غيّر الأرقام لتناسب عملك. هذه تقديرات وليست مبيعات مضمونة. الأسعار هي الأسعار المقترحة من وصلة."))}</p>
+      <div class="roiGrid">${ROI_FIELDS.map(([id, en, ar, v]) => `<label>${esc(T2(en, ar))}<input id="${id}" type="number" min="0" step="any" value="${v}" oninput="calcRoi()"></label>`).join("")}</div>
+      <div id="roiOut" class="roiOut" aria-live="polite"></div></div>`;
+  calcRoi();
+}
+const ROI_FIELDS = [["roiKiosk", "Kiosk price (AED, one time)", "سعر الجهاز (درهم، مرة واحدة)", 499], ["roiSub", "Monthly plan (AED)", "الاشتراك الشهري (درهم)", 79],
+  ["roiTags", "NFC stickers (AED per year)", "ملصقات NFC (درهم سنوياً)", 75], ["roiMonths", "Selling months per year", "أشهر البيع في السنة", 12],
+  ["roiProfit", "Your profit per extra order (AED)", "ربحك من كل طلب إضافي (درهم)", 20], ["roiExtra", "Extra orders per month (your guess)", "طلبات إضافية شهرياً (تقديرك)", 0]];
+function roiCalc(i) {                            // pure arithmetic, also used by the tests
+  const n = k => Math.max(0, +i[k] || 0), months = Math.min(12, n("months"));
+  const yearCost = n("kiosk") + n("sub") * months + n("tags"), profit = n("profit");
+  const perMonthToCoverPlan = profit ? Math.ceil(n("sub") / profit) : null, perYearToCoverAll = profit ? Math.ceil(yearCost / profit) : null;
+  const extraProfitYear = n("extra") * profit * months, net = extraProfitYear - yearCost, monthlyNet = n("extra") * profit - n("sub");
+  const paybackMonths = monthlyNet > 0 ? Math.ceil((n("kiosk") + n("tags")) / monthlyNet) : null;
+  return { yearCost, perMonthToCoverPlan, perYearToCoverAll, extraProfitYear, net, paybackMonths };
+}
+function calcRoi() {
+  const g = id => ($(id) || {}).value, r = roiCalc({ kiosk: g("roiKiosk"), sub: g("roiSub"), tags: g("roiTags"), months: g("roiMonths"), profit: g("roiProfit"), extra: g("roiExtra") }), A = v => `AED ${fmtN(Math.round(v))}`;
+  const el = $("roiOut"); if (!el) return;
+  el.innerHTML = `<div class="kv"><span>${T2("First-year cost", "تكلفة السنة الأولى")}</span><b>${A(r.yearCost)}</b></div>
+    <div class="kv"><span>${T2("Extra orders a month to cover the plan", "طلبات إضافية شهرياً لتغطية الاشتراك")}</span><b>${r.perMonthToCoverPlan ?? "–"}</b></div>
+    <div class="kv"><span>${T2("Extra orders a year to cover everything", "طلبات إضافية سنوياً لتغطية كل شيء")}</span><b>${r.perYearToCoverAll ?? "–"}</b></div>
+    <div class="kv"><span>${T2("Your guess: extra profit this year", "تقديرك: ربح إضافي هذا العام")}</span><b>${A(r.extraProfitYear)}</b><small class="muted">${r.net >= 0 ? T2(`${A(r.net)} more than the cost`, `${A(r.net)} أكثر من التكلفة`) : T2(`${A(-r.net)} less than the cost`, `${A(-r.net)} أقل من التكلفة`)}</small></div>
+    <div class="kv"><span>${T2("Kiosk paid back after", "استرداد ثمن الجهاز بعد")}</span><b>${r.paybackMonths ? T2(`${r.paybackMonths} months`, `${r.paybackMonths} أشهر`) : T2("not with these numbers", "ليس بهذه الأرقام")}</b></div>`;
 }
 function renderEnqHead() {
   const C = (sellerHome.contacts || []), wk = last7()[0];
@@ -3436,8 +3502,9 @@ function renderEnqHead() {
   $("pgEnqHead").innerHTML = `<div class="kpis k4">
       ${kpi(T2("All enquiries", "كل الاستفسارات"), fmtN(C.length), T2("Saved contacts", "جهات محفوظة"))}
       ${kpi(T2("Last 7 days", "آخر 7 أيام"), fmtN(n(c => String(c.time).slice(0, 10) >= wk)), T2("New enquiries", "استفسارات جديدة"))}
-      ${kpi(T2("From product tags", "من ملصقات المنتجات"), fmtN(n(c => c.source === "product")), T2("Tapped a product", "لمسوا منتجاً"))}
-      ${kpi(T2("From the kiosk", "من الجهاز"), fmtN(n(c => c.verified)), T2("Scanned at your stall", "مسحوا في كشكك"))}</div>`;
+      ${kpi(T2("Bulk and wholesale", "الجملة والكميات"), fmtN(n(c => ["bulk", "wholesale", "corporate", "distribution"].includes(c.kind))), T2("Larger-order enquiries", "استفسارات طلبات كبيرة"))}
+      ${kpi(T2("Confirmed orders", "طلبات مؤكدة"), fmtN(n(c => ["confirmed", "completed"].includes(c.status))), (v => v ? T2(`AED ${fmtN(v)} entered by you`, `${fmtN(v)} درهم أدخلتها أنت`) : T2("Marked by you", "حددتها أنت"))(C.filter(c => ["confirmed", "completed"].includes(c.status)).reduce((s, c) => s + (+c.orderValue || 0), 0)))}</div>
+    <p class="muted dSub">${esc(T2("An enquiry is not a sale. Set the status of each enquiry below; only orders you mark as confirmed are counted.", "الاستفسار ليس بيعاً. حدّد حالة كل استفسار بالأسفل؛ تُحسب فقط الطلبات التي تؤكدها أنت."))}</p>`;
 }
 function renderProfTop() {
   const p = (sellerHome && sellerHome.profile) || {}, pct = completion(), link = tagLink(sellerHome.id || (session && session.id) || "");
@@ -3722,7 +3789,7 @@ function wifiSendNow() {
   const tm = setTimeout(() => { if (!sent && !finished) { stop(); txt("⚠️ " + tt("The station page did not answer. Check that this phone is connected to the Wasla-Station Wi-Fi and the station shows “Send your product data”, then press Send now again.", "لم تُجب صفحة الجهاز. تأكد أن هاتفك متصل بواي فاي Wasla-Station وأن الجهاز يعرض «Send your product data»، ثم اضغط أرسل الآن مرة أخرى.")); } }, 25000);
 }
 async function writeTag(key) {
-  const link = prodLink(key);
+  const link = prodLink(key) + "&src=nfc";          // v20: enquiries from this sticker are labelled "NFC sticker", not "met at the stall"
   const box = document.createElement("div"); box.className = "nfcsheet";
   const close = () => box.remove();
   if ("NDEFReader" in window) {
@@ -3780,22 +3847,50 @@ function drawLeadPage() {
 let ME = null;                                   // no investor accounts any more
 let CT = null;                                   // the seller shown in the contact box
 function myDetails() { try { return JSON.parse(localStorage.getItem("waslaMe") || "{}") || {}; } catch (e) { return {}; } }
-function contactTemplates(x, productName, me) {
-  me = me || { name: "", company: "", email: "" };
-  const seller = x.name || x.shop || "", day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  const who = me.name || "an investor", from = me.company ? ` from ${me.company}` : "", what = productName || "your products";
-  const subject = `Hi from ${who}${me.company ? " (" + me.company + ")" : ""} - we met at your stall`;
-  const body = `Hello ${seller},\n\nI'm ${who}${from}. We met at your stall on ${day}, and I'm interested in ${what}. I'd like to talk about buying, partnering or investing.\n\nMy details:\nName: ${who}\n${me.company ? "Company: " + me.company + "\n" : ""}Email: ${me.email || "-"}\n\nBest regards,\n${who}\n\n-- Sent with Wasla${x.station ? " (station " + x.station + ")" : ""}`;
-  const wa = `Hello ${seller}, I'm ${who}${from}. We met at your stall on ${day} and I'm interested in ${what}. My email: ${me.email || "-"}. (Sent with Wasla)`;
-  return { subject, body, wa };
+// v20: the message says how the visitor really found the producer (kiosk at the stall, NFC sticker, QR code, shared link),
+// and what they want (enquiry type + optional quantity). Nothing is sent until the visitor presses a send button.
+const ENQ_KINDS = [["general", "General question", "سؤال عام"], ["purchase", "Buy this product", "شراء المنتج"], ["repeat", "Order again", "طلب مرة أخرى"], ["gift", "Gift order", "طلب هدية"],
+  ["bulk", "Bulk order", "طلب كمية كبيرة"], ["wholesale", "Wholesale prices", "أسعار الجملة"], ["corporate", "Corporate gifts", "هدايا الشركات"], ["distribution", "Distribution", "التوزيع"], ["partnership", "Business partnership", "شراكة تجارية"]];
+function enquirySource() { return (typeof LEAD !== "undefined" && LEAD && LEAD.pass) ? "kiosk" : ["nfc", "qr", "share"].includes(QS.get("src")) ? QS.get("src") : "website"; }
+function contactTemplates(x, productName, me, o) {
+  me = me || { name: "", company: "", email: "" }; o = o || {};
+  const seller = x.name || x.shop || "", who = me.name || "", from = me.company ? ` from ${me.company}` : "", what = productName || "your products", whatAr = productName || "منتجاتكم";
+  const src = o.src || enquirySource(), kind = o.kind || "general", qty = parseInt(o.qty, 10) > 0 ? parseInt(o.qty, 10) : 0;
+  const found = { kiosk: `I visited your stall and found ${what} on the Wasla kiosk.`, nfc: `I found ${what} by tapping the NFC sticker on the product (Wasla).`,
+    qr: `I found ${what} through the QR code on Wasla.`, share: `I found ${what} through a Wasla link someone shared with me.`, website: `I found ${what} through Wasla.` }[src];
+  const foundAr = { kiosk: `زرت كشككم ووجدت ${whatAr} على جهاز وصلة.`, nfc: `وجدت ${whatAr} عبر لمس ملصق NFC على المنتج (وصلة).`, qr: `وجدت ${whatAr} عبر رمز QR في وصلة.`,
+    share: `وجدت ${whatAr} عبر رابط وصلة أرسله لي أحدهم.`, website: `وجدت ${whatAr} عبر وصلة.` }[src];
+  const q = qty ? ` (about ${qty})` : "", qAr = qty ? ` (حوالي ${qty})` : "";
+  const ask = { general: "I have a question about it.", purchase: `I would like to buy it${q}.`, repeat: `I would like to order it again${q}.`, gift: `I would like to order it as a gift${q}.`,
+    bulk: `I am interested in a bulk order${q}.`, wholesale: `Could you share your wholesale prices${q}?`, corporate: `I am interested in corporate gifts${q}.`,
+    distribution: "I am interested in distributing your products.", partnership: "I would like to discuss a business partnership." }[kind];
+  const askAr = { general: "لدي سؤال عنه.", purchase: `أود شراءه${qAr}.`, repeat: `أود طلبه مرة أخرى${qAr}.`, gift: `أود طلبه كهدية${qAr}.`, bulk: `أنا مهتم بطلب كمية كبيرة${qAr}.`,
+    wholesale: `هل يمكن إرسال أسعار الجملة${qAr}؟`, corporate: `أنا مهتم بهدايا الشركات${qAr}.`, distribution: "أنا مهتم بتوزيع منتجاتكم.", partnership: "أود مناقشة شراكة تجارية." }[kind];
+  const confirm = ["general", "distribution", "partnership"].includes(kind) ? "" : " Could you please confirm availability and pricing?";
+  const subject = `${(ENQ_KINDS.find(k => k[0] === kind) || ENQ_KINDS[0])[1]}: ${what}${who ? " - " + who : ""}`;
+  const body = `Hello ${seller},\n\n${found} ${ask}${confirm}\n\nMy details:\nName: ${who || "-"}\n${me.company ? "Company: " + me.company + "\n" : ""}Email: ${me.email || "-"}\n\nThank you,\n${who}\n\n-- Sent with Wasla${x.station && src === "kiosk" ? " (station " + x.station + ")" : ""}`;
+  const wa = lang === "ar" ? `مرحباً ${seller}، ${who ? "أنا " + who + ". " : ""}${foundAr} ${askAr}${confirm ? " هل يمكن تأكيد التوفر والسعر؟" : ""} ${me.email ? "بريدي: " + me.email : ""} (أُرسلت عبر وصلة)`
+    : `Hello ${seller}, ${who ? "I'm " + who + from + ". " : ""}${found} ${ask}${confirm} ${me.email ? "My email: " + me.email + "." : ""} (Sent with Wasla)`;
+  return { subject, body, wa: wa.replace(/\s+/g, " ").trim() };
+}
+function ctPreview() {                          // shows the exact message before anything is sent
+  const el = $("ctPrev"); if (!el || !CT) return;
+  const v = id => (($(id) || {}).value || "").trim();
+  const t = contactTemplates(CT.x, CT.product, { name: v("ctName"), company: v("ctCo"), email: v("ctEmail") }, { kind: v("ctKind"), qty: v("ctQty") });
+  el.textContent = CT.x.whatsapp ? t.wa : t.body;
 }
 function contactButtons(x, productName) {
   if (!x || !(x.email || x.whatsapp)) return "";
-  CT = { x, product: productName || "" }; const d = myDetails();
+  CT = { x, product: productName || "" }; const d = myDetails(); setTimeout(ctPreview, 0);   // v20: the preview fills in once the form is on the page
   return `<div class="box"><h2>👋 ${tt("Contact the producer", "تواصل مع المنتج")}</h2>
-    <label for="ctName">${tt("Full name *", "الاسم الكامل *")}</label><input id="ctName" autocomplete="name" value="${esc(d.name || "")}">
+    <label for="ctName">${tt("Full name *", "الاسم الكامل *")}</label><input id="ctName" autocomplete="name" value="${esc(d.name || "")}" oninput="ctPreview()">
     <label for="ctCo">${tt("Company name", "اسم الشركة")}</label><input id="ctCo" autocomplete="organization" value="${esc(d.company || "")}">
-    <label for="ctEmail">${tt("Email address *", "البريد الإلكتروني *")}</label><input id="ctEmail" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(d.email || "")}">
+    <label for="ctEmail">${tt("Email address *", "البريد الإلكتروني *")}</label><input id="ctEmail" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(d.email || "")}" oninput="ctPreview()">
+    <div class="ctRow"><div><label for="ctKind">${tt("What would you like?", "ماذا تريد؟")}</label><select id="ctKind" onchange="ctPreview()">${ENQ_KINDS.map(k => `<option value="${k[0]}">${esc(tt(k[1], k[2]))}</option>`).join("")}</select></div>
+      <div><label for="ctQty">${tt("Quantity (optional)", "الكمية (اختياري)")}</label><input id="ctQty" type="number" min="1" max="100000" inputmode="numeric" oninput="ctPreview()"></div></div>
+    <p class="muted" style="font-size:13px;margin:10px 0 4px">${tt("Your message (check it before sending):", "رسالتك (راجعها قبل الإرسال):")}</p>
+    <div id="ctPrev" class="ctPrev" aria-live="polite"></div>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">${tt("Nothing is sent until you press a button below. Your name and email go only to this producer.", "لا يُرسل شيء حتى تضغط زراً بالأسفل. اسمك وبريدك يذهبان لهذا المنتج فقط.")}</p>
     <div class="row" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:14px">
       ${x.email ? `<button onclick="sendTemplate('mail')" style="margin:0;padding:14px;font-size:17px">📧 ${tt("Send hi by email (Gmail)", "أرسل التحية بالبريد (Gmail)")}</button>` : ""}
       ${x.whatsapp ? `<button onclick="sendTemplate('wa')" style="margin:0;padding:14px;font-size:17px;background:#1F8F4E">💬 ${tt("Send a message on WhatsApp", "أرسل رسالة على واتساب")}</button>` : ""}
@@ -3811,15 +3906,16 @@ async function sendTemplate(kind) {
   if (!me.name) { m.textContent = tt("Write your full name.", "اكتب اسمك الكامل."); $("ctName").focus(); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(me.email)) { m.textContent = tt("Write a correct email address.", "اكتب بريداً إلكترونياً صحيحاً."); $("ctEmail").focus(); return; }
   m.textContent = "";
+  const ENQ = { kind: v("ctKind") || "general", qty: v("ctQty"), src: enquirySource() };
   try { localStorage.setItem("waslaMe", JSON.stringify(me)); } catch (e) {}
   // the seller also sees this person on their Wasla page (and the station shows "New contact!")
   if (!(typeof LEAD !== "undefined" && LEAD && LEAD.pass) && typeof PROD !== "undefined" && PROD && QS.get("ps") && QS.get("pk")) {   // opened from a product's NFC sticker
-    try { await Promise.race([api("prod.contact", { ps: QS.get("ps"), pk: QS.get("pk"), consent: true, contact: { name: me.name, company: me.company, email: me.email, interest: "other", note: kind === "wa" ? "Sent a WhatsApp message" : "Sent an email" } }), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    try { await Promise.race([api("prod.contact", { ps: QS.get("ps"), pk: QS.get("pk"), consent: true, kind: ENQ.kind, qty: ENQ.qty, src: ENQ.src, contact: { name: me.name, company: me.company, email: me.email, interest: "other", note: kind === "wa" ? "Opened WhatsApp with the message (not proof it was sent)" : "Opened email with the message (not proof it was sent)" } }), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   }
   if (typeof LEAD !== "undefined" && LEAD && LEAD.pass) {
-    try { await Promise.race([api("lead.send", { pass: LEAD.pass, consent: true, contact: { name: me.name, company: me.company, email: me.email, interest: "other", note: kind === "wa" ? "Sent a WhatsApp message" : "Sent an email" } }), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    try { await Promise.race([api("lead.send", { pass: LEAD.pass, consent: true, kind: ENQ.kind, qty: ENQ.qty, src: ENQ.src, contact: { name: me.name, company: me.company, email: me.email, interest: "other", note: kind === "wa" ? "Opened WhatsApp with the message (not proof it was sent)" : "Opened email with the message (not proof it was sent)" } }), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   }
-  const t = contactTemplates(CT.x, CT.product, me), to = CT.x.email, e = encodeURIComponent;
+  const t = contactTemplates(CT.x, CT.product, me, ENQ), to = CT.x.email, e = encodeURIComponent;
   const mailto = `mailto:${to}?subject=${e(t.subject)}&body=${e(t.body)}`;
   if (kind === "wa") { location.href = `https://wa.me/${CT.x.whatsapp}?text=${e(t.wa)}`; return; }
   if (kind === "other") { location.href = mailto; return; }
@@ -3914,11 +4010,26 @@ function renderContacts() {
         ${c.role ? `<div>👔 <b>${tt("Role", "المنصب")}:</b> ${esc(c.role)}</div>` : ""}
         ${c.email ? `<div>✉️ <b>${tt("Email", "البريد")}:</b> <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ""}
         ${c.phone ? `<div>📞 <b>${tt("Phone", "الهاتف")}:</b> <a href="tel:+${esc(c.phone)}">+${esc(c.phone)}</a></div>` : ""}
-        <div>📍 <b>${tt("How", "الطريقة")}:</b> ${esc(how(c))}</div>
+        <div>📍 <b>${tt("How", "الطريقة")}:</b> ${esc(how(c))}${c.src ? ` · ${esc(srcName(c.src))}` : ""}</div>
+        ${c.kind ? `<div>🧾 <b>${tt("Enquiry", "الاستفسار")}:</b> ${esc(kindName(c.kind))}${c.qty ? ` · ${tt("quantity", "الكمية")} ${esc(c.qty)}` : ""}</div>` : ""}
+        <div class="enqStat">🔖 <b>${tt("Status", "الحالة")}:</b> <select aria-label="${tt("Enquiry status", "حالة الاستفسار")}" onchange="setEnqStatus('${esc(c.id)}', this.value)">${ENQ_STATUS.map(s => `<option value="${s[0]}" ${(c.status || "new") === s[0] ? "selected" : ""}>${esc(tt(s[1], s[2]))}</option>`).join("")}</select>
+          ${c.orderValue != null ? `<span class="muted"> · ${tt("order value", "قيمة الطلب")} AED ${esc(c.orderValue)}</span>` : ""}</div>
         ${c.note ? `<div>📝 ${esc(c.note)}</div>` : ""}
         ${c.email ? `<div class="row" style="margin-top:8px"><a class="btnlink" href="mailto:${esc(c.email)}">✉️ ${tt("Reply by email", "رد بالبريد")}</a></div>` : ""}
       </div>` : ""}
     </div>`; }).join("") : `<p class="muted">${tt("No investors yet. When someone sends you an email from Wasla, they show here.", "لا يوجد مستثمرون بعد. عندما يرسل لك أحد بريداً من وصلة، يظهر هنا.")}</p>`;
+}
+const ENQ_STATUS = [["new", "New", "جديد"], ["contacted", "Contacted", "تم التواصل"], ["negotiating", "Negotiating", "تفاوض"], ["confirmed", "Confirmed order", "طلب مؤكد"],
+  ["completed", "Completed", "مكتمل"], ["closed", "Closed", "مغلق"], ["unsuccessful", "Unsuccessful", "غير ناجح"]];
+const kindName = k => { const r = ENQ_KINDS.find(x => x[0] === k); return r ? tt(r[1], r[2]) : k; };
+const srcName = s => ({ kiosk: tt("Kiosk at the stall", "الجهاز في الكشك"), nfc: tt("NFC sticker", "ملصق NFC"), qr: tt("QR code", "رمز QR"), share: tt("Shared link", "رابط مُشارك"), website: tt("Wasla page", "صفحة وصلة") })[s] || s;
+// only the producer says an enquiry became an order; an opened WhatsApp link is not a sale
+async function setEnqStatus(id, status) {
+  let value = null;
+  if (status === "confirmed" || status === "completed") { value = prompt(tt("Order value in AED (optional, for your own reports):", "قيمة الطلب بالدرهم (اختياري، لتقاريرك):"), ""); if (value === null) value = ""; }
+  try { await api("s.contactStatus", { id, status, value }, tok()); const c = (sellerData.contacts || []).find(x => x.id === id);
+    if (c) { c.status = status; c.orderValue = value && !isNaN(parseFloat(value)) ? parseFloat(value) : null; } renderContacts(); renderEnqHead(); toast(tt("Status saved ✓", "تم حفظ الحالة ✓")); }
+  catch (e) { toast(errText(e)); renderContacts(); }
 }
 async function rankContacts() {
   if (!proOnly()) return; if (!(sellerData.contacts || []).length) return toast(tt("No contacts yet.", "لا توجد جهات اتصال بعد."));
@@ -3952,7 +4063,7 @@ async function delContact(id) {
   try { await api("s.contactDel", { id }, tok()); sellerData.contacts = sellerData.contacts.filter(c => c.id !== id); renderContacts(); } catch (e) { toast(errText(e)); }
 }
 function downloadContacts() {
-  const rows = [["Name", "Company", "Role", "Phone", "Email", "Interest", "Note", "Met at stall", "Source", "Time"]].concat((sellerData.contacts || []).map(c => [c.name, c.company, c.role, c.phone ? "+" + c.phone : "", c.email, c.interest, c.note, c.verified ? "yes" : "no", c.source || "", c.time]));
+  const rows = [["Name", "Company", "Role", "Phone", "Email", "Enquiry type", "Quantity", "Found through", "Status", "Order value (AED, entered by you)", "Note", "Time"]].concat((sellerData.contacts || []).map(c => [c.name, c.company, c.role, c.phone ? "+" + c.phone : "", c.email, c.kind || "", c.qty || "", c.src || c.source || "", c.status || "new", c.orderValue ?? "", c.note, c.time]));
   const csv = "﻿" + rows.map(r => r.map(x => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "Wasla-contacts.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -3984,7 +4095,7 @@ async function openTagPage() {
 }
 function tagMsg() {
   const nm = TAG.name;
-  return { wa: tt(`Hello ${nm}! I tapped your product on Wasla and I'd like to know more about your products. Thank you!`, `مرحباً ${nm}! لمست منتجك على وصلة وأود معرفة المزيد عن منتجاتكم. شكراً!`),
+  return { wa: tt(`Hello ${nm}! I found your products through Wasla and I'd like to know more about them. Thank you!`, `مرحباً ${nm}! وجدت منتجاتكم عبر وصلة وأود معرفة المزيد عنها. شكراً!`),
            subject: tt(`Interested in your products: ${nm}`, `مهتم بمنتجاتكم: ${nm}`),
            body: tt(`Hello ${nm},\n\nI found your products through Wasla and I'm interested in buying / working with you.\nCould you please send me more details (prices, quantities and delivery)?\n\nThank you,\n`, `مرحباً ${nm}،\n\nوجدت منتجاتكم عبر وصلة وأنا مهتم بالشراء / العمل معكم.\nهل يمكنكم إرسال تفاصيل أكثر (الأسعار والكميات والتوصيل)؟\n\nشكراً،\n`) };
 }
