@@ -464,7 +464,7 @@
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
     </div>
     <div class="heroVideo">
-      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=8" autoplay muted loop playsinline preload="auto" aria-label="A date producer shows how Wasla works: a short video"></video>
+      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=9" autoplay muted loop playsinline preload="auto" aria-label="A date producer shows how Wasla works: a short video"></video>
     </div>
     <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
   </div>
@@ -600,7 +600,7 @@
       <!-- send the shop to the station through its USB cable (no station number, no pairing code) -->
       <div class="box" id="stationSyncBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
         <h2>📟 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></h2>
-        <p class="muted lx" data-en="Copies your shop data (details, photos, videos and products) onto the station's memory card through its USB cable. Your shop data then stays on the station, even after it is switched off. It only changes when you press Send data to station again: the new shop data replaces the old one. After that the station connects to Wi-Fi for the AI." data-ar="ينسخ بيانات متجرك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. ثم تبقى بيانات متجرك على الجهاز حتى بعد إطفائه، ولا تتغير إلا عندما تضغط «إرسال البيانات إلى الجهاز» مرة أخرى، فتحل البيانات الجديدة محل القديمة. بعدها يتصل الجهاز بالواي فاي من أجل المساعد."></p>
+        <p class="muted lx" data-en="Copies your product data (details, photos, videos and products) onto the station's memory card through its USB cable. Your product data then stays on the station, even after it is switched off. It only changes when you press Send data to station again: the new product data replaces the old one. After that the station connects to Wi-Fi for the AI." data-ar="ينسخ بيانات منتجاتك (التفاصيل والصور والفيديوهات والمنتجات) إلى بطاقة ذاكرة الجهاز عبر كابل USB. ثم تبقى بيانات منتجاتك على الجهاز حتى بعد إطفائه، ولا تتغير إلا عندما تضغط «إرسال البيانات إلى الجهاز» مرة أخرى، فتحل البيانات الجديدة محل القديمة. بعدها يتصل الجهاز بالواي فاي من أجل المساعد."></p>
         <ol class="stSteps">
           <li class="lx" data-en="Plug the station's USB cable into this phone or laptop (a phone needs a USB-C OTG adapter)." data-ar="صِل كابل USB الخاص بالجهاز بهذا الهاتف أو الحاسوب (الهاتف يحتاج محوّل USB-C OTG)."></li>
           <li class="lx" data-en="Press “Send data to station”. The window lists ONLY the station's USB cable (no other ports of the computer): choose it and press Connect." data-ar="اضغط «إرسال البيانات إلى الجهاز». تعرض النافذة كابل USB الخاص بالجهاز فقط (بدون منافذ الحاسوب الأخرى): اختره واضغط اتصال."></li>
@@ -712,10 +712,10 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Can't be at the festival? Your station can.", heroText:"Imagine you made lots of products at home to sell at a festival. Then, just before it starts, something important comes up: you can't go, or you have no one to sell your products and pitch them to investors.", heroText2:"Wasla solves this. Create a Wasla profile, then send your shop data to the station from your laptop. The station shows your products and answers investors' questions about any of them for you. On their phone, the AI even answers in their own language. Put our NFC tags on your products, and people you have never met can find you with one tap.",
-   step1:"① Create your Wasla profile", step2:"② Send your shop data", step3:"③ The station answers investors",
+   heroTitle:"Can't be at the festival? Your station can.", heroText:"Made lots of products for a festival, but you can\'t go, or have no one to help you sell there?", heroText2:"Wasla solves this. Create a Wasla profile and send your product data to the station from your laptop. The station shows your products and answers investors for you. NFC tags on your products let new buyers find you with one tap.",
+   step1:"① Create your Wasla profile", step2:"② Send your product data", step3:"③ The station answers investors",
    ab1t:"1. Make your producer page", ab1:"Sign up, then add your farm or workshop, your story, your place on the map and your products with photos, videos and a short description.",
-   ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. Your whole shop data is copied onto the station in a few minutes.",
+   ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. All your product data is copied onto the station in a few minutes.",
    ab3t:"3. Let Wasla sell", ab3:"At the festival, visitors and investors browse your products and ask the AI. Interested buyers contact you by WhatsApp or email, even while you are busy.",
    footer:"Wasla · Built for small sellers at every event",
    vLoginTitle:"See what you saved", vLoginHelp:"Enter your wristband code. The first time, choose a 6-digit PIN and keep it private.",
@@ -769,10 +769,10 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"لا تستطيع حضور المهرجان؟ جهازك يحضر عنك.", heroText:"تخيّل أنك صنعت في البيت منتجات كثيرة لتبيعها في مهرجان. وقبل بدايته بقليل يطرأ أمر مهم: لا تستطيع الذهاب، أو لا يوجد من يساعدك في البيع وعرض منتجاتك على المستثمرين.", heroText2:"Wasla يحل هذه المشكلة. أنشئ ملفاً في Wasla، ثم أرسل بيانات متجرك إلى الجهاز من حاسوبك. يعرض الجهاز منتجاتك ويجيب عن أسئلة المستثمرين عن أي منتج نيابةً عنك، وعلى هواتفهم يجيب الذكاء الاصطناعي بلغتهم. وضع ملصقات NFC على منتجاتك، فيجدك أشخاص لم تلتقِ بهم من قبل بلمسة واحدة.",
-   step1:"① أنشئ ملفك في Wasla", step2:"② أرسل بيانات متجرك", step3:"③ الجهاز يجيب المستثمرين",
+   heroTitle:"لا تستطيع حضور المهرجان؟ جهازك يحضر عنك.", heroText:"صنعت منتجات كثيرة للمهرجان، لكنك لا تستطيع الذهاب، أو لا يوجد من يساعدك في البيع هناك؟", heroText2:"Wasla يحل هذه المشكلة. أنشئ ملفاً في Wasla وأرسل بيانات منتجاتك إلى الجهاز من حاسوبك. يعرض الجهاز منتجاتك ويجيب المستثمرين نيابةً عنك، وتتيح ملصقات NFC على منتجاتك للمشترين الجدد أن يجدوك بلمسة واحدة.",
+   step1:"① أنشئ ملفك في Wasla", step2:"② أرسل بيانات منتجاتك", step3:"③ الجهاز يجيب المستثمرين",
    ab1t:"1. أنشئ صفحتك كمنتج", ab1:"سجّل، ثم أضف مزرعتك أو ورشتك وقصتك وموقعك على الخريطة ومنتجاتك مع الصور والفيديوهات ووصف قصير.",
-   ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. يُنسخ متجرك كاملاً إلى الجهاز خلال دقائق.",
+   ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. تُنسخ بيانات منتجاتك كاملة إلى الجهاز خلال دقائق.",
    ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يتصفح الزوار والمستثمرون منتجاتك ويسألون الذكاء الاصطناعي، ويتواصل معك المهتمون عبر واتساب أو البريد حتى وأنت مشغول.",
    footer:"وصلة · صُمّم للبائعين الصغار في كل فعالية",
    vLoginTitle:"شاهد ما حفظته", vLoginHelp:"أدخل رمز سوارك. في المرة الأولى اختر رقمًا سريًا من 6 أرقام ولا تشاركه مع أحد.",
@@ -1333,7 +1333,7 @@ function dropMedia(ev, kind) { ev.preventDefault(); ev.currentTarget.classList.r
 function pickMedia(inp, kind) { const f = inp.files && inp.files[0]; inp.value = ""; if (f) useMedia(f, kind); }
 // ================= STATION COPIES OF VIDEOS =================
 // The ESP32 station can't play MP4. So the seller's browser turns each of their uploaded videos into an MJPEG
-// "station copy" (small JPG pictures, 10 a second, max 320 px, first 30 seconds) and uploads it. The station then
+// "station copy" (small JPG pictures, 6 a second, max 320 px, first 30 seconds) and uploads it. The station then
 // downloads it to its SD card. This runs by itself in the background whenever the seller's dashboard is open.
 let SV_BUSY = false; const SV_FAILED = new Set();
 const vidKeyOf = u => { const m = String(u || "").match(/\/vid\/[A-Za-z0-9_-]+\/([A-Za-z0-9_-]+)\.(mp4|mov|webm)$/); return m ? m[1] : ""; };
@@ -1345,6 +1345,7 @@ function svStatus(text) {
     document.body.appendChild(el); }
   el.textContent = text;
 }
+const SV_VERSION = 2;    // v2: 6 pictures a second, waits for each picture to be ready, never stores a black picture
 async function mjpegFromVideo(url, onPct) {
   const v = document.createElement("video");
   v.crossOrigin = "anonymous"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
@@ -1352,12 +1353,23 @@ async function mjpegFromVideo(url, onPct) {
   const dur = Math.min(v.duration || 0, 30), vw = v.videoWidth, vh = v.videoHeight;
   if (!(dur > 0) || !vw || !vh) throw new Error("size");
   const s = Math.min(320 / vw, 320 / vh, 1), W = Math.max(2, Math.round(vw * s / 2) * 2), H = Math.max(2, Math.round(vh * s / 2) * 2);
-  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-  const FPS = 10, n = Math.max(1, Math.floor(dur * FPS)), parts = [];
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true });
+  const tiny = document.createElement("canvas"); tiny.width = tiny.height = 8; const tg = tiny.getContext("2d", { willReadFrequently: true });
+  const isBlack = () => { tg.drawImage(c, 0, 0, 8, 8); const d = tg.getImageData(0, 0, 8, 8).data; let sum = 0; for (let k = 0; k < d.length; k += 4) sum += d[k] + d[k + 1] + d[k + 2]; return sum / 192 < 8; };
+  const frameReady = () => new Promise(r => {          // wait until the browser has really painted the new picture
+    const done = () => requestAnimationFrame(() => requestAnimationFrame(r));
+    if (v.requestVideoFrameCallback) { let fired = false; v.requestVideoFrameCallback(() => { fired = true; done(); }); setTimeout(() => { if (!fired) done(); }, 150); }
+    else setTimeout(done, 60);
+  });
+  const FPS = 6, n = Math.max(1, Math.floor(dur * FPS)), parts = [];
+  let blackRun = 0;
   for (let i = 0; i < n; i++) {
     await new Promise((res, rej) => { const tm = setTimeout(() => rej(new Error("seek")), 8000); v.onseeked = () => { clearTimeout(tm); res(); }; v.currentTime = Math.min(i / FPS, Math.max(0, v.duration - 0.05)); });
+    await frameReady();
     g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.drawImage(v, 0, 0, W, H);
-    parts.push(await new Promise(r => c.toBlob(r, "image/jpeg", 0.72)));
+    if (isBlack()) { await new Promise(r => setTimeout(r, 150)); g.fillRect(0, 0, W, H); g.drawImage(v, 0, 0, W, H); }   // not painted yet: try once more
+    if (isBlack() && parts.length && blackRun < FPS) { parts.push(parts[parts.length - 1]); blackRun++; }                  // still black: repeat the last good picture
+    else { blackRun = 0; parts.push(await new Promise(r => c.toBlob(r, "image/jpeg", 0.72))); }
     if (onPct) onPct(Math.round((i + 1) / n * 100));
   }
   v.removeAttribute("src"); v.load();
@@ -1411,7 +1423,7 @@ async function makeStationCopies() {
   SV_BUSY = false;
   const have = sellerHome.stationVids || {};
   const own = [...Object.values(sellerHome.products || {}).map(x => x && x.video), ...((sellerHome.profile && sellerHome.profile.videos) || [])]
-    .filter(u => vidKeyOf(u) && !have[vidKeyOf(u)] && !SV_FAILED.has(u));
+    .filter(u => vidKeyOf(u) && !(have[vidKeyOf(u)] && ((sellerHome.stationVidsV || {})[vidKeyOf(u)] || 0) >= SV_VERSION) && !SV_FAILED.has(u));   // old copies (v1) are made again
   const todo = [...new Set(own)];
   if (!todo.length) { if (photos) { svStatus(tt("📺 Your photos are ready for the station ✓", "📺 الصور جاهزة للجهاز ✓")); setTimeout(() => svStatus(""), 5000); } return; }
   SV_BUSY = true;
@@ -1420,8 +1432,8 @@ async function makeStationCopies() {
     try {
       const blob = await mjpegFromVideo(src, pct => svStatus(tt(`📺 Preparing your video for the station${lbl}: ${pct}%`, `📺 تجهيز الفيديو للجهاز${lbl}: ${pct}%`)));
       const url = await uploadStationCopy(blob, pct => svStatus(tt(`📺 Sending it to the station${lbl}: ${pct}%`, `📺 إرسال الفيديو للجهاز${lbl}: ${pct}%`)));
-      await api("s.stationVid", { src, url }, tok());
-      (sellerHome.stationVids = sellerHome.stationVids || {})[vidKeyOf(src)] = url;
+      await api("s.stationVid", { src, url, v: SV_VERSION }, tok());
+      (sellerHome.stationVids = sellerHome.stationVids || {})[vidKeyOf(src)] = url; (sellerHome.stationVidsV = sellerHome.stationVidsV || {})[vidKeyOf(src)] = SV_VERSION;
     } catch (e) { SV_FAILED.add(src); console.log("station copy failed", src, e); }
   }
   svStatus(SV_FAILED.size ? tt("📺 Some videos could not be prepared for the station (this browser can't read them). Try opening Wasla in Safari or Chrome.", "📺 تعذّر تجهيز بعض الفيديوهات للجهاز. جرّب فتح وصلة في Safari أو Chrome.") : tt("📺 Your videos are ready for the station ✓", "📺 الفيديوهات جاهزة للجهاز ✓"));
