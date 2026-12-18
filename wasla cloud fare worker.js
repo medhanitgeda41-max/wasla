@@ -455,7 +455,7 @@ A["ai"] = async (env, b, req) => {
     (lang === "ar" ? "The seller's app is set to Arabic." : "The seller's app is set to English.");
   const messages = [{ role: "system", content: system + "\n\nFACTS about this seller (UAE time):\n" + facts }, ...history, { role: "user", content: question }];
   // try the chosen model first, then smaller backup models (Groq sometimes retires or limits a model)
-  const models = [...new Set([env.MODEL, "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b"].filter(Boolean))];
+  const models = [...new Set([env.MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.6-27b"].filter(Boolean))];
   let lastErr = "ai";
   for (const model of models) {
     let r;
@@ -597,22 +597,23 @@ A["ai.say"] = async (env, b, req) => {
 // The AI agent then works in steps; after every step it STOPS and waits for the investor (human in the loop):
 //   1 plan  -> 2 read the sellers (photos, details, website, stall numbers) -> 3 market demand and gaps
 //   -> 4 match with the investor and cooperation ideas -> 5 draft intro messages (the investor edits and sends them).
-const VISION_MODELS = ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"];
-const TEXT_MODELS = env => [...new Set([env.MODEL, "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"].filter(Boolean))];
+const VISION_MODELS = ["qwen/qwen3.8-27b", "qwen/qwen3.6-27b"];    // Groq models that read photos (Llama 4 was shut down in 2026). Max 3 photos per question
+const TEXT_MODELS = env => [...new Set([env.MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.6-27b"].filter(Boolean))];
 async function groqJson(env, system, user, images = []) {
   if (!env.GROQ_API_KEY) throw new ApiError(500, "setup");
   const content = images.length ? [{ type: "text", text: user }, ...images.map(u => ({ type: "image_url", image_url: { url: u } }))] : user;
   const models = images.length ? VISION_MODELS : TEXT_MODELS(env);
   let lastErr = "ai";
-  for (const model of models) {
+  for (const model of models) for (const jsonMode of [true, false]) {
     let r;
     try { r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST",
       headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, temperature: 0.3, max_tokens: 1800, response_format: { type: "json_object" },
+      body: JSON.stringify({ model, temperature: 0.3, max_tokens: 2500, ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
         messages: [{ role: "system", content: system + "\nAnswer ONLY with one JSON object." }, { role: "user", content }] }) }); }
-    catch { lastErr = "ai_net"; continue; }
+    catch { lastErr = "ai_net"; break; }
     if (r.status === 401 || r.status === 403) throw new ApiError(502, "ai_key");
-    if (!r.ok) { console.log("groq", model, r.status, (await r.text()).slice(0, 200)); lastErr = r.status === 429 ? "ai_busy" : "ai"; continue; }
+    if (r.status === 400 && jsonMode) { console.log("groq", model, 400, (await r.text()).slice(0, 200)); continue; }   // try once more without JSON mode
+    if (!r.ok) { console.log("groq", model, r.status, (await r.text()).slice(0, 200)); lastErr = r.status === 429 ? "ai_busy" : "ai"; break; }   // next model
     const txt = ((await r.json())?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "");
     try { return JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)); } catch { lastErr = "ai"; }
   }
@@ -623,17 +624,19 @@ async function groqJson(env, system, user, images = []) {
 A["s.productFromPhoto"] = async (env, b, req) => {
   const sid = await who(env, req, "s");
   await voiceQuota(env, sid, "photoDraft", 150);
-  const img = await photoOf(env, str(b.photo, 300));
-  if (!img) throw bad("photo");
+  // ONE product, up to 3 photos of it (front, back, label): the AI reads them together
+  const list = [...new Set((Array.isArray(b.photos) ? b.photos : [b.photo]).map(u => str(u, 300)).filter(Boolean))].slice(0, 3);
+  const imgs = (await Promise.all(list.map(u => photoOf(env, u)))).filter(Boolean);
+  if (!imgs.length) throw bad("photo");
   const lang = "Write nameEn/descEn/info in English and nameAr/descAr in Arabic.";
-  const sys = `You help a small local producer in the UAE add a product to their shop page from ONE photo of the product.
-Look carefully at the photo (the product, its package and any text printed on it). ${lang}
+  const sys = `You help a small local producer in the UAE add a product to their shop page from photos of ONE product (maybe the front, the back and the label).
+Look carefully at every photo (the product, its package and any text printed on it, like ingredients or nutrition facts). ${lang}
 Return {"type":"product or service","nameEn":"short product name","nameAr":"","descEn":"1-2 short, friendly sentences: what it is and what it is good for","descAr":"",
 "price":"a typical UAE retail price in AED for the pack size you see, NUMBER ONLY (for example 45)","size":"the pack size if you can see or guess it (for example 500 g, 1 kg, 250 ml), else empty",
 "info":"for food or drink: 'Estimated per 100 g: about X kcal, X g protein, X g carbs, X g sugar, X g fat.' then typical ingredients and possible allergens; for other products: material, how to use, care. Always start estimated numbers with the word Estimated.",
 "confidence":"high, medium or low"}
-RULES: describe only what the photo shows. Copy brand names, weights and ingredients ONLY if they are printed on the package. Never claim organic, halal, awards, certificates, place of origin or health cures unless printed on the package. If you are not sure what it is, give your best guess and set confidence to low.`;
-  const r = await groqJson(env, sys, "Here is the product photo. Fill in the product details.", [img]);
+RULES: describe only what the photos show. If a label shows nutrition facts, copy those numbers (do not write Estimated for them). Copy brand names, weights and ingredients ONLY if they are printed on the package. Never claim organic, halal, awards, certificates, place of origin or health cures unless printed on the package. If you are not sure what it is, give your best guess and set confidence to low.`;
+  const r = await groqJson(env, sys, imgs.length > 1 ? `Here are ${imgs.length} photos of the same product. Fill in the product details.` : "Here is the product photo. Fill in the product details.", imgs);
   if (!r) throw new ApiError(502, "ai");
   const t = (v, n) => str(String(v || "").replace(/\s+/g, " ").trim(), n);
   return { draft: { type: r.type === "service" ? "service" : "product", nameEn: t(r.nameEn, 80), nameAr: t(r.nameAr, 80), descEn: t(r.descEn, 400), descAr: t(r.descAr, 400),
@@ -935,7 +938,7 @@ The products listed in SELLER FACTS are the products the seller has in stock now
 ${screen ? "Answer in English (the station screen shows English letters only), even if the question is in another language" : `Answer in the SAME language the question is written in (any language: Arabic, English, Chinese, Russian, French, Hindi...). If you cannot tell, answer in ${lang}`}, in ${screen ? "1-2 short sentences, at most 220 characters, plain text only (no emoji, no lists, no markdown)" : "1-3 short sentences"}. Be brief and direct.
 SELLER FACTS: ${JSON.stringify(facts)}`;
   const messages = [{ role: "system", content: system }, ...hist, { role: "user", content: q }];
-  for (const model of [env.MODEL || "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]) {
+  for (const model of [...new Set([env.MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b"].filter(Boolean))]) {
     try {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ model, temperature: 0.2, max_tokens: 300, messages }) });
@@ -1437,7 +1440,7 @@ ANSWER RULES (very important): every fact about this producer or their products 
 ${focus ? `The visitor is looking at "${focus.name}" (key ${focus.key}): "it" or "this" means that product.` : ""}
 SELLER FACTS: ${JSON.stringify(facts)}`;
   let out = null;
-  for (const model of [env.MODEL || "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]) {
+  for (const model of [...new Set([env.MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b"].filter(Boolean))]) {
     try {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ model, temperature: 0, max_tokens: 300, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: said }] }) });
