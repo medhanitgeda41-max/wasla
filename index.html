@@ -780,6 +780,19 @@
   .roiOut { margin-top:12px; } .provList { margin:8px 0 0; padding-inline-start:18px; font-size:13.5px; line-height:1.6; }
   @media (max-width:520px) { .ctRow { grid-template-columns:1fr; } }
 </style>
+<style id="simplecss">
+  .quickRow { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 16px; } .quickRow .ghost { margin:0; padding:9px 14px; font-size:14px; }
+  .lsGet .lsCard p { font-size:15.5px; line-height:1.55; }
+</style>
+<style id="pbcss">
+  .pbCard { background:#fff; border-radius:16px; box-shadow:0 2px 14px rgba(20,40,30,.08); padding:20px 22px; display:flex; flex-direction:column; gap:10px; }
+  .pbTop { display:flex; align-items:center; gap:10px; } .pbTop h3 { margin:0; font-size:21px; }
+  .pbNum { width:30px; height:30px; border-radius:50%; background:#123c2e; color:#fff; display:grid; place-items:center; font-weight:700; flex:none; }
+  .pbProb, .pbSol { border-radius:12px; padding:12px 14px; } .pbProb p, .pbSol p { margin:4px 0 0; font-size:16px; line-height:1.5; color:#1d2b24; }
+  .pbProb { background:#fdecea; border-inline-start:5px solid #c0392b; } .pbProb b { color:#a12b20; }
+  .pbSol { background:#e6f4ec; border-inline-start:5px solid #1e7a4f; } .pbSol b { color:#16633f; }
+  .pbArrow { text-align:center; font-size:22px; color:#9aa79f; line-height:1; margin:-4px 0; }
+</style>
 </head>
 <body>
 
@@ -790,10 +803,7 @@
     <nav class="lnavLinks" aria-label="Main">
       <a href="#problem"><span class="lx" data-en="Problem" data-ar="المشكلة"></span></a>
       <a href="#how"><span class="lx" data-en="How it works" data-ar="كيف تعمل"></span></a>
-      <a href="#kiosk"><span class="lx" data-en="Kiosk" data-ar="الجهاز"></span></a>
-      <a href="#nfc"><span class="lx" data-en="NFC tags" data-ar="ملصقات NFC"></span></a>
-      <a href="#analytics"><span class="lx" data-en="Analytics" data-ar="التحليلات"></span></a>
-      <a href="#dhafra"><span class="lx" data-en="Al Dhafra" data-ar="الظفرة"></span></a>
+      <a href="#features"><span class="lx" data-en="What you get" data-ar="ما تحصل عليه"></span></a>
     </nav>
     <div class="lnavRight">
       <button class="pill" id="langBtn" onclick="toggleLang()">العربية</button>
@@ -837,123 +847,46 @@
       <section class="lsec lsProblem" id="problem">
         <div class="lsHead">
           <div class="lx lsEye" data-en="The problem" data-ar="المشكلة"></div>
-          <h2 class="lx" data-en="Busy family stalls lose customers twice" data-ar="الأكشاك العائلية المزدحمة تخسر الزبائن مرتين"></h2>
-          <p class="lx lsLead" data-en="Each question is simple. Answering all of them while serving a sale is not." data-ar="كل سؤال بسيط، لكن الإجابة عنها جميعاً أثناء البيع ليست كذلك."></p>
+          <h2 class="lx" data-en="Family sellers lose customers at festivals" data-ar="البائعون العائليون يخسرون الزبائن في المهرجانات"></h2>
+          <p class="lx lsLead" data-en="It happens in two moments. Wasla fixes both." data-ar="يحدث ذلك في لحظتين، ووصلة تحل الاثنتين."></p>
         </div>
         <div class="lsTwo">
-          <div class="lsCard lsWarn"><div class="lsNum">1</div><h3 class="lx" data-en="At the stall" data-ar="عند الكشك"></h3>
-            <p class="lx" data-en="One family member explains products while another packs orders. One visitor wants a gift under AED 50, another asks about delivery to Abu Dhabi, a third cannot read a label. Visitors who wait too long leave." data-ar="فرد من العائلة يشرح المنتجات وآخر يجهّز الطلبات. زائر يريد هدية بأقل من 50 درهماً، وآخر يسأل عن التوصيل إلى أبوظبي، وثالث لا يفهم الملصق. ومن ينتظر طويلاً يغادر."></p></div>
-          <div class="lsCard lsWarn"><div class="lsNum">2</div><h3 class="lx" data-en="After the festival" data-ar="بعد المهرجان"></h3>
-            <p class="lx" data-en="A guest tastes the dates at home and asks where they came from. Nobody remembers the business name, and business cards are lost. The product sold itself, but the buyer has no way back to the maker." data-ar="يتذوق ضيف التمر في المنزل ويسأل من أين جاء. لا أحد يتذكر اسم النشاط، وتضيع بطاقات العمل. المنتج باع نفسه، لكن المشتري لا يجد طريقاً إلى صانعه."></p></div>
+          <div class="pbCard">
+            <div class="pbTop"><span class="pbNum">1</span><h3><span class="lx" data-en="At the stall" data-ar="عند الكشك"></span></h3></div>
+            <div class="pbProb"><b><span class="lx" data-en="Problem" data-ar="المشكلة"></span></b><p><span class="lx" data-en="Too many visitors ask questions at the same time. The family is busy selling, so people wait, give up and walk away." data-ar="زوار كثيرون يسألون في نفس الوقت، والعائلة مشغولة بالبيع، فينتظر الناس ثم يملّون ويرحلون."></span></p></div>
+            <div class="pbArrow" aria-hidden="true">↓</div>
+            <div class="pbSol"><b>📟 <span class="lx" data-en="Wasla solves it" data-ar="وصلة تحلّها"></span></b><p><span class="lx" data-en="The Wasla kiosk on your counter answers visitors’ questions for you, by touch or voice, in Arabic, English or Hindi." data-ar="جهاز وصلة على طاولتك يجيب عن أسئلة الزوار بدلاً منك، باللمس أو بالصوت، بالعربية أو الإنجليزية أو الهندية."></span></p></div>
+          </div>
+          <div class="pbCard">
+            <div class="pbTop"><span class="pbNum">2</span><h3><span class="lx" data-en="After the festival" data-ar="بعد المهرجان"></span></h3></div>
+            <div class="pbProb"><b><span class="lx" data-en="Problem" data-ar="المشكلة"></span></b><p><span class="lx" data-en="People who liked your product go home and forget who made it. They cannot find you to buy again." data-ar="من أعجبه منتجك يعود إلى بيته وينسى من صنعه، ولا يستطيع أن يجدك ليشتري مرة أخرى."></span></p></div>
+            <div class="pbArrow" aria-hidden="true">↓</div>
+            <div class="pbSol"><b>🏷️ <span class="lx" data-en="Wasla solves it" data-ar="وصلة تحلّها"></span></b><p><span class="lx" data-en="An NFC sticker on each product opens your page with one phone tap, so they can find you and order again." data-ar="ملصق NFC على كل منتج يفتح صفحتك بلمسة من الهاتف، فيجدونك ويطلبون مرة أخرى."></span></p></div>
+          </div>
         </div>
       </section>
       <section class="lsec lsHow" id="how">
         <div class="lsHead">
           <div class="lx lsEye" data-en="How Wasla works" data-ar="كيف تعمل وصلة"></div>
-          <h2 class="lx" data-en="One catalogue, from your phone to the stall and back to you" data-ar="كتالوج واحد، من هاتفك إلى الكشك ثم إليك"></h2>
-          <p class="lx lsLead" data-en="Set it up once at home. Wasla does the explaining at the festival and brings buyers back afterwards." data-ar="جهّزه مرة واحدة في المنزل، وتتولى وصلة الشرح في المهرجان وتعيد المشترين إليك بعده."></p>
+          <h2 class="lx" data-en="How it works, in 4 steps" data-ar="كيف تعمل، في 4 خطوات"></h2>
+          <p class="lx lsLead" data-en="Set it up once at home. Then Wasla helps you at the festival and after it." data-ar="جهّزها مرة واحدة في المنزل، ثم تساعدك وصلة في المهرجان وبعده."></p>
         </div>
         <ol class="lsSteps"><li><span class="lsStepN">1</span><h3 class="lx" data-en="Set up your products" data-ar="جهّز منتجاتك"></h3><p class="lx" data-en="Take photos of each product. The AI reads them and fills in the name, price, size and details for you to check." data-ar="صوّر كل منتج، ويقرأ الذكاء الاصطناعي الصور ويملأ الاسم والسعر والحجم والتفاصيل لتراجعها."></p></li><li><span class="lsStepN">2</span><h3 class="lx" data-en="Send them to the kiosk" data-ar="أرسلها إلى الجهاز"></h3><p class="lx" data-en="One button sends products, photos and videos to the kiosk over its own Wi-Fi, from any phone or laptop." data-ar="زر واحد يرسل المنتجات والصور والفيديوهات إلى الجهاز عبر شبكته الخاصة، من أي هاتف أو حاسوب."></p></li><li><span class="lsStepN">3</span><h3 class="lx" data-en="Visitors explore and ask" data-ar="الزوار يستكشفون ويسألون"></h3><p class="lx" data-en="At the stall, visitors browse, tap a product sample and ask by touch or voice, in Arabic or English." data-ar="في الكشك يتصفح الزوار ويلمسون عيّنة المنتج ويسألون باللمس أو بالصوت، بالعربية أو الإنجليزية."></p></li><li><span class="lsStepN">4</span><h3 class="lx" data-en="Buyers come back to you" data-ar="يعود المشترون إليك"></h3><p class="lx" data-en="An NFC tag on every product opens your page on any phone, so buyers can send you a ready enquiry weeks later." data-ar="ملصق NFC على كل منتج يفتح صفحتك على أي هاتف، فيرسل لك المشترون استفساراً جاهزاً بعد أسابيع."></p></li></ol>
       </section>
-      <section class="lsec lsFeat" id="kiosk">
-        <div class="lsFeatText">
-          <div class="lx lsEye" data-en="Physical kiosk" data-ar="الجهاز"></div>
-          <h2 class="lx" data-en="A countertop assistant that never gets tired" data-ar="مساعد على الطاولة لا يتعب أبداً"></h2>
-          <p class="lx lsLead" data-en="A working prototype built on an ESP32 board, with a custom enclosure, touch screen and tag reader." data-ar="نموذج أولي يعمل مبني على لوحة ESP32، بهيكل مخصص وشاشة لمس وقارئ ملصقات."></p>
-          <ul class="lsList"><li><span class="lx" data-en="Shows every product with photos, prices and videos" data-ar="يعرض كل منتج بالصور والأسعار والفيديوهات"></span></li><li><span class="lx" data-en="Opens a product the moment its sample is placed on the reader" data-ar="يفتح المنتج فور وضع عيّنته على القارئ"></span></li><li><span class="lx" data-en="Keeps your catalogue on its memory card, so products stay visible without internet" data-ar="يحفظ كتالوجك على بطاقة الذاكرة، فتبقى المنتجات ظاهرة دون إنترنت"></span></li><li><span class="lx" data-en="Updated from your phone in a minute, no cables" data-ar="يُحدَّث من هاتفك خلال دقيقة، دون كابلات"></span></li></ul>
-        </div>
-        <div class="lsFeatVis"><div class="lsSpec" id="kioskVisual">
-            <div class="lsProto" id="protoPhotos"></div>
-            <dl>
-              <div><dt><span class="lx" data-en="Screen" data-ar="الشاشة"></span></dt><dd><span class="lx" data-en="3.5-inch colour touch screen" data-ar="شاشة لمس ملوّنة 3.5 بوصة"></span></dd></div>
-              <div><dt><span class="lx" data-en="Product tags" data-ar="ملصقات المنتجات"></span></dt><dd><span class="lx" data-en="Built-in NFC / RFID reader" data-ar="قارئ NFC / RFID مدمج"></span></dd></div>
-              <div><dt><span class="lx" data-en="Storage" data-ar="التخزين"></span></dt><dd><span class="lx" data-en="Memory card with your catalogue, photos and videos" data-ar="بطاقة ذاكرة بكتالوجك وصورك وفيديوهاتك"></span></dd></div>
-              <div><dt><span class="lx" data-en="Voice" data-ar="الصوت"></span></dt><dd><span class="lx" data-en="Push-to-talk microphone (being added)" data-ar="ميكروفون بزر التحدث (قيد الإضافة)"></span></dd></div>
-              <div><dt><span class="lx" data-en="Connection" data-ar="الاتصال"></span></dt><dd><span class="lx" data-en="Joins your phone hotspot; browsing works offline" data-ar="يتصل بنقطة اتصال هاتفك؛ والتصفح يعمل دون إنترنت"></span></dd></div>
-            </dl>
-          </div></div>
-      </section>
-      <section class="lsec lsFeat flip" id="voice">
-        <div class="lsFeatText">
-          <div class="lx lsEye" data-en="Multilingual voice input" data-ar="إدخال صوتي متعدد اللغات"></div>
-          <h2 class="lx" data-en="Visitors ask in the language they think in" data-ar="يسأل الزوار باللغة التي يفكرون بها"></h2>
-          <p class="lx lsLead" data-en="Press the button, speak, and the kiosk answers on screen in seconds." data-ar="اضغط الزر وتحدّث، فيجيب الجهاز على الشاشة خلال ثوانٍ."></p>
-          <ul class="lsList"><li><span class="lx" data-en="English, Arabic and Hindi speech recognition" data-ar="تعرّف على الكلام بالإنجليزية والعربية والهندية"></span></li><li><span class="lx" data-en="Push-to-talk, so it never listens by accident" data-ar="زر للتحدث، فلا يستمع دون قصد"></span></li><li><span class="lx" data-en="Shows the question it heard, so mistakes are easy to spot" data-ar="يعرض السؤال الذي سمعه، فيسهل اكتشاف الأخطاء"></span></li><li><span class="lx" data-en="Answers only from details the family approved; anything missing is referred to you" data-ar="يجيب فقط من تفاصيل وافقت عليها العائلة، وما ينقص يُحال إليك"></span></li></ul>
-        </div>
-        <div class="lsFeatVis"><div class="lsChat" aria-label="Example conversation">
-            <div class="lx lsTagEx" data-en="Example" data-ar="مثال"></div>
-            <div class="lsBub me" dir="rtl" lang="ar">شو عندكم هدية بخمسين درهم أو أقل؟</div>
-            <div class="lsBub"><span class="lx" data-en="Two options under AED 50: Small date box, AED 35 · Mixed gift box, AED 48. Would you like one variety or a selection?" data-ar="خياران بأقل من 50 درهماً: علبة تمر صغيرة بـ 35 درهماً · علبة هدايا مشكّلة بـ 48 درهماً. هل تفضّل نوعاً واحداً أم تشكيلة؟"></span></div>
-            <div class="lsHeard">🎙️ <span class="lx" data-en="Heard: “gift for 50 dirhams or less”" data-ar="سُمع: «هدية بخمسين درهم أو أقل»"></span></div>
-          </div></div>
-      </section>
-      <section class="lsec lsFeat" id="onboarding">
-        <div class="lsFeatText">
-          <div class="lx lsEye" data-en="AI product onboarding" data-ar="إضافة المنتجات بالذكاء الاصطناعي"></div>
-          <h2 class="lx" data-en="A full product page from three photos" data-ar="صفحة منتج كاملة من ثلاث صور"></h2>
-          <p class="lx lsLead" data-en="No long forms. The AI does the typing; the family keeps control." data-ar="دون نماذج طويلة. الذكاء الاصطناعي يكتب، والعائلة تبقى صاحبة القرار."></p>
-          <ul class="lsList"><li><span class="lx" data-en="Copies brand, weight and ingredients only when printed on the package" data-ar="ينسخ العلامة والوزن والمكونات فقط إن كانت مطبوعة على العبوة"></span></li><li><span class="lx" data-en="Marks guessed nutrition as estimated" data-ar="يضع علامة «تقديري» على القيم الغذائية المقدّرة"></span></li><li><span class="lx" data-en="Never claims organic, halal or health benefits unless printed" data-ar="لا يدّعي أنه عضوي أو حلال أو صحي ما لم يكن مطبوعاً"></span></li></ul>
-        </div>
-        <div class="lsFeatVis"><div class="lsFlow">
-            <div class="lsFlowStep"><b>1</b><span class="lx" data-en="Take up to 3 photos" data-ar="التقط حتى 3 صور"></span><small><span class="lx" data-en="front, back, label" data-ar="الأمام، الخلف، الملصق"></span></small></div>
-            <div class="lsFlowStep"><b>2</b><span class="lx" data-en="AI reads the label" data-ar="الذكاء الاصطناعي يقرأ الملصق"></span><small><span class="lx" data-en="name, price, size, nutrition" data-ar="الاسم، السعر، الحجم، القيمة الغذائية"></span></small></div>
-            <div class="lsFlowStep"><b>3</b><span class="lx" data-en="You check and save" data-ar="تراجع وتحفظ"></span><small><span class="lx" data-en="every field stays editable" data-ar="كل الحقول قابلة للتعديل"></span></small></div>
-          </div></div>
-      </section>
-      <section class="lsec lsFeat flip" id="nfc">
-        <div class="lsFeatText">
-          <div class="lx lsEye" data-en="NFC product discovery" data-ar="اكتشاف المنتجات عبر NFC"></div>
-          <h2 class="lx" data-en="Every product carries a way back to its maker" data-ar="كل منتج يحمل طريقاً إلى صانعه"></h2>
-          <p class="lx lsLead" data-en="A small sticker on the box opens the producer’s page on any phone. No app to install." data-ar="ملصق صغير على العلبة يفتح صفحة المنتِج على أي هاتف، دون تطبيق."></p>
-          <ul class="lsList"><li><span class="lx" data-en="Tap at home, weeks after the festival, to reorder" data-ar="المس في المنزل بعد أسابيع من المهرجان لتطلب مجدداً"></span></li><li><span class="lx" data-en="The same sticker opens the product on the kiosk at the stall" data-ar="الملصق نفسه يفتح المنتج على الجهاز في الكشك"></span></li><li><span class="lx" data-en="Change prices and ordering details online, without reprinting packaging" data-ar="غيّر الأسعار وتفاصيل الطلب عبر الإنترنت دون إعادة طباعة العبوات"></span></li><li><span class="lx" data-en="Written from your phone with one button" data-ar="يُكتب من هاتفك بزر واحد"></span></li></ul>
-        </div>
-        <div class="lsFeatVis"><div class="lsPhone">
-            <div class="lsPhoneTop"></div>
-            <div class="lsPhoneBody">
-              <div class="lx lsTagEx" data-en="Example product page" data-ar="مثال صفحة منتج"></div>
-              <b><span class="lx" data-en="Khalas dates, 1 kg" data-ar="تمر خلاص، 1 كغ"></span></b>
-              <span class="lsPrice">AED 45</span>
-              <p class="lx" data-en="Grown in Liwa by the family. Ask a question or order directly." data-ar="من مزرعة العائلة في ليوا. اسأل أو اطلب مباشرة."></p>
-              <span class="lsBtnMock"><span class="lx" data-en="Contact the producer" data-ar="تواصل مع المنتِج"></span></span>
-            </div>
-          </div></div>
-      </section>
-      <section class="lsec lsEngage" id="engage">
+      <section class="lsec lsGet" id="features">
         <div class="lsHead">
-          <div class="lx lsEye" data-en="Customer engagement" data-ar="التواصل مع الزبائن"></div>
-          <h2 class="lx" data-en="Enquiries that already say what the buyer wants" data-ar="استفسارات تقول ما يريده المشتري"></h2>
-          <p class="lx lsLead" data-en="A generic “hello” takes several messages to become an order. Wasla asks for the details first." data-ar="«مرحباً» العامة تحتاج رسائل كثيرة لتصبح طلباً، لذلك تسأل وصلة عن التفاصيل أولاً."></p>
+          <div class="lx lsEye" data-en="What you get" data-ar="ما تحصل عليه"></div>
+          <h2 class="lx" data-en="Three simple parts" data-ar="ثلاثة أجزاء بسيطة"></h2>
         </div>
-        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true">💬</div><h3 class="lx" data-en="Contact the producer" data-ar="تواصل مع المنتِج"></h3><p class="lx" data-en="Buyers send a WhatsApp message or email from the kiosk or the product page, even while you are busy." data-ar="يرسل المشترون رسالة واتساب أو بريداً من الجهاز أو صفحة المنتج، حتى وأنت مشغول."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">📋</div><h3 class="lx" data-en="Ready enquiries" data-ar="استفسارات جاهزة"></h3><p class="lx" data-en="The message names the product, so you can reply with a price instead of questions." data-ar="تذكر الرسالة المنتج، فترد بسعر بدلاً من أسئلة."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">📇</div><h3 class="lx" data-en="Every contact kept" data-ar="كل جهة اتصال محفوظة"></h3><p class="lx" data-en="Enquiries are saved in your dashboard, ready for follow-up after the festival." data-ar="تُحفظ الاستفسارات في لوحتك، جاهزة للمتابعة بعد المهرجان."></p></div></div>
-      </section>
-      <section class="lsec lsFeat" id="analytics">
-        <div class="lsFeatText">
-          <div class="lx lsEye" data-en="Business analytics" data-ar="تحليلات الأعمال"></div>
-          <h2 class="lx" data-en="Know what buyers want, not just what they bought" data-ar="اعرف ما يريده المشترون، لا ما اشتروه فقط"></h2>
-          <p class="lx lsLead" data-en="Your dashboard turns every tap and question into simple numbers." data-ar="تحوّل لوحتك كل لمسة وسؤال إلى أرقام بسيطة."></p>
-          <ul class="lsList"><li><span class="lx" data-en="Product page visits from NFC tags and QR links" data-ar="زيارات صفحات المنتجات من ملصقات NFC وروابط QR"></span></li><li><span class="lx" data-en="Product tags tapped on the kiosk" data-ar="لمسات ملصقات المنتجات على الجهاز"></span></li><li><span class="lx" data-en="Every question buyers asked, with an AI summary of the main topics" data-ar="كل سؤال طرحه المشترون، مع ملخص ذكي لأهم المواضيع"></span></li><li><span class="lx" data-en="An AI coach with market ideas and a pitch for your products" data-ar="مدرب ذكي بأفكار للسوق وعرض لمنتجاتك"></span></li></ul>
+        <div class="lsGrid3">
+          <div class="lsCard"><div class="lsIco" aria-hidden="true">📟</div><h3><span class="lx" data-en="The kiosk" data-ar="الجهاز"></span></h3>
+            <p><span class="lx" data-en="A small touch screen on your counter. Visitors see your products and ask questions by touch or voice, in English, Arabic or Hindi. Works offline." data-ar="شاشة لمس صغيرة على طاولتك. يرى الزوار منتجاتك ويسألون باللمس أو بالصوت بالعربية أو الإنجليزية أو الهندية. تعمل دون إنترنت."></span></p></div>
+          <div class="lsCard"><div class="lsIco" aria-hidden="true">🏷️</div><h3><span class="lx" data-en="NFC stickers" data-ar="ملصقات NFC"></span></h3>
+            <p><span class="lx" data-en="A sticker on each product. One tap with a phone opens your product page, even weeks after the festival. No app needed." data-ar="ملصق على كل منتج. لمسة بالهاتف تفتح صفحة منتجك، حتى بعد أسابيع من المهرجان. دون تطبيق."></span></p></div>
+          <div class="lsCard"><div class="lsIco" aria-hidden="true">📊</div><h3><span class="lx" data-en="Your dashboard" data-ar="لوحتك"></span></h3>
+            <p><span class="lx" data-en="Add products from photos with AI, send them to the kiosk, see what visitors ask, and answer orders." data-ar="أضف المنتجات من الصور بالذكاء الاصطناعي، أرسلها إلى الجهاز، اعرف ماذا يسأل الزوار، وردّ على الطلبات."></span></p></div>
         </div>
-        <div class="lsFeatVis"><div class="lsChart" aria-label="Example chart">
-            <div class="lx lsTagEx" data-en="Example" data-ar="مثال"></div>
-            <b class="lx" data-en="Product page visits, 7 days" data-ar="زيارات صفحات المنتجات، 7 أيام"></b>
-            <div class="lsBars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:62%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:92%"></i></div>
-            <div class="lsQ"><span><span class="lx" data-en="Most asked" data-ar="الأكثر سؤالاً"></span></span><b class="lx" data-en="“Do you deliver to Abu Dhabi?”" data-ar="«هل توصلون إلى أبوظبي؟»"></b></div>
-          </div></div>
-      </section>
-      <section class="lsec lsDhafra" id="dhafra">
-        <div class="lsHead">
-          <div class="lx lsEye" data-en="For Al Dhafra family businesses" data-ar="لأعمال الظفرة العائلية"></div>
-          <h2 class="lx" data-en="Built for families who grow, make and sell their own products" data-ar="صُمّمت للعائلات التي تزرع وتصنع وتبيع منتجاتها"></h2>
-          <p class="lx lsLead" data-en="Date farmers, honey producers, home kitchens and craft makers at heritage festivals." data-ar="مزارعو التمور ومنتجو العسل والمطابخ المنزلية والحرفيون في المهرجانات التراثية."></p>
-        </div>
-        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true">🤝</div><h3 class="lx" data-en="Serve more visitors" data-ar="اخدم زواراً أكثر"></h3><p class="lx" data-en="The kiosk answers routine questions while the family serves and sells." data-ar="يجيب الجهاز عن الأسئلة المتكررة بينما تخدم العائلة وتبيع."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🗣️</div><h3 class="lx" data-en="Arabic first" data-ar="العربية أولاً"></h3><p class="lx" data-en="Questions and answers in Arabic and English, for local and international visitors." data-ar="أسئلة وإجابات بالعربية والإنجليزية، للزوار المحليين والدوليين."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🌴</div><h3 class="lx" data-en="Your story, your way" data-ar="قصتك بطريقتك"></h3><p class="lx" data-en="Tell visitors who grew the dates and how, with photos and video you choose." data-ar="أخبر الزوار من زرع التمر وكيف، بالصور والفيديو الذي تختاره."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🔁</div><h3 class="lx" data-en="Repeat orders" data-ar="طلبات متكررة"></h3><p class="lx" data-en="Buyers reach you directly after the festival, through the tag on the product." data-ar="يصل إليك المشترون مباشرة بعد المهرجان عبر الملصق على المنتج."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">💰</div><h3 class="lx" data-en="No commission" data-ar="بلا عمولة"></h3><p class="lx" data-en="Orders and payments stay between you and your customer." data-ar="تبقى الطلبات والمدفوعات بينك وبين زبونك."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🧾</div><h3 class="lx" data-en="Low cost to start" data-ar="تكلفة بداية منخفضة"></h3><p class="lx" data-en="A free storefront first; a kiosk only when your stall is busy enough." data-ar="متجر مجاني أولاً، وجهاز فقط عندما يزدحم كشكك."></p></div></div>
-        <div class="lsPilot">
-          <b class="lx" data-en="Proposed pilot at Al Dhafra" data-ar="التجربة المقترحة في الظفرة"></b>
-          <div class="lsPilotNums">
-            <div><b>5</b><span class="lx" data-en="family businesses" data-ar="أعمال عائلية"></span></div><div><b>1</b><span class="lx" data-en="event partner" data-ar="شريك فعالية"></span></div>
-            <div><b>10</b><span class="lx" data-en="event days" data-ar="أيام فعالية"></span></div><div><b>30</b><span class="lx" data-en="days of order follow-up" data-ar="يوماً لمتابعة الطلبات"></span></div>
-          </div>
-        </div>
+        <div class="lsProto" id="protoPhotos"></div>
       </section>
       <section class="lsFinal">
         <h2 class="lx" data-en="Give every product a way back to its maker" data-ar="امنح كل منتج طريقاً إلى صانعه"></h2>
@@ -994,15 +927,11 @@
       <aside class="sbar" id="sbar" aria-label="Dashboard menu">
         <div class="sbBrand"><svg viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="8.5"/><circle cx="25" cy="11" r="8.5"/></svg><span>Wasla</span></div>
         <nav class="sbNav">
-        <button type="button" data-go="overview" onclick="showSec('overview')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lx" data-en="Overview" data-ar="نظرة عامة"></span></button>
-        <button type="button" data-go="profile" onclick="showSec('profile')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg><span class="lx" data-en="Business Profile" data-ar="ملف النشاط"></span></button>
+        <button type="button" data-go="overview" onclick="showSec('overview')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lx" data-en="Home" data-ar="الرئيسية"></span></button>
         <button type="button" data-go="products" onclick="showSec('products')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
-        <button type="button" data-go="assistant" onclick="showSec('assistant')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg><span class="lx" data-en="AI Assistant" data-ar="المساعد الذكي"></span></button>
-        <button type="button" data-go="enquiries" onclick="showSec('enquiries')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg><span class="lx" data-en="Customer Enquiries" data-ar="استفسارات الزبائن"></span><span class="sbBadge" id="sbEnqBadge"></span></button>
-        <button type="button" data-go="analytics" onclick="showSec('analytics')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lx" data-en="Analytics" data-ar="التحليلات"></span></button>
-        <button type="button" data-go="nfc" onclick="showSec('nfc')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a7 7 0 0 1 0 8"/><path d="M10 5a11 11 0 0 1 0 14"/><path d="M14 2a15 15 0 0 1 0 20"/></svg><span class="lx" data-en="NFC Management" data-ar="إدارة NFC"></span></button>
-        <button type="button" data-go="station" onclick="showSec('station')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M8 21h8M12 15v6"/></svg><span class="lx" data-en="Station Management" data-ar="إدارة الجهاز"></span></button>
-        <button type="button" data-go="settings" onclick="showSec('settings')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><span class="lx" data-en="Settings" data-ar="الإعدادات"></span></button>
+        <button type="button" data-go="enquiries" onclick="showSec('enquiries')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg><span class="lx" data-en="Enquiries" data-ar="الاستفسارات"></span><span class="sbBadge" id="sbEnqBadge"></span></button>
+        <button type="button" data-go="station" onclick="showSec('station')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M8 21h8M12 15v6"/></svg><span class="lx" data-en="Station" data-ar="الجهاز"></span></button>
+        <button type="button" data-go="profile" onclick="showSec('profile')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg><span class="lx" data-en="My business" data-ar="نشاطي"></span></button>
         </nav>
         <div class="sbFoot" id="sbFoot"></div>
       </aside>
@@ -1018,7 +947,7 @@
               <button type="button" class="atAvatar" id="atAvatar" aria-haspopup="true" aria-expanded="false" onclick="toggleProfMenu()">W</button>
               <div class="atDrop hidden" id="atDrop" role="menu">
                 <div class="atDropHead"><b id="atDropName"></b><small id="atDropId"></small></div>
-                <button type="button" role="menuitem" onclick="toggleProfMenu(false);showSec('profile')"><span class="lx" data-en="Business Profile" data-ar="ملف النشاط"></span></button>
+                <button type="button" role="menuitem" onclick="toggleProfMenu(false);showSec('profile')"><span class="lx" data-en="My business" data-ar="نشاطي"></span></button>
                 <button type="button" role="menuitem" onclick="toggleProfMenu(false);showSec('settings')"><span class="lx" data-en="Settings" data-ar="الإعدادات"></span></button>
                 <button type="button" role="menuitem" class="atOut" onclick="toggleProfMenu(false);logout()"><span class="lx" data-en="Log out" data-ar="تسجيل الخروج"></span></button>
               </div>
@@ -1028,9 +957,12 @@
         <div class="apage" id="apage">
         <div class="demoNote hidden" id="demoNote"><span class="lx" data-en="Demo account: the products, questions and figures you see belong to the shared demo producer and are for demonstration only." data-ar="حساب تجريبي: المنتجات والأسئلة والأرقام هنا تخص المنتِج التجريبي المشترك وهي للعرض فقط."></span></div>
         <div data-sec="overview" id="pgOverview"></div>
+        <div data-sec="overview" class="quickRow"><button type="button" class="ghost" onclick="showSec('analytics')"><span class="lx" data-en="Full analytics" data-ar="كل التحليلات"></span> <span aria-hidden="true">→</span></button><button type="button" class="ghost" onclick="showSec('assistant')"><span class="lx" data-en="AI festival coach" data-ar="مدرب المهرجان الذكي"></span> <span aria-hidden="true">→</span></button></div>
         <div data-sec="analytics" id="pgAnalytics"></div>
         <div data-sec="nfc" id="pgNfc"></div>
         <div data-sec="settings" id="pgSettings"></div>
+        <div data-sec="nfc" class="quickRow"><button type="button" class="ghost" onclick="showSec('products')"><span aria-hidden="true">←</span> <span class="lx" data-en="Back to products" data-ar="العودة إلى المنتجات"></span></button></div>
+        <div data-sec="settings" class="quickRow"><button type="button" class="ghost" onclick="showSec('profile')"><span aria-hidden="true">←</span> <span class="lx" data-en="Back to my business" data-ar="العودة إلى نشاطي"></span></button></div>
         <div data-sec="enquiries" id="pgEnqHead"></div>
       <nav class="snav" aria-label="Seller menu">
         <button type="button" data-go="profile" onclick="showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
@@ -1098,6 +1030,7 @@
       <div data-sec="profile" id="pgProfTop"></div>
       <!-- profile -->
       <div class="box" data-sec="profile">
+        <div class="quickRow" style="margin:0 0 10px"><button type="button" class="ghost" onclick="showSec('settings')"><span class="lx" data-en="Settings and calculator" data-ar="الإعدادات والحاسبة"></span> <span aria-hidden="true">→</span></button></div>
         <h2 style="margin:0 0 4px" class="lx" data-en="Edit your business profile" data-ar="عدّل ملف نشاطك"></h2>
         <div id="profView" class="hidden"></div>
         <div id="profForm" class="pfGrid">
@@ -1164,6 +1097,7 @@
 
       <div data-sec="products" id="pgProdTop"></div>
       <!-- products -->
+      <div data-sec="products" class="quickRow"><button type="button" class="ghost" onclick="showSec('nfc')"><span class="lx" data-en="NFC stickers" data-ar="ملصقات NFC"></span> <span aria-hidden="true">→</span></button></div>
       <div class="box" data-sec="products"><h2><span class="lx" data-en="Your catalogue" data-ar="كتالوجك"></span></h2>
         
         <div id="prodListView">
@@ -3211,8 +3145,10 @@ function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be 
 // ================= SELLER MENU: Profile / Products / Investors =================
 // ================= DASHBOARD SHELL (sidebar, top bar, pages) =================
 const SECS = ["overview", "profile", "products", "assistant", "enquiries", "analytics", "nfc", "station", "settings"];
-const SEC_NAME = { overview: ["Overview", "نظرة عامة"], profile: ["Business Profile", "ملف النشاط"], products: ["Products", "المنتجات"], assistant: ["AI Assistant", "المساعد الذكي"],
-  enquiries: ["Customer Enquiries", "استفسارات الزبائن"], analytics: ["Analytics", "التحليلات"], nfc: ["NFC Management", "إدارة NFC"], station: ["Station Management", "إدارة الجهاز"], settings: ["Settings", "الإعدادات"] };
+const SEC_NAME = { overview: ["Home", "الرئيسية"], profile: ["My business", "نشاطي"], products: ["Products", "المنتجات"], assistant: ["AI Assistant", "المساعد الذكي"],
+  enquiries: ["Enquiries", "الاستفسارات"], analytics: ["Analytics", "التحليلات"], nfc: ["NFC stickers", "ملصقات NFC"], station: ["Station", "الجهاز"], settings: ["Settings", "الإعدادات"] };
+// pages without their own menu item light up the menu item they belong to
+const SEC_PARENT = { analytics: "overview", assistant: "overview", nfc: "products", settings: "profile" };
 let CUR_SEC = "overview";
 function showSec(name) {
   if (name === "investors") name = "enquiries";
@@ -3220,7 +3156,7 @@ function showSec(name) {
   CUR_SEC = name;
   document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name));
   if ($("stationAsk")) $("stationAsk").classList.add("hidden");
-  document.querySelectorAll(".sbNav button, .snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  document.querySelectorAll(".sbNav button, .snav button").forEach(b => b.classList.toggle("on", b.dataset.go === (SEC_PARENT[name] || name)));
   if (name === "assistant") { const a = document.querySelector("#sHome .box.ai"); if (a) a.classList.remove("hidden"); }
   if (name === "enquiries") { try { localStorage.setItem("enqSeen", uaeNow()); } catch (e) {} }
   if (name === "profile" && typeof showProfForm === "function") showProfForm();
