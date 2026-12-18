@@ -809,6 +809,52 @@
   .qsEmpty { text-align:center; padding:20px 8px; color:#777; font-size:28px; } .qsEmpty p { font-size:15px; margin:6px 0 0; }
   .qsClose { width:100%; margin:16px 0 0; }
 </style>
+<style id="k3dcss">
+  /* 3D kiosk: plain CSS shapes, no library, no image files (a few KB) */
+  .k3d { margin:0 0 14px; text-align:center; }
+  .k3Stage { height:350px; perspective:900px; display:grid; place-items:center; cursor:grab; touch-action:pan-y; user-select:none; }
+  .k3Stage:active { cursor:grabbing; }
+  .k3Scene { position:relative; width:0; height:0; transform-style:preserve-3d; transform:translateY(58px) rotateX(-22deg) rotateY(var(--ry,-32deg)); }
+  .k3d.spin .k3Scene { animation:k3sway 9s ease-in-out infinite; }
+  @keyframes k3sway { 0%,100% { transform:translateY(58px) rotateX(-22deg) rotateY(-40deg); } 50% { transform:translateY(58px) rotateX(-22deg) rotateY(-14deg); } }
+  @media (prefers-reduced-motion: reduce) { .k3d.spin .k3Scene { animation:none; } }
+  .k3Base, .k3Lid { position:absolute; transform-style:preserve-3d; }
+  .k3F { position:absolute; background:#1c1c1f; backface-visibility:hidden; }
+  /* base box: 210 wide, 190 deep, 74 high */
+  .k3Front, .k3Back { width:210px; height:74px; left:-105px; top:-37px; }
+  .k3Front { transform:translateZ(95px); background:linear-gradient(#232327,#161618); }
+  .k3Back { transform:rotateY(180deg) translateZ(95px); }
+  .k3Left, .k3Right { width:190px; height:74px; left:-95px; top:-37px; }
+  .k3Right { transform:rotateY(90deg) translateZ(105px); background:linear-gradient(#1a1a1d,#111113); }
+  .k3Left { transform:rotateY(-90deg) translateZ(105px); }
+  .k3Top, .k3Bottom { width:210px; height:190px; left:-105px; top:-95px; }
+  .k3Top { transform:rotateX(90deg) translateZ(37px); background:radial-gradient(ellipse at 40% 70%, #2a2a2e, #1b1b1e 70%); }
+  .k3Bottom { transform:rotateX(-90deg) translateZ(37px); }
+  .k3Screw { position:absolute; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #d9d9dc, #7b7b80); }
+  .k3Hole { position:absolute; bottom:14px; width:24px; height:24px; border-radius:50%; border:3px solid #8d8d92; background:#0c0c0d; box-sizing:border-box; }
+  .k3Logo { position:absolute; width:40px; height:40px; left:85px; top:104px; filter:drop-shadow(0 1px 0 #000); }
+  .k3Emb { position:absolute; left:0; right:0; top:150px; font:700 9px/1 system-ui, sans-serif; letter-spacing:.25em; color:#2f2f34; text-shadow:0 1px 0 #0e0e10; }
+  .k3Cable { position:absolute; right:-40px; top:30px; width:60px; height:8px; border-radius:4px; background:#121214; }
+  /* lid with the screen: 210 wide, 150 tall, 16 thick, hinged at the back of the top */
+  .k3Lid { transform:translateY(-37px) translateZ(-58px) rotateX(14deg); }
+  .k3LFront, .k3LBack { width:210px; height:150px; left:-105px; top:-150px; }
+  .k3LFront { transform:translateZ(8px); background:#1a1a1c; }
+  .k3LBack { transform:rotateY(180deg) translateZ(8px); }
+  .k3LLeft, .k3LRight { width:16px; height:150px; left:-8px; top:-150px; background:#141416; }
+  .k3LRight { transform:rotateY(90deg) translateZ(105px); } .k3LLeft { transform:rotateY(-90deg) translateZ(105px); }
+  .k3LTop { width:210px; height:16px; left:-105px; top:-8px; transform:translateY(-150px) rotateX(90deg); background:#222225; }
+  .k3Pcb { position:absolute; left:12px; top:12px; right:12px; bottom:18px; background:#b3262b; border-radius:3px; padding:6px 9px; box-sizing:border-box; }
+  .k3Scr { width:100%; height:100%; background:#f3efe6; border-radius:2px; overflow:hidden; display:flex; flex-direction:column; gap:3px; box-shadow:inset 0 0 0 1px #0004; }
+  .k3Bar { height:13px; background:#0f2c22; display:flex; align-items:center; gap:4px; padding:0 4px; }
+  .k3Bar i { width:7px; height:7px; border-radius:50%; border:1.5px solid #E9A23B; box-sizing:border-box; } .k3Bar b { font:700 6px/1 system-ui, sans-serif; color:#fff; flex:1; text-align:start; } .k3Bar s { width:4px; height:4px; border-radius:50%; background:#25be60; }
+  .k3Row { margin:0 4px; height:14px; background:#fff; border-radius:3px; display:flex; align-items:center; gap:4px; padding:0 3px; }
+  .k3Row i { width:10px; height:10px; border-radius:2px; } .k3Row b { height:3px; width:55%; background:#c9c3b6; border-radius:2px; }
+  .k3Nav { margin:auto 4px 3px; display:flex; gap:3px; } .k3Nav i { flex:1; height:12px; border-radius:6px; } .k3Nav .t { background:#0f6b52; } .k3Nav .l { background:#f6e3bd; } .k3Nav .g { background:#E9A23B; }
+  .k3Ribbon { position:absolute; left:16px; bottom:4px; width:26px; height:8px; background:repeating-linear-gradient(90deg,#e53935 0 3px,#fbc02d 3px 6px,#43a047 6px 9px,#1e88e5 9px 12px); border-radius:1px; }
+  .k3Shadow { position:absolute; width:260px; height:240px; left:-130px; top:-120px; transform:translateY(38px) rotateX(90deg); background:radial-gradient(ellipse, rgba(0,0,0,.28), transparent 65%); }
+  .k3d figcaption { font-size:13px; color:#7a7468; margin-top:2px; }
+</style>
+<style>#kioskVisual { background:none; border:0; box-shadow:none; padding:0; }</style>
 </head>
 <body>
 
@@ -900,14 +946,34 @@
           <ul class="lsList"><li><span class="lx" data-en="Shows every product with photos, prices and videos" data-ar="يعرض كل منتج بالصور والأسعار والفيديوهات"></span></li><li><span class="lx" data-en="Opens a product the moment its sample is placed on the reader" data-ar="يفتح المنتج فور وضع عيّنته على القارئ"></span></li><li><span class="lx" data-en="Keeps your catalogue on its memory card, so products stay visible without internet" data-ar="يحفظ كتالوجك على بطاقة الذاكرة، فتبقى المنتجات ظاهرة دون إنترنت"></span></li><li><span class="lx" data-en="Updated from your phone in a minute, no cables" data-ar="يُحدَّث من هاتفك خلال دقيقة، دون كابلات"></span></li></ul>
         </div>
         <div class="lsFeatVis"><div class="lsSpec" id="kioskVisual">
+            <figure class="k3d" id="k3d" aria-label="3D model of the Wasla kiosk prototype">
+              <div class="k3Stage" id="k3Stage">
+                <div class="k3Scene" id="k3Scene">
+                  <div class="k3Base">
+                    <div class="k3F k3Front"><i class="k3Screw" style="left:8px;top:8px"></i><i class="k3Screw" style="right:8px;top:8px"></i><i class="k3Screw" style="left:8px;bottom:8px"></i><i class="k3Screw" style="right:8px;bottom:8px"></i><i class="k3Hole" style="left:132px"></i><i class="k3Hole" style="left:166px"></i></div>
+                    <div class="k3F k3Back"></div><div class="k3F k3Left"></div>
+                    <div class="k3F k3Right"><i class="k3Cable"></i></div>
+                    <div class="k3F k3Top"><i class="k3Screw" style="left:8px;bottom:8px"></i><i class="k3Screw" style="right:8px;bottom:8px"></i><i class="k3Screw" style="left:8px;top:58px"></i><i class="k3Screw" style="right:8px;top:58px"></i>
+                      <svg class="k3Logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#E9A23B"/><circle cx="20" cy="20" r="3.4" fill="#151516"/><g fill="none" stroke="#151516" stroke-width="3" stroke-linecap="round"><path d="M13 13a10 10 0 0 0 0 14M27 13a10 10 0 0 1 0 14"/><path d="M8.5 9a16 16 0 0 0 0 22M31.5 9a16 16 0 0 1 0 22"/></g></svg>
+                      <span class="k3Emb">WASLA</span></div>
+                    <div class="k3F k3Bottom"></div>
+                  </div>
+                  <div class="k3Lid">
+                    <div class="k3F k3LFront"><div class="k3Pcb"><div class="k3Scr">
+                      <div class="k3Bar"><i></i><b>Wasla</b><s></s></div>
+                      <div class="k3Row"><i style="background:linear-gradient(135deg,#c98a4b,#7a4a2a)"></i><b></b></div>
+                      <div class="k3Row"><i style="background:linear-gradient(135deg,#b06a3b,#e0b070)"></i><b></b></div>
+                      <div class="k3Row"><i style="background:linear-gradient(135deg,#8a5a3a,#d6a060)"></i><b></b></div>
+                      <div class="k3Nav"><i class="t"></i><i class="l"></i><i class="g"></i></div>
+                    </div></div><i class="k3Ribbon"></i></div>
+                    <div class="k3F k3LBack"></div><div class="k3F k3LLeft"></div><div class="k3F k3LRight"></div><div class="k3F k3LTop"></div>
+                  </div>
+                  <div class="k3Shadow"></div>
+                </div>
+              </div>
+              <figcaption><span class="lx" data-en="3D view of our working prototype · drag to turn it" data-ar="عرض ثلاثي الأبعاد لنموذجنا الأولي العامل · اسحب لتدويره"></span></figcaption>
+            </figure>
             <div class="lsProto" id="protoPhotos"></div>
-            <dl>
-              <div><dt><span class="lx" data-en="Screen" data-ar="الشاشة"></span></dt><dd><span class="lx" data-en="3.5-inch colour touch screen" data-ar="شاشة لمس ملوّنة 3.5 بوصة"></span></dd></div>
-              <div><dt><span class="lx" data-en="Product tags" data-ar="ملصقات المنتجات"></span></dt><dd><span class="lx" data-en="Built-in NFC / RFID reader" data-ar="قارئ NFC / RFID مدمج"></span></dd></div>
-              <div><dt><span class="lx" data-en="Storage" data-ar="التخزين"></span></dt><dd><span class="lx" data-en="Memory card with your catalogue, photos and videos" data-ar="بطاقة ذاكرة بكتالوجك وصورك وفيديوهاتك"></span></dd></div>
-              <div><dt><span class="lx" data-en="Voice" data-ar="الصوت"></span></dt><dd><span class="lx" data-en="Push-to-talk microphone (being added)" data-ar="ميكروفون بزر التحدث (قيد الإضافة)"></span></dd></div>
-              <div><dt><span class="lx" data-en="Connection" data-ar="الاتصال"></span></dt><dd><span class="lx" data-en="Joins your phone hotspot; browsing works offline" data-ar="يتصل بنقطة اتصال هاتفك؛ والتصفح يعمل دون إنترنت"></span></dd></div>
-            </dl>
           </div></div>
       </section>
       <section class="lsec lsFeat flip" id="voice">
@@ -6727,6 +6793,18 @@ async function profileGPS() {                           // the Profile tab: loca
   try { const p = await placeFromGPS(); $("pPlaceEn").value = p.en; $("pPlaceAr").value = p.ar; $("pMsg").textContent = lang === "ar" ? "📍 تم. اضغط حفظ." : "📍 Done. Tap Save."; }
   catch (e) { $("pMsg").textContent = lang === "ar" ? "لم أستطع معرفة موقعك. اسمح للموقع وحاول مرة أخرى." : "Couldn't get your location. Allow location and try again."; }
 }
+</script>
+<script>
+// 3D kiosk: turns gently by itself while on screen; drag (mouse or finger) to turn it. Tiny script, no library.
+(function () {
+  const fig = document.getElementById("k3d"), stage = document.getElementById("k3Stage"), scene = document.getElementById("k3Scene");
+  if (!fig || !stage || !scene) return;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => fig.classList.toggle("spin", e.isIntersecting && !fig.dataset.dragged))).observe(fig);
+  let down = false, x0 = 0, ry = -32;
+  stage.addEventListener("pointerdown", e => { down = true; x0 = e.clientX; fig.dataset.dragged = "1"; fig.classList.remove("spin"); stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener("pointermove", e => { if (!down) return; ry = Math.max(-80, Math.min(30, ry + (e.clientX - x0) * 0.5)); x0 = e.clientX; scene.style.setProperty("--ry", ry + "deg"); });
+  const up = () => { down = false; }; stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+})();
 </script>
 </body>
 </html>
