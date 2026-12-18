@@ -132,7 +132,7 @@ function cleanProfile(p) {
 function cleanProduct(p) {
   p = p || {};
   return { type: p.type === "service" ? "service" : "product", nameEn: str(p.nameEn, 80), nameAr: str(p.nameAr, 80), descEn: str(p.descEn, 400), descAr: str(p.descAr, 400), info: str(p.info, 1500),   // info = details for the station's offline AI
-           price: str(p.price, 12), size: str(p.size, 20), photo: str(p.photo, 300),
+           price: str(p.price, 12), size: str(p.size, 20), photo: str(p.photo, 300), avail: ["season", "out"].includes(p.avail) ? p.avail : "in",
            video: /^https:\/\/[^\s"'<>]+\/vid\/[A-Za-z0-9_-]{1,40}\/[A-Za-z0-9_-]{1,40}\.(mp4|mov|webm)$/.test(String(p.video || "")) ? String(p.video) : "" };
 }
 async function sellerCardFromRef(env, sellerId, r) {
@@ -312,6 +312,9 @@ A["s.home"] = async (env, b, req) => {
            qCounts: await safe("qcounts", async () => (await fb(env, `prodQn/${id}`)) || {}, {}),
            views: await safe("views", async () => { const v = (await fb(env, `prodViews/${id}`)) || {}, from = new Date(Date.parse(uaeNow().slice(0, 10) + "T12:00:00Z") - 6 * 864e5).toISOString().slice(0, 10);
              return Object.fromEntries(Object.entries(v).map(([k, d]) => [k, Object.fromEntries(Object.entries(d || {}).filter(([day]) => day >= from))])); }, {}),   // NFC tag taps per product, last 7 days
+           nfcTaps: await safe("nfcTaps", async () => { const v = (await fb(env, `prodTaps/${id}`)) || {}, from = new Date(Date.parse(uaeNow().slice(0, 10) + "T12:00:00Z") - 6 * 864e5).toISOString().slice(0, 10);
+             return Object.fromEntries(Object.entries(v).map(([k, d]) => [k, Object.fromEntries(Object.entries(d || {}).filter(([day]) => day >= from))])); }, {}),   // product stickers tapped ON THE STATION, last 7 days
+           stationSeen: await safe("stationSeen", async () => typeof S.station === "string" && S.station ? (await fb(env, `stationSeen/${ST(S.station)}`)) || null : null, null),   // last pulse from the station (time, firmware, products)
            fans: await safe("fans", () => Object.keys(S.fans || {}).length, 0),
            taps: await safe("taps", () => tapsOf(S).map(x => ({ card: ref(x.card), time: x.time })), []), allowed: {}, unread: {},
            metrics: await safe("metrics", () => metricsOf(S), null),
@@ -1516,6 +1519,8 @@ async function stationApi(env, b, req) {
     return await productAnswer(env, { ps: seller, pk: KEY(b.pk) || "", q: b.q, history: hist }, true);   // no pk = ask anything
   }
   if (b.action === "pulse") {                               // every 20 s: how many contacts today (the station flashes on a new one)
+    // the dashboard's Station page shows when the station was last heard from, its firmware and how many products it holds
+    await fb(env, `stationSeen/${st}`, "PUT", { t: Date.now(), fw: str(b.fw, 12), prods: Math.max(0, Math.min(999, parseInt(b.prods, 10) || 0)) }).catch(() => {});
     if (!seller) return { leads: 0 };
     const f = await fb(env, `stationFocus/${st}`);
     return { leads: (await fb(env, `leadCount/${seller}/${uaeNow().slice(0, 10)}`)) || 0, focus: f && Date.now() - f.t < 45000 ? f.pk : "", focusT: f ? f.t : 0 };
