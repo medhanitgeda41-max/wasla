@@ -1344,8 +1344,15 @@ function svStatus(text) {
 const SV_VERSION = 2;    // v2: 6 pictures a second, waits for each picture to be ready, never stores a black picture
 async function mjpegFromVideo(url, onPct) {
   const v = document.createElement("video");
-  v.crossOrigin = "anonymous"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
-  await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error("load")); setTimeout(() => rej(new Error("timeout")), 30000); });
+  v.crossOrigin = "anonymous"; v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.preload = "auto";
+  // iPhones only load a video that is on the page and has been played once: add it (invisible) and play/pause it
+  v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none"; document.body.appendChild(v);
+  v.src = url;
+  try {
+    const loaded = new Promise((res, rej) => { if (v.readyState >= 2) res(); v.onloadeddata = res; v.onerror = () => rej(new Error("load")); setTimeout(() => rej(new Error("timeout")), 30000); });
+    try { await v.play(); v.pause(); } catch (e) {}
+    await loaded;
+  } catch (e) { v.remove(); throw e; }
   const dur = Math.min(v.duration || 0, 30), vw = v.videoWidth, vh = v.videoHeight;
   if (!(dur > 0) || !vw || !vh) throw new Error("size");
   const s = Math.min(320 / vw, 320 / vh, 1), W = Math.max(2, Math.round(vw * s / 2) * 2), H = Math.max(2, Math.round(vh * s / 2) * 2);
@@ -1368,7 +1375,7 @@ async function mjpegFromVideo(url, onPct) {
     else { blackRun = 0; parts.push(await new Promise(r => c.toBlob(r, "image/jpeg", 0.72))); }
     if (onPct) onPct(Math.round((i + 1) / n * 100));
   }
-  v.removeAttribute("src"); v.load();
+  v.removeAttribute("src"); v.load(); v.remove();
   if (n > 5 && parts.every(b => b.size === parts[0].size)) throw new Error("frozen");   // the browser could not move through the video
   return new Blob(parts, { type: "video/x-motion-jpeg" });
 }
@@ -2728,9 +2735,12 @@ async function buildStationPackage(onProg) {          // ONE file with the stati
     catch (e) { missed++; }
   }
   parts.push(enc8("END\n"));
+  const vids = urls.filter(u => /\.mjpeg$/.test(u)).length;
+  const prof = (sellerHome && sellerHome.profile) || {}, shopVids = (prof.videos || []).filter(Boolean);
+  const linkVids = shopVids.filter(u => !vidKeyOf(u)).length;                 // YouTube / Instagram / TikTok links: the station can't play those
   let n = 0; parts.forEach(x => n += x.length);
   const out = new Uint8Array(n); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; });
-  return { bytes: out, missed, files: urls.length - missed };
+  return { bytes: out, missed, files: urls.length - missed, vids, linkVids, waiting: info.vidWaiting || 0 };
 }
 let WIFI_PKG = null;
 function wifiSheet(html) {
@@ -2798,6 +2808,9 @@ function wifiSendNow() {
       wifiSheet(`<h2>✅ ${tt("Done!", "تم!")}</h2><p>${tt(`The station received your product data (${WIFI_PKG.files} photo(s)/video(s)) and is saving it now. Watch its screen: then it sets up Wi-Fi as usual.`, `استلم الجهاز بيانات منتجاتك (${WIFI_PKG.files} صورة/فيديو) ويحفظها الآن. راقب شاشته: بعدها يضبط الواي فاي كالمعتاد.`)}</p>
         <p class="muted">${tt("You can now reconnect to your normal Wi-Fi. Your product data stays on the station until you send new data.", "يمكنك الآن إعادة هاتفك إلى الواي فاي المعتاد. تبقى بيانات منتجاتك على الجهاز حتى ترسل بيانات جديدة.")}</p>
         ${WIFI_PKG.missed ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.missed} photo(s)/video(s) could not be included.`, `تعذّر تضمين ${WIFI_PKG.missed} صورة/فيديو.`)}</p>` : ""}
+        <p class="muted" style="margin:4px 0">🎬 ${tt(`Videos sent: ${WIFI_PKG.vids}`, `الفيديوهات المرسلة: ${WIFI_PKG.vids}`)}</p>
+        ${WIFI_PKG.linkVids ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.linkVids} of your shop videos are links (YouTube, Instagram…). The station can only play videos you upload as a file. Upload the video file on your profile.`, `${WIFI_PKG.linkVids} من فيديوهات متجرك روابط (يوتيوب، إنستغرام…). الجهاز يشغّل فقط الفيديوهات المرفوعة كملف. ارفع ملف الفيديو في ملفك.`)}</p>` : ""}
+        ${WIFI_PKG.waiting && !WIFI_PKG.videoFail ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.waiting} video(s) were not ready for the station yet. Keep your profile open for a minute, then send again.`, `${WIFI_PKG.waiting} فيديو لم يكن جاهزاً للجهاز بعد. أبقِ ملفك مفتوحاً دقيقة ثم أرسل مرة أخرى.`)}</p>` : ""}
         ${WIFI_PKG.videoFail ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.videoFail} video(s) could not be prepared for the station in this browser. Try sending from Chrome on a laptop.`, `تعذّر تجهيز ${WIFI_PKG.videoFail} فيديو للجهاز في هذا المتصفح. جرّب الإرسال من Chrome على حاسوب.`)}</p>` : ""}
         <button onclick="closeWifiSheet()">OK</button>`); }
     else if (d.wasla === "fail") { stop(); txt("⚠️ " + tt("The station could not take the data. Stay on the station's Wi-Fi and press Send now again.", "لم يستطع الجهاز استلام البيانات. ابقَ على واي فاي الجهاز واضغط أرسل الآن مرة أخرى.")); }
