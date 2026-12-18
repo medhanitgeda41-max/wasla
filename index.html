@@ -320,24 +320,10 @@
 
   .bstep { display:flex; align-items:center; gap:10px; font-weight:600; margin:14px 0 8px; }
   .bstep b { display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--madder,#7a2a1f); color:#fff; align-items:center; justify-content:center; font-size:14px; flex:none; }
-  .bthumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(86px,1fr)); gap:8px; margin:0 0 10px; }
+  .xAdd { display:flex; align-items:center; justify-content:center; aspect-ratio:1; border:2px dashed var(--line); border-radius:10px; font-size:28px; color:var(--muted); cursor:pointer; }
+  .bthumbs { display:grid; grid-template-columns:repeat(auto-fill,72px); gap:8px; margin:0 0 10px; }
   .bthumbs div { position:relative; } .bthumbs img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; display:block; }
   .bthumbs button { position:absolute; top:4px; right:4px; width:24px; height:24px; padding:0; margin:0; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:24px; }
-  #queueBar { background:#FBF4E6; border:1px solid #EAD7B0; border-radius:14px; padding:10px 12px; margin:0 0 12px; }
-  #queueBar .qn { font-weight:800; font-size:16px; margin:0 0 8px; }
-  #queueBar .qrow { display:flex; gap:8px; overflow-x:auto; padding:2px; }
-  #queueBar .qt { position:relative; flex:0 0 56px; height:56px; border-radius:10px; overflow:hidden; border:3px solid transparent; opacity:.65; }
-  #queueBar .qt.on { border-color:var(--gold,#C8913A); opacity:1; }
-  #queueBar .qt img { width:100%; height:100%; object-fit:cover; display:block; }
-  #queueBar .qt span { position:absolute; inset:auto 0 0 0; background:rgba(0,0,0,.6); color:#fff; font-size:12px; text-align:center; line-height:18px; }
-  #queueBar .qh { font-size:13.5px; margin:8px 0 0; color:var(--muted,#666); }
-  .bulkCard { display:grid; grid-template-columns:96px 1fr; gap:12px; border:1px solid var(--line); border-radius:14px; padding:12px; margin:0 0 12px; position:relative; background:#fff; }
-  .bulkCard img { width:96px; height:96px; object-fit:cover; border-radius:10px; background:#eee; }
-  .bulkCard input, .bulkCard textarea { margin:3px 0 6px; }
-  .bulkCard .two2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .bulkCard .x { position:absolute; top:6px; right:8px; background:transparent; color:var(--muted); border:0; font-size:20px; padding:2px 6px; margin:0; }
-  [dir=rtl] .bulkCard .x { right:auto; left:8px; }
-  @media (max-width:520px) { .bulkCard { grid-template-columns:1fr; } .bulkCard img { width:100%; height:160px; } }
   .snav { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px; margin-bottom:14px; }
   .snav button { background:transparent; color:var(--muted); border:0; border-radius:10px; padding:10px 2px; font-weight:700; font-size:13px; margin:0; }
   .snav button.on { background:var(--madder); color:#fff; }
@@ -629,36 +615,18 @@
       <div class="box" data-sec="products"><h2>📦 <span class="lx" data-en="Products and services" data-ar="المنتجات والخدمات"></span></h2>
         
         <div id="prodListView">
-          <button id="addProdBtn" onclick="bulkOpen()" style="width:100%;padding:14px;font-size:17px;margin:4px 0 12px">➕ <span class="lx" data-en="Add products" data-ar="أضف منتجات"></span></button>
+          <button id="addProdBtn" onclick="openAddProduct()" style="width:100%;padding:14px;font-size:17px;margin:4px 0 12px">➕ <span class="lx" data-en="Add product" data-ar="أضف منتجاً"></span></button>
           <div id="sProductList"></div>
-        </div>
-        <div id="prodBulkView" class="hidden">
-          <h3 style="margin-top:0"><span class="lx" data-en="Add products" data-ar="أضف منتجات"></span></h3>
-          <div id="bulkStep1">
-            <p class="bstep"><b>1</b> <span class="lx" data-en="Add 1 photo for each product (2, 3, 4… products)" data-ar="أضف صورة واحدة لكل منتج (2، 3، 4… منتجات)"></span></p>
-            <div id="bulkThumbs" class="bthumbs"></div>
-            <label class="drop" style="display:block;cursor:pointer;margin:0 0 12px" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');bulkAdd(event.dataTransfer.files)">
-              <input type="file" accept="image/*" multiple class="hidden" onchange="bulkAdd(this.files);this.value=''">
-              <div class="dropIn"><span class="plus">＋</span><b class="lx" data-en="Add photos" data-ar="أضف صوراً"></b><small class="lx" data-en="Tap to choose, or drop photos here" data-ar="اضغط للاختيار أو أسقط الصور هنا"></small></div>
-            </label>
-            <p class="bstep"><b>2</b> <span class="lx" data-en="The AI fills in each product form. You check it, edit it, then press Add product." data-ar="يملأ الذكاء الاصطناعي نموذج كل منتج. راجعه وعدّله ثم اضغط أضف المنتج."></span></p>
-            <button id="bulkAiBtn" onclick="bulkAnalyze()" disabled style="width:100%;padding:14px;font-size:17px">✨ <span id="bulkAiLbl"></span></button>
-            <p style="text-align:center;margin:12px 0 0"><a href="#" onclick="event.preventDefault();bulkClose();openAddProduct()" class="lx" data-en="or add one product without a photo" data-ar="أو أضف منتجاً بدون صورة"></a></p>
-          </div>
-          <div class="msg" id="bulkMsg"></div>
-          <button class="ghost" style="width:100%;margin-top:8px" onclick="bulkClose()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button>
         </div>
         <div id="prodAddView" class="hidden">
           <div id="addStep1">
         <h3 style="margin-top:0"><span class="lx" id="prodFormTitle" data-en="Add a product" data-ar="أضف منتجاً"></span></h3>
-        <div id="queueBar" class="hidden"></div>
         <label for="nType" class="lx hidden" data-en="Type" data-ar="النوع"></label>
         <select id="nType" class="hidden"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
-        <label>📷 <span class="lx" data-en="Product photo" data-ar="صورة المنتج"></span></label>
-        <div class="hint lx" style="margin-top:0" data-en="Add a photo: the AI fills in the details below for you. You can change anything." data-ar="أضف صورة: يملأ الذكاء الاصطناعي التفاصيل بالأسفل. يمكنك تعديل أي شيء."></div>
+        <label><span class="lx" data-en="Photos (up to 3: front, back, label)" data-ar="الصور (حتى 3: الأمام، الخلف، الملصق)"></span></label>
         <div class="drops" style="grid-template-columns:1fr">
-          <label class="drop" id="dPhoto" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'photo')">
-            <input type="file" accept="image/*" class="hidden" onchange="pickMedia(this,'photo')">
+          <label class="drop" id="dPhoto" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');pickPhotos(event.dataTransfer.files)">
+            <input type="file" accept="image/*" multiple class="hidden" onchange="pickPhotos(this.files);this.value=''">
             <div class="dropIn" id="dPhotoIn"></div>
           </label>
           <label class="drop" id="dVideo" style="display:none" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'video')">
@@ -666,7 +634,8 @@
             <div class="dropIn" id="dVideoIn"></div>
           </label>
         </div>
-        <button type="button" class="ghost hidden" id="aiFillBtn" onclick="aiFillFromPhoto(true)" style="width:100%;margin:8px 0 0">✨ <span class="lx" data-en="Fill in again from the photo" data-ar="املأ من الصورة مرة أخرى"></span></button>
+        <div id="xThumbs" class="bthumbs" style="margin:8px 0 0"></div>
+        <button type="button" class="ghost hidden" id="aiFillBtn" onclick="aiFillFromPhoto(true)" style="width:100%;margin:8px 0 0">✨ <span class="lx" data-en="Fill in with AI" data-ar="املأ بالذكاء الاصطناعي"></span></button>
         <div class="hint" id="aiFillMsg" style="margin-top:8px;font-size:13.5px"></div>
         <label for="nNameEn"><span class="lx" data-en="Product name" data-ar="اسم المنتج"></span></label><input id="nNameEn" placeholder="Sidr honey">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -677,7 +646,7 @@
         <label for="nInfo"><span class="lx" data-en="More details (nutrition, ingredients…)" data-ar="تفاصيل أكثر (القيمة الغذائية، المكونات…)"></span></label><textarea id="nInfo" rows="3" maxlength="1500" placeholder="Protein, calories, ingredients, allergens, how to use…"></textarea>
         <div style="display:none"><input id="nNameAr"><input id="nDescAr"></div>
         <input type="hidden" id="nPhoto"><input type="hidden" id="nVideo">
-        <div class="row"><button id="prodSaveBtn" onclick="addProduct()"><span class="lx" id="prodSaveLbl" data-en="Save product" data-ar="احفظ المنتج"></span></button><button class="ghost hidden" id="qSkipBtn" onclick="queueNext(true)"><span class="lx" data-en="Skip" data-ar="تخطَّ"></span></button><button class="ghost" onclick="closeAddProduct()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button></div>
+        <div class="row"><button id="prodSaveBtn" onclick="addProduct()"><span class="lx" id="prodSaveLbl" data-en="Save product" data-ar="احفظ المنتج"></span></button><button class="ghost" onclick="closeAddProduct()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button></div>
         <div class="msg" id="nMsg"></div>
           </div>
           <div id="addStep2" class="hidden"></div>
@@ -1320,113 +1289,50 @@ function openEditProduct(key) {
   $("nDescEn").value = pr.descEn || ""; $("nDescAr").value = pr.descAr || ""; $("nInfo").value = pr.info || "";
   $("nPrice").value = pr.price || ""; $("nSize").value = pr.size || "";
   $("nPhoto").value = pr.photo || ""; $("nVideo").value = pr.video || "";
-  if (pr.photo) { drawDrop("photo", "done", pr.photo); $("aiFillBtn").classList.remove("hidden"); }
+  if (pr.photo) { drawDrop("photo", "done", pr.photo); xThumbs(); }
   if (pr.video) drawDrop("video", "done", pr.video);
 }
-// ---------- SEVERAL PRODUCTS FROM PHOTOS: one card per photo, the AI fills each one, then "Save all" ----------
-let BULK = [], BULK_BUSY = false;
-function bulkClose() { BULK = []; $("bulkMsg").textContent = ""; $("prodBulkView").classList.add("hidden"); $("prodListView").classList.remove("hidden"); }
-function bulkOpen() {
-  BULK = []; bulkThumbs(); $("bulkMsg").textContent = "";
-  $("bulkStep1").classList.remove("hidden");
-  $("prodListView").classList.add("hidden"); $("prodBulkView").classList.remove("hidden");
-  $("prodBulkView").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function bulkThumbs() {                                 // step 1: the chosen photos, each with a remove button
-  const live = BULK.filter(c => !c.gone);
-  $("bulkThumbs").innerHTML = BULK.map((c, i) => c.gone ? "" : `<div><img src="${esc(c.local)}" alt=""><button title="${tt("Remove", "إزالة")}" onclick="BULK[${i}].gone=true;bulkThumbs()">✕</button></div>`).join("");
-  $("bulkAiBtn").disabled = !live.length;
-  $("bulkAiLbl").textContent = live.length ? tt(`Fill in with AI (${live.length} photo${live.length > 1 ? "s" : ""})`, `املأ بالذكاء الاصطناعي (${live.length} صورة)`) : tt("Fill in with AI", "املأ بالذكاء الاصطناعي");
-}
-function bulkAdd(files) {
-  const add = [...(files || [])].filter(f => /^image\//.test(f.type || "") || /\.(jpe?g|png|heic|webp)$/i.test(f.name || ""));
-  for (const f of add) { if (BULK.filter(c => !c.gone).length >= 10) { $("bulkMsg").textContent = tt("Up to 10 photos at a time.", "حتى 10 صور في المرة."); break; } BULK.push({ file: f, local: URL.createObjectURL(f) }); }
-  bulkThumbs();
-}
-// The AI (Groq) reads the photos one after another in the background. The normal product form opens
-// right away for product 1: it fills in when the AI is done, the producer edits it and presses "Add product",
-// then the form moves on to product 2, 3, 4…
-let QUEUE = null;
-function bulkAnalyze() {
-  const items = BULK.filter(c => !c.gone);
-  if (!items.length) return;
-  const Q = { items, pos: 0 };
-  items.forEach(c => { c.state = "wait"; c.ready = new Promise(res => c.done = res); });
-  (async () => {                                          // upload + Groq, one photo at a time
-    for (const c of items) {
-      if (Q.cancelled) break;                             // the producer pressed Cancel
-      c.state = "ai"; queueBar();
-      try {
-        c.url = await uploadFile(c.file);
-        c.d = (await api("s.productFromPhoto", { photo: c.url }, tok())).draft || {};
-        c.state = "ready";
-      } catch (e) { c.state = c.url ? "noai" : "noupload"; }
-      queueBar(); c.done();
-    }
-  })();
-  bulkClose(); queueShow(Q, 0);
-}
-function queueBar() {
-  const Q = QUEUE, el = $("queueBar"); if (!el) return;
-  if (!Q) { el.classList.add("hidden"); el.innerHTML = ""; return; }
-  const n = Q.items.length, c = Q.items[Q.pos];
-  const tag = x => x.saved ? "✓" : x.skipped ? "–" : (x.state === "wait" || x.state === "ai") ? "⏳" : "";
-  el.classList.remove("hidden");
-  el.innerHTML = `<div class="qn">${tt(`Product ${Q.pos + 1} of ${n}`, `المنتج ${Q.pos + 1} من ${n}`)}</div>
-    <div class="qrow">${Q.items.map((x, i) => `<div class="qt${i === Q.pos ? " on" : ""}"><img src="${esc(x.local)}" alt="">${tag(x) ? `<span>${tag(x)}</span>` : ""}</div>`).join("")}</div>
-    <div class="qh">${c.state === "wait" || c.state === "ai" ? "⏳ " + tt("The AI (Groq) is reading this photo…", "الذكاء الاصطناعي (Groq) يقرأ هذه الصورة…")
-      : tt("Check the details, change anything, then press “Add product”.", "راجع التفاصيل وعدّل ما تريد ثم اضغط «أضف المنتج».")}</div>`;
-}
-function queueLabels(waiting) {
-  const Q = QUEUE, t2 = $("prodSaveLbl"), last = Q && !Q.items.slice(Q.pos + 1).some(x => !x.saved && !x.skipped);
-  if (t2) { t2.dataset.en = last ? "Add product" : "Add product → next"; t2.dataset.ar = last ? "أضف المنتج" : "أضف المنتج ← التالي"; t2.textContent = lang === "ar" ? t2.dataset.ar : t2.dataset.en; }
-  $("prodSaveBtn").disabled = !!waiting;
-  $("qSkipBtn").classList.toggle("hidden", !Q);
-}
-async function queueShow(Q, pos) {
-  openAddProduct(); QUEUE = Q; Q.pos = pos;
-  const c = Q.items[pos];
-  queueBar(); queueLabels(true);
-  $("dPhotoIn").innerHTML = `<img src="${esc(c.local)}" alt="">`;
-  $("aiFillMsg").innerHTML = "⏳ " + tt("The AI is filling in this product… (a few seconds)", "الذكاء الاصطناعي يملأ هذا المنتج… (بضع ثوانٍ)");
-  await c.ready;
-  if (QUEUE !== Q || Q.pos !== pos) return;               // the producer moved on or cancelled
-  queueBar(); queueLabels(false);
-  if (c.url) { $("nPhoto").value = c.url; drawDrop("photo", "done", c.url); $("aiFillBtn").classList.remove("hidden"); }
-  else { resetDrops(); }
-  const d = c.d || {}, put = (id, v) => { if (v) $(id).value = v; };
-  put("nNameEn", d.nameEn); put("nNameAr", d.nameAr); put("nDescEn", d.descEn); put("nDescAr", d.descAr);
-  put("nPrice", d.price); put("nSize", d.size); put("nInfo", d.info); if (d.type) $("nType").value = d.type;
-  $("aiFillMsg").innerHTML = c.state === "ready"
-    ? `<span class="ok">✨ ${tt("Filled in by the AI.", "ملأه الذكاء الاصطناعي.")}</span> ` + tt("Price and nutrition are estimates: check them.", "السعر والقيمة الغذائية تقديرات: راجعها.") + (d.confidence === "low" ? `<br>⚠️ ${tt("The AI was not sure. Please check the name.", "لم يكن الذكاء الاصطناعي متأكداً. راجع الاسم.")}` : "")
-    : c.state === "noai" ? "⚠️ " + tt("The AI could not read this photo. Please fill in the details.", "تعذّر قراءة الصورة. املأ التفاصيل بنفسك.")
-    : "⚠️ " + tt("This photo could not be uploaded. Add it again in the box above, or Skip.", "تعذّر رفع الصورة. أضفها مرة أخرى في المربع أعلاه، أو تخطَّ.");
-}
-async function queueNext(skip) {
-  const Q = QUEUE; if (!Q) return;
-  if (skip) Q.items[Q.pos].skipped = true;
-  let next = -1;
-  for (let i = Q.pos + 1; i < Q.items.length; i++) if (!Q.items[i].saved && !Q.items[i].skipped) { next = i; break; }
-  if (next >= 0) return queueShow(Q, next);
-  const n = Q.items.filter(x => x.saved).length;
-  QUEUE = null; closeAddProduct();
-  if (n) toast(tt(`${n} product${n > 1 ? "s" : ""} added ✓`, `تمت إضافة ${n} منتج ✓`));
-}
 // ---------- ADD FROM A PHOTO: the AI fills in the form, the producer checks and edits ----------
+// ---------- PHOTOS OF ONE PRODUCT: the first is the product photo, up to 2 more (back, label) help the AI ----------
+let XPH = [], PH_BUSY = 0;
+function allPhotos() { return [$("nPhoto").value.trim(), ...XPH].filter(Boolean); }
+function xThumbs() {
+  const el = $("xThumbs"); if (!el) return;
+  const main = $("nPhoto").value.trim(), n = allPhotos().length;
+  el.innerHTML = XPH.map((u, i) => `<div><img src="${esc(imgUrl(u))}" alt=""><button type="button" title="${tt("Remove", "إزالة")}" onclick="XPH.splice(${i},1);xThumbs()">✕</button></div>`).join("") +
+    (main && n < 3 ? `<label class="xAdd" title="${tt("Add a photo", "أضف صورة")}"><input type="file" accept="image/*" multiple class="hidden" onchange="pickPhotos(this.files);this.value=''">＋</label>` : "");
+  $("aiFillBtn").classList.toggle("hidden", !main);
+}
+async function pickPhotos(files) {
+  const list = [...(files || [])].filter(f => /^image\//.test(f.type || "") || /\.(jpe?g|png|heic|webp)$/i.test(f.name || ""));
+  if (!list.length) return;
+  const room = 3 - allPhotos().length - PH_BUSY; if (room <= 0) { $("nMsg").textContent = tt("Up to 3 photos.", "حتى 3 صور."); return; }
+  const take = list.slice(0, room); $("nMsg").textContent = "";
+  PH_BUSY += take.length;
+  await Promise.all(take.map(async f => {
+    const mainSlot = !$("nPhoto").value.trim() && !$("dPhotoIn").dataset.busy;
+    if (mainSlot) { $("dPhotoIn").dataset.busy = "1"; drawDrop("photo", "busy", 50); }
+    try { const u = await uploadFile(f);
+      if (mainSlot) { $("nPhoto").value = u; drawDrop("photo", "done", u); } else XPH.push(u); }
+    catch (e) { if (mainSlot) drawDrop("photo", "empty"); $("nMsg").textContent = tt("A photo could not be uploaded.", "تعذّر رفع صورة."); }
+    finally { if (mainSlot) delete $("dPhotoIn").dataset.busy; PH_BUSY--; xThumbs(); }
+  }));
+  if (!PH_BUSY && !EDIT_KEY && !$("nNameEn").value.trim() && allPhotos().length) aiFillFromPhoto(false);
+}
 async function aiFillFromPhoto(again) {
-  const photo = $("nPhoto").value.trim(), m = $("aiFillMsg");
-  if (!photo) { m.textContent = tt("Add a photo first.", "أضف صورة أولاً."); return; }
-  m.innerHTML = "⏳ " + tt("The AI is looking at your photo…", "الذكاء الاصطناعي ينظر إلى صورتك…");
+  const photos = allPhotos(), m = $("aiFillMsg");
+  if (!photos.length) { m.textContent = tt("Add a photo first.", "أضف صورة أولاً."); return; }
+  m.innerHTML = "⏳ " + tt("AI is reading the photos…", "الذكاء الاصطناعي يقرأ الصور…");
+  $("aiFillBtn").disabled = true;
   try {
-    const d = (await api("s.productFromPhoto", { photo }, tok())).draft || {};
+    const d = (await api("s.productFromPhoto", { photos, photo: photos[0] }, tok())).draft || {};
     const put = (id, v) => { if (v && (again || !$(id).value.trim())) $(id).value = v; };
     put("nNameEn", d.nameEn); put("nNameAr", d.nameAr); put("nDescEn", d.descEn); put("nDescAr", d.descAr);
     put("nPrice", d.price); put("nSize", d.size); put("nInfo", d.info);
     if (d.type) $("nType").value = d.type;
-    m.innerHTML = `<span class="ok">✨ ${tt("Filled in from your photo.", "تم الملء من صورتك.")}</span> ` +
-      tt("The price and nutrition are AI estimates: check them, change anything, then Save.", "السعر والقيمة الغذائية تقديرات من الذكاء الاصطناعي: راجعها وعدّل ما تريد ثم احفظ.") +
-      (d.confidence === "low" ? `<br>⚠️ ${tt("The AI was not sure what this is. Please check the name.", "لم يكن الذكاء الاصطناعي متأكداً. راجع الاسم.")}` : "");
-  } catch (e) { m.textContent = "⚠️ " + tt("The AI could not read this photo. Fill in the details yourself.", "تعذّر على الذكاء الاصطناعي قراءة الصورة. املأ التفاصيل بنفسك."); }
+    m.innerHTML = `<span class="ok">✨ ${tt("Filled in. Check the price, then save.", "تم الملء. راجع السعر ثم احفظ.")}</span>`;
+  } catch (e) { m.textContent = "⚠️ " + (e && e.code === "ai_busy" ? tt("The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة.") : tt("The AI could not read the photos. Try again, or fill in yourself.", "تعذّر قراءة الصور. حاول مجدداً أو املأ بنفسك.")); }
+  finally { $("aiFillBtn").disabled = false; }
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
@@ -1446,7 +1352,6 @@ async function addProduct() {
     await loadSeller();
     if (!key) { const ps = Object.entries((sellerHome && sellerHome.products) || {}).filter(([, p]) => (p.nameEn || "") === product.nameEn && (p.nameAr || "") === product.nameAr); key = ps.length ? ps[ps.length - 1][0] : ""; }
     ["nNameEn","nNameAr","nDescEn","nDescAr","nInfo","nPrice","nSize"].forEach(i => $(i).value = ""); VID_UNSAVED = ""; resetDrops(); $("nMsg").textContent = "";
-    if (QUEUE) { QUEUE.items[QUEUE.pos].saved = true; return queueNext(false); }
     closeAddProduct();
   } catch (e) { $("nMsg").textContent = errText(e); }
   finally { SAVING = false; if ($("prodSaveBtn")) $("prodSaveBtn").disabled = false; }
@@ -1463,10 +1368,12 @@ function drawDrop(kind, state, extra) {
   else if (state === "done") el.innerHTML = (P ? `<img src="${esc(imgUrl(extra))}" alt="">` : `<video src="${esc(extra)}" muted playsinline preload="metadata" controls></video>`) +
     `<button type="button" class="rm" title="${tt("Remove", "إزالة")}" onclick="event.preventDefault();event.stopPropagation();clearMedia('${kind}')">✕</button>`;
 }
-function resetDrops() { $("nPhoto").value = ""; $("nVideo").value = ""; VID_UNSAVED = ""; drawDrop("photo", "empty"); drawDrop("video", "empty"); }
+function resetDrops() { $("nPhoto").value = ""; $("nVideo").value = ""; VID_UNSAVED = ""; drawDrop("photo", "empty"); drawDrop("video", "empty"); if (typeof xThumbs === "function") xThumbs(); }
 function clearMedia(kind) {
   if (kind === "video" && VID_UNSAVED) { api("s.vidDelete", { vid: VID_UNSAVED }, tok()).catch(() => {}); VID_UNSAVED = ""; }
   $(kind === "photo" ? "nPhoto" : "nVideo").value = ""; drawDrop(kind, "empty");
+  if (kind === "photo" && XPH.length) { const u = XPH.shift(); $("nPhoto").value = u; drawDrop("photo", "done", u); }   // the next photo becomes the product photo
+  if (kind === "photo") xThumbs();
 }
 function dropMedia(ev, kind) { ev.preventDefault(); ev.currentTarget.classList.remove("over"); const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) useMedia(f, kind); }
 function pickMedia(inp, kind) { const f = inp.files && inp.files[0]; inp.value = ""; if (f) useMedia(f, kind); }
@@ -1640,7 +1547,7 @@ async function useMedia(f, kind) {
   VID_BUSY = false;
 }
 function openAddProduct() {
-  EDIT_KEY = ""; QUEUE = null; queueBar(); setProdFormMode(false); $("qSkipBtn").classList.add("hidden"); $("prodSaveBtn").disabled = false;
+  EDIT_KEY = ""; XPH = []; xThumbs(); setProdFormMode(false); $("prodSaveBtn").disabled = false;
   ["nNameEn","nNameAr","nDescEn","nDescAr","nInfo","nPrice","nSize"].forEach(i => $(i).value = ""); $("nType").value = "product";
   $("prodListView").classList.add("hidden"); $("prodAddView").classList.remove("hidden");
   $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = ""; resetDrops();
@@ -1648,7 +1555,7 @@ function openAddProduct() {
   $("prodAddView").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function closeAddProduct() {
-  EDIT_KEY = ""; if (QUEUE) { QUEUE.cancelled = true; QUEUE = null; queueBar(); }
+  EDIT_KEY = "";
   const stillOnForm = $("addStep2").classList.contains("hidden");
   if (VID_UNSAVED && stillOnForm) clearMedia("video");                    // cancelled: the uploaded video isn't kept
   $("prodAddView").classList.add("hidden"); $("prodListView").classList.remove("hidden"); loadSeller();
