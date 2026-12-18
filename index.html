@@ -320,6 +320,8 @@
 
   .bstep { display:flex; align-items:center; gap:10px; font-weight:600; margin:14px 0 8px; }
   .bstep b { display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--madder,#7a2a1f); color:#fff; align-items:center; justify-content:center; font-size:14px; flex:none; }
+  .spin { display:inline-block; width:16px; height:16px; border:2.5px solid var(--line); border-top-color:var(--teal,#167A6B); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-3px; margin-right:6px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
   .xAdd { display:flex; align-items:center; justify-content:center; aspect-ratio:1; border:2px dashed var(--line); border-radius:10px; font-size:28px; color:var(--muted); cursor:pointer; }
   .bthumbs { display:grid; grid-template-columns:repeat(auto-fill,72px); gap:8px; margin:0 0 10px; }
   .bthumbs div { position:relative; } .bthumbs img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; display:block; }
@@ -1320,19 +1322,25 @@ async function pickPhotos(files) {
   if (!PH_BUSY && !EDIT_KEY && !$("nNameEn").value.trim() && allPhotos().length) aiFillFromPhoto(false);
 }
 async function aiFillFromPhoto(again) {
-  const photos = allPhotos(), m = $("aiFillMsg");
+  const photos = allPhotos(), m = $("aiFillMsg"), btn = $("aiFillBtn");
   if (!photos.length) { m.textContent = tt("Add a photo first.", "أضف صورة أولاً."); return; }
-  m.innerHTML = "⏳ " + tt("AI is reading the photos…", "الذكاء الاصطناعي يقرأ الصور…");
-  $("aiFillBtn").disabled = true;
-  try {
-    const d = (await api("s.productFromPhoto", { photos, photo: photos[0] }, tok())).draft || {};
-    const put = (id, v) => { if (v && (again || !$(id).value.trim())) $(id).value = v; };
-    put("nNameEn", d.nameEn); put("nNameAr", d.nameAr); put("nDescEn", d.descEn); put("nDescAr", d.descAr);
-    put("nPrice", d.price); put("nSize", d.size); put("nInfo", d.info);
-    if (d.type) $("nType").value = d.type;
-    m.innerHTML = `<span class="ok">✨ ${tt("Filled in. Check the price, then save.", "تم الملء. راجع السعر ثم احفظ.")}</span>`;
-  } catch (e) { m.textContent = "⚠️ " + (e && e.code === "ai_busy" ? tt("The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة.") : tt("The AI could not read the photos. Try again, or fill in yourself.", "تعذّر قراءة الصور. حاول مجدداً أو املأ بنفسك.")); }
-  finally { $("aiFillBtn").disabled = false; }
+  if (btn.disabled) return;
+  btn.disabled = true;
+  m.innerHTML = `<span class="spin"></span>${tt("AI is reading the photos…", "الذكاء الاصطناعي يقرأ الصور…")}`;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let d = null, err = null;
+  for (let t = 0; t < 4 && !d; t++) {                       // up to 4 tries (about 30 seconds) before giving up
+    if (t) { m.innerHTML = `<span class="spin"></span>${tt("Still working, one moment…", "ما زال يعمل، لحظة…")}`; await wait(err && err.code === "ai_busy" ? 6000 : 2500); }
+    try { d = (await api("s.productFromPhoto", { photos, photo: photos[0] }, tok())).draft || {}; }
+    catch (e) { err = e; if (e && (e.code === "auth" || e.code === "photo")) break; }
+  }
+  btn.disabled = false;
+  if (!d) { m.innerHTML = `⚠️ ${tt("The AI could not finish.", "لم يكمل الذكاء الاصطناعي.")} <a href="#" onclick="event.preventDefault();aiFillFromPhoto(true)">${tt("Try again", "حاول مجدداً")}</a>`; return; }
+  const put = (id, v) => { if (v && (again || !$(id).value.trim())) $(id).value = v; };
+  put("nNameEn", d.nameEn); put("nNameAr", d.nameAr); put("nDescEn", d.descEn); put("nDescAr", d.descAr);
+  put("nPrice", d.price); put("nSize", d.size); put("nInfo", d.info);
+  if (d.type) $("nType").value = d.type;
+  m.innerHTML = `<span class="ok">✨ ${tt("Filled in. Check the price, then save.", "تم الملء. راجع السعر ثم احفظ.")}</span>`;
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
