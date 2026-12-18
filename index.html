@@ -793,6 +793,22 @@
   .pbSol { background:#e6f4ec; border-inline-start:5px solid #1e7a4f; } .pbSol b { color:#16633f; }
   .pbArrow { text-align:center; font-size:22px; color:#9aa79f; line-height:1; margin:-4px 0; }
 </style>
+<style id="qscss">
+  .qsBox { background:#fff; border-radius:18px; width:100%; max-width:520px; max-height:86vh; overflow:auto; padding:20px 22px; box-shadow:0 20px 50px rgba(0,0,0,.25); }
+  .qsHead { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
+  .qsHead small { color:#8a7f6a; font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; } .qsHead h3 { margin:2px 0 0; font-size:21px; color:#123c2e; }
+  .qsX { background:#f1efe9; border:0; width:34px; height:34px; border-radius:50%; font-size:22px; line-height:1; cursor:pointer; color:#444; margin:0; padding:0; flex:none; }
+  .qsTop { display:flex; align-items:baseline; gap:8px; } .qsTop b { font-size:30px; color:#123c2e; } .qsTop span { color:#666; }
+  .qsHeadline { margin:4px 0 0; color:#333; line-height:1.5; }
+  .qsLabel { margin:16px 0 8px; font-size:12.5px; font-weight:700; color:#8a7f6a; text-transform:uppercase; letter-spacing:.05em; }
+  .qsTopics { display:flex; flex-wrap:wrap; gap:8px; } .qsTopic { background:#f6f1e7; border-radius:999px; padding:6px 12px; font-size:14px; } .qsTopic b { color:#b07a1d; margin-inline-start:4px; }
+  .qsList { list-style:none; margin:0; padding:0; } .qsList li { padding:10px 0; border-top:1px solid #eee; } .qsList li:first-child { border-top:0; }
+  .qsList p { margin:0 0 6px; line-height:1.45; color:#1d2b24; } .qsN { background:#123c2e; color:#fff; border-radius:999px; font-size:12px; padding:1px 7px; margin-inline-start:4px; }
+  .qsMeta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12.5px; color:#888; }
+  .qsSrc { border-radius:999px; padding:2px 8px; font-size:12px; } .qsSrc.st { background:#e6f4ec; color:#16633f; } .qsSrc.ph { background:#eef1fb; color:#33478f; }
+  .qsEmpty { text-align:center; padding:20px 8px; color:#777; font-size:28px; } .qsEmpty p { font-size:15px; margin:6px 0 0; }
+  .qsClose { width:100%; margin:16px 0 0; }
+</style>
 </head>
 <body>
 
@@ -1763,21 +1779,31 @@ function renderMetrics(M) {
 async function showQuestions(pk) {
   const pr = pk === "_general" ? null : ((sellerHome && sellerHome.products) || {})[pk];
   const title = pr ? pick(pr, "name") : tt("General questions", "أسئلة عامة");
+  const close = "document.getElementById('qSheet').remove()";
   const box = document.createElement("div"); box.className = "nfcsheet"; box.id = "qSheet";
-  box.innerHTML = `<div class="box" style="max-width:520px;width:100%"><h2 style="margin-top:0">💬 ${tt("What buyers ask", "ماذا يسأل المشترون")}: ${esc(title)}</h2>
-    <div id="qSum"><p class="muted">${tt("Reading the questions…", "جارٍ قراءة الأسئلة…")}</p></div><ul class="qlist" id="qList"></ul>
-    <div class="row"><button class="ghost" onclick="document.getElementById('qSheet').remove()">${tt("Close", "إغلاق")}</button></div></div>`;
+  box.innerHTML = `<div class="qsBox" role="dialog" aria-label="${esc(tt("Questions", "الأسئلة"))}">
+    <div class="qsHead"><div><small>${tt("What buyers ask", "ماذا يسأل المشترون")}</small><h3>${esc(title)}</h3></div>
+      <button type="button" class="qsX" aria-label="${tt("Close", "إغلاق")}" onclick="${close}">×</button></div>
+    <div id="qSum"><p class="muted">${tt("Reading the questions…", "جارٍ قراءة الأسئلة…")}</p></div>
+    <div id="qList"></div>
+    <button type="button" class="ghost qsClose" onclick="${close}">${tt("Close", "إغلاق")}</button></div>`;
   document.body.appendChild(box);
   box.onclick = e => { if (e.target === box) box.remove(); };
   try {
     const r = await api("s.questions", { pk, summary: true }, tok());
-    const when = t => String(t || "").replace("T", " ").slice(5, 16);
-    $("qList").innerHTML = r.list.map(x => `<li>${x.src === "station" ? "📟" : "📱"} ${esc(x.q)} <span class="muted" style="font-size:12px">· ${esc(when(x.t))}</span></li>`).join("");
+    const when = t => { const d = new Date(String(t || "").replace(" ", "T")); return isNaN(d) ? String(t || "").slice(5, 16) : d.toLocaleString(lang === "ar" ? "ar-AE" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+    // the same question asked several times is shown once, with how many times
+    const groups = []; for (const x of r.list || []) { const k = String(x.q || "").trim().toLowerCase(); const g = groups.find(y => y.k === k);
+      if (g) { g.n++; g.srcs.add(x.src === "station" ? "station" : "phone"); } else groups.push({ k, q: x.q, t: x.t, n: 1, srcs: new Set([x.src === "station" ? "station" : "phone"]) }); }
+    const srcPill = s => s === "station" ? `<span class="qsSrc st">📟 ${tt("Kiosk", "الجهاز")}</span>` : `<span class="qsSrc ph">📱 ${tt("Phone", "الهاتف")}</span>`;
+    $("qList").innerHTML = groups.length ? `<div class="qsLabel">${tt("Questions", "الأسئلة")}</div><ul class="qsList">${groups.map(g => `<li>
+        <p>${esc(g.q)}${g.n > 1 ? ` <span class="qsN">×${g.n}</span>` : ""}</p>
+        <div class="qsMeta">${[...g.srcs].map(srcPill).join("")}<span>${esc(when(g.t))}</span></div></li>`).join("")}</ul>` : "";
     const S = r.summary;
-    $("qSum").innerHTML = !r.total ? `<p class="muted">${tt("No questions yet. When buyers tap this product and ask the AI, their questions appear here.", "لا توجد أسئلة بعد. عندما يلمس المشترون هذا المنتج ويسألون الذكاء الاصطناعي، تظهر أسئلتهم هنا.")}</p>`
-      : `<p style="margin:0 0 6px"><b>${r.total}</b> ${tt("questions", "سؤال")}. ${S && S.headline ? esc(S.headline) : ""}</p>
-         ${S && Array.isArray(S.topics) ? S.topics.map(x => `<div class="qtopic"><span><b>${esc(x.topic)}</b><br><span class="muted" style="font-size:13px">“${esc(x.example || "")}”</span></span><b>${esc(x.count)} ✋</b></div>`).join("") : ""}
-         <p class="muted" style="margin:10px 0 0;font-size:13px">📟 ${tt("asked on the station", "على الجهاز")} · 📱 ${tt("asked on a phone", "على الهاتف")}</p>`;
+    $("qSum").innerHTML = !r.total ? `<div class="qsEmpty">💬<p>${tt("No questions yet. When visitors ask about this, their questions appear here.", "لا أسئلة بعد. عندما يسأل الزوار، تظهر أسئلتهم هنا.")}</p></div>`
+      : `<div class="qsTop"><b>${r.total}</b><span>${r.total === 1 ? tt("question", "سؤال") : tt("questions", "أسئلة")}</span></div>
+         ${S && S.headline ? `<p class="qsHeadline">${esc(S.headline)}</p>` : ""}
+         ${S && Array.isArray(S.topics) && S.topics.length ? `<div class="qsLabel">${tt("Topics", "المواضيع")}</div><div class="qsTopics">${S.topics.map(x => `<span class="qsTopic">${esc(x.topic)} <b>${esc(x.count)}</b></span>`).join("")}</div>` : ""}`;
   } catch (e) { $("qSum").innerHTML = `<p class="msg">${esc(errText(e))}</p>`; }
 }
 // a drawn pencil (always the same on every phone: tip at the bottom-left, pointing "/")
