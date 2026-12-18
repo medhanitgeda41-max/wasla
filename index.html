@@ -811,95 +811,107 @@
 </style>
 <style>#kioskVisual { background:none; border:0; box-shadow:none; padding:0; }</style>
 <style id="kacss">
-  /* kiosk animation: plain SVG + CSS, built by tools/make_kiosk_animation.py (no video file) */
-  .ka { margin:0; text-align:center; } .kaSvg { width:100%; max-width:470px; height:auto; display:block; margin:0 auto; border-radius:14px; }
-  .ka [class*='ka'] { }
-  .ka .kaS, .ka .kaCabUp, .ka .kaSub, .ka .kaLab, .ka .kaWaves, .ka .kaGlow, .ka .kaReadGlow, .ka .kaHomeScene, .ka .kaPS, .ka .kaRipple, .ka .kaInside { opacity:0; }
-  .ka .kaHome, .ka .kaCabLow, .ka .sub-kaT0 { opacity:1; }
-  .ka .kaMic { transform-box:view-box; transform-origin:360px 262px; } .ka .kaPhone { transform-box:view-box; transform-origin:320px 138px; }
-  .ka .kaBox { transform-box:view-box; }
-  .ka.run .kaShell { animation:kaShell 49.0s linear infinite; }
-  .ka.run .kaMic { animation:kaMic 49.0s ease-in-out infinite; } .ka.run .kaBox { animation:kaBox 49.0s ease-in-out infinite; } .ka.run .kaPhone { animation:kaPhone 49.0s ease-in-out infinite; }
-  .ka.run .kaCabUp { animation:kaCabUp 49.0s linear infinite; } .ka.run .kaCabLow { animation:kaCabLow 49.0s linear infinite; }
-  .ka.run .kaHome { animation:kaHome 49.0s linear infinite; }
-  .ka.run .kaListen { animation:kaListen 49.0s linear infinite; }
-  .ka.run .kaGlow { animation:kaGlow 49.0s linear infinite; }
-  .ka.run .kaWaves { animation:kaWaves 49.0s linear infinite; }
-  .ka.run .kaAns1 { animation:kaAns1 49.0s linear infinite; }
-  .ka.run .kaProd { animation:kaProd 49.0s linear infinite; }
-  .ka.run .kaAns2 { animation:kaAns2 49.0s linear infinite; }
-  .ka.run .kaReadGlow { animation:kaReadGlow 49.0s linear infinite; }
-  .ka.run .kaL1 { animation:kaL1 49.0s linear infinite; }
-  .ka.run .kaL2 { animation:kaL2 49.0s linear infinite; }
-  .ka.run .kaL3 { animation:kaL3 49.0s linear infinite; }
-  .ka.run .kaL4 { animation:kaL4 49.0s linear infinite; }
-  .ka.run .kaL5 { animation:kaL5 49.0s linear infinite; }
-  .ka.run .kaInside { animation:kaInside 49.0s linear infinite; }
-  .ka.run .kaHomeScene { animation:kaHomeScene 49.0s linear infinite; }
-  .ka.run .kaP0 { animation:kaP0 49.0s linear infinite; }
-  .ka.run .kaP1 { animation:kaP1 49.0s linear infinite; }
-  .ka.run .kaP2 { animation:kaP2 49.0s linear infinite; }
-  .ka.run .kaP3 { animation:kaP3 49.0s linear infinite; }
-  .ka.run .kaRipple { animation:kaRipple 49.0s linear infinite; }
-  .ka.run .sub-kaT0 { animation:kaT0 49.0s linear infinite; }
-  .ka.run .sub-kaT0b { animation:kaT0b 49.0s linear infinite; }
-  .ka.run .sub-kaT1 { animation:kaT1 49.0s linear infinite; }
-  .ka.run .sub-kaT2 { animation:kaT2 49.0s linear infinite; }
-  .ka.run .sub-kaT3 { animation:kaT3 49.0s linear infinite; }
-  .ka.run .sub-kaT4 { animation:kaT4 49.0s linear infinite; }
-  .ka.run .sub-kaT5 { animation:kaT5 49.0s linear infinite; }
-  .ka.run .sub-kaT6 { animation:kaT6 49.0s linear infinite; }
-  .ka.run .sub-kaT7 { animation:kaT7 49.0s linear infinite; }
-  .ka.run .sub-kaT8 { animation:kaT8 49.0s linear infinite; }
-  .ka.run .sub-kaT9 { animation:kaT9 49.0s linear infinite; }
-  .ka.run .sub-kaT10 { animation:kaT10 49.0s linear infinite; }
+  /* kiosk video: plain SVG + CSS, built by tools/make_kiosk_animation.py (no video file) */
+  .ka { margin:0; text-align:center; } .kaSvg { width:100%; height:auto; display:block; margin:0 auto; border-radius:14px; }
+  .ka .kaS, .ka .kaSub, .ka .kaLab, .ka .kaWaves, .ka .kaGlow, .ka .kaReadGlow, .ka .kaHomeScene, .ka .kaPS, .ka .kaRipple, .ka .kaInside { opacity:0; }
+  .ka .kaHome { opacity:1; }
+  .ka .kaMic { transform-box:view-box; transform-origin:360px 262px; } .ka .kaPhone { transform-box:view-box; transform-origin:320px 138px; } .ka .kaBox { transform-box:view-box; }
+  .ka.run .kaShell { animation:kaShell 72.8s linear 1 both; } .ka.run .kaMic { animation:kaMic 72.8s linear 1 both; } .ka.run .kaBox { animation:kaBox 72.8s ease-in-out 1 both; } .ka.run .kaPhone { animation:kaPhone 72.8s ease-in-out 1 both; }
+  .ka.run .kaHome { animation:kaHome 72.8s linear 1 both; }
+  .ka.run .kaListen { animation:kaListen 72.8s linear 1 both; }
+  .ka.run .kaGlow { animation:kaGlow 72.8s linear 1 both; }
+  .ka.run .kaWaves { animation:kaWaves 72.8s linear 1 both; }
+  .ka.run .kaAns1 { animation:kaAns1 72.8s linear 1 both; }
+  .ka.run .kaProd { animation:kaProd 72.8s linear 1 both; }
+  .ka.run .kaAns2 { animation:kaAns2 72.8s linear 1 both; }
+  .ka.run .kaReadGlow { animation:kaReadGlow 72.8s linear 1 both; }
+  .ka.run .kaL1 { animation:kaL1 72.8s linear 1 both; }
+  .ka.run .kaL2 { animation:kaL2 72.8s linear 1 both; }
+  .ka.run .kaL3 { animation:kaL3 72.8s linear 1 both; }
+  .ka.run .kaL4 { animation:kaL4 72.8s linear 1 both; }
+  .ka.run .kaL5 { animation:kaL5 72.8s linear 1 both; }
+  .ka.run .kaInside { animation:kaInside 72.8s linear 1 both; }
+  .ka.run .kaHomeScene { animation:kaHomeScene 72.8s linear 1 both; }
+  .ka.run .kaP0 { animation:kaP0 72.8s linear 1 both; }
+  .ka.run .kaP1 { animation:kaP1 72.8s linear 1 both; }
+  .ka.run .kaP2 { animation:kaP2 72.8s linear 1 both; }
+  .ka.run .kaP3 { animation:kaP3 72.8s linear 1 both; }
+  .ka.run .kaRipple { animation:kaRipple 72.8s linear 1 both; }
+  .ka.run .sub-kaT0 { animation:kaT0 72.8s linear 1 both; }
+  .ka.run .sub-kaT0b { animation:kaT0b 72.8s linear 1 both; }
+  .ka.run .sub-kaT1 { animation:kaT1 72.8s linear 1 both; }
+  .ka.run .sub-kaT2 { animation:kaT2 72.8s linear 1 both; }
+  .ka.run .sub-kaT3 { animation:kaT3 72.8s linear 1 both; }
+  .ka.run .sub-kaT4 { animation:kaT4 72.8s linear 1 both; }
+  .ka.run .sub-kaT5 { animation:kaT5 72.8s linear 1 both; }
+  .ka.run .sub-kaT6 { animation:kaT6 72.8s linear 1 both; }
+  .ka.run .sub-kaT7 { animation:kaT7 72.8s linear 1 both; }
+  .ka.run .sub-kaT8 { animation:kaT8 72.8s linear 1 both; }
+  .ka.run .sub-kaT9 { animation:kaT9 72.8s linear 1 both; }
+  .ka.run .sub-kaT10 { animation:kaT10 72.8s linear 1 both; }
   .ka.run .kaRing { animation:kaPulse 1s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
   .ka.run .kaBar { animation:kaBar .5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; } .ka .b2 { animation-delay:.15s !important; } .ka .b3 { animation-delay:.3s !important; }
   @keyframes kaPulse { 0%,100% { transform:scale(1); opacity:1 } 50% { transform:scale(1.25); opacity:.4 } }
   @keyframes kaBar { from { transform:scaleY(.4) } to { transform:scaleY(1.3) } }
-  @keyframes kaHome { 0.000% { opacity:1 } 21.429% { opacity:1 } 22.041% { opacity:0 } 40.204% { opacity:0 } 40.816% { opacity:1 } 45.918% { opacity:1 } 46.531% { opacity:0 } 68.776% { opacity:0 } 69.388% { opacity:1 } 100.000% { opacity:1 } 100.000% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaListen { 0.000% { opacity:0 } 20.816% { opacity:0 } 21.429% { opacity:1 } 27.551% { opacity:1 } 28.163% { opacity:0 } 53.061% { opacity:0 } 53.673% { opacity:1 } 59.184% { opacity:1 } 59.796% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaGlow { 0.000% { opacity:0 } 20.816% { opacity:0 } 21.429% { opacity:1 } 27.551% { opacity:1 } 28.163% { opacity:0 } 53.061% { opacity:0 } 53.673% { opacity:1 } 59.184% { opacity:1 } 59.796% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaWaves { 0.000% { opacity:0 } 20.816% { opacity:0 } 21.429% { opacity:1 } 27.551% { opacity:1 } 28.163% { opacity:0 } 53.061% { opacity:0 } 53.673% { opacity:1 } 59.184% { opacity:1 } 59.796% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaAns1 { 0.000% { opacity:0 } 26.939% { opacity:0 } 27.551% { opacity:1 } 40.816% { opacity:1 } 41.429% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaProd { 0.000% { opacity:0 } 45.306% { opacity:0 } 45.918% { opacity:1 } 53.673% { opacity:1 } 54.286% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaAns2 { 0.000% { opacity:0 } 58.571% { opacity:0 } 59.184% { opacity:1 } 67.551% { opacity:1 } 68.163% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaReadGlow { 0.000% { opacity:0 } 44.490% { opacity:0 } 45.102% { opacity:1 } 47.143% { opacity:1 } 47.755% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaL1 { 0.000% { opacity:0 } 0.612% { opacity:0 } 1.224% { opacity:1 } 17.347% { opacity:1 } 17.959% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaL2 { 0.000% { opacity:0 } 3.265% { opacity:0 } 3.878% { opacity:1 } 17.347% { opacity:1 } 17.959% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaL3 { 0.000% { opacity:0 } 5.918% { opacity:0 } 6.531% { opacity:1 } 17.347% { opacity:1 } 17.959% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaL4 { 0.000% { opacity:0 } 8.571% { opacity:0 } 9.184% { opacity:1 } 17.347% { opacity:1 } 17.959% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaL5 { 0.000% { opacity:0 } 11.224% { opacity:0 } 11.837% { opacity:1 } 17.347% { opacity:1 } 17.959% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaInside { 0.000% { opacity:0 } 1.224% { opacity:0 } 1.837% { opacity:1 } 17.551% { opacity:1 } 18.163% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaHomeScene { 0.000% { opacity:0 } 68.776% { opacity:0 } 69.388% { opacity:1 } 99.184% { opacity:1 } 99.796% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaP0 { 0.000% { opacity:0 } 68.776% { opacity:0 } 69.388% { opacity:1 } 75.918% { opacity:1 } 76.531% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaP1 { 0.000% { opacity:0 } 75.306% { opacity:0 } 75.918% { opacity:1 } 82.857% { opacity:1 } 83.469% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaP2 { 0.000% { opacity:0 } 82.245% { opacity:0 } 82.857% { opacity:1 } 90.204% { opacity:1 } 90.816% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaP3 { 0.000% { opacity:0 } 89.592% { opacity:0 } 90.204% { opacity:1 } 99.184% { opacity:1 } 99.796% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaRipple { 0.000% { opacity:0 } 72.857% { opacity:0 } 73.469% { opacity:1 } 75.510% { opacity:1 } 76.122% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT0 { 0.000% { opacity:1 } 9.388% { opacity:1 } 10.000% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT0b { 0.000% { opacity:0 } 8.776% { opacity:0 } 9.388% { opacity:1 } 18.367% { opacity:1 } 18.980% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT1 { 0.000% { opacity:0 } 17.755% { opacity:0 } 18.367% { opacity:1 } 21.429% { opacity:1 } 22.041% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT2 { 0.000% { opacity:0 } 20.816% { opacity:0 } 21.429% { opacity:1 } 27.551% { opacity:1 } 28.163% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT3 { 0.000% { opacity:0 } 26.939% { opacity:0 } 27.551% { opacity:1 } 41.837% { opacity:1 } 42.449% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT4 { 0.000% { opacity:0 } 41.224% { opacity:0 } 41.837% { opacity:1 } 53.673% { opacity:1 } 54.286% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT5 { 0.000% { opacity:0 } 53.061% { opacity:0 } 53.673% { opacity:1 } 59.184% { opacity:1 } 59.796% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT6 { 0.000% { opacity:0 } 58.571% { opacity:0 } 59.184% { opacity:1 } 69.388% { opacity:1 } 70.000% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT7 { 0.000% { opacity:0 } 68.776% { opacity:0 } 69.388% { opacity:1 } 75.918% { opacity:1 } 76.531% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT8 { 0.000% { opacity:0 } 75.306% { opacity:0 } 75.918% { opacity:1 } 82.857% { opacity:1 } 83.469% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT9 { 0.000% { opacity:0 } 82.245% { opacity:0 } 82.857% { opacity:1 } 90.204% { opacity:1 } 90.816% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaT10 { 0.000% { opacity:0 } 89.592% { opacity:0 } 90.204% { opacity:1 } 100.000% { opacity:1 } 100.000% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaMic { 0.000% { transform:none } 19.592% { transform:none } 21.224% { transform:translate(-2px,-58px) rotate(-78deg) } 40.000% { transform:translate(-2px,-58px) rotate(-78deg) } 41.633% { transform:none } 52.041% { transform:none } 53.673% { transform:translate(-2px,-58px) rotate(-78deg) } 66.327% { transform:translate(-2px,-58px) rotate(-78deg) } 67.959% { transform:none } 100.000% { transform:none } }
-  @keyframes kaShell { 0% { opacity:1 } 1.633% { opacity:1 } 3.265% { opacity:.18 } 16.939% { opacity:.18 } 18.367% { opacity:1 } 100% { opacity:1 } }
-  @keyframes kaCabUp { 0.000% { opacity:0 } 19.796% { opacity:0 } 20.204% { opacity:1 } 41.020% { opacity:1 } 41.429% { opacity:0 } 52.245% { opacity:0 } 52.653% { opacity:1 } 67.347% { opacity:1 } 67.755% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaCabLow { 0.000% { opacity:1 } 19.796% { opacity:1 } 20.408% { opacity:0 } 40.816% { opacity:0 } 41.429% { opacity:1 } 52.245% { opacity:1 } 52.857% { opacity:0 } 67.143% { opacity:0 } 67.755% { opacity:1 } 100.000% { opacity:1 } }
-  @keyframes kaBox { 0.000% { transform:translate(-230px,-30px) } 42.245% { transform:translate(-230px,-30px) } 44.286% { transform:translate(-20px,-40px) } 45.102% { transform:translate(0,0) } 67.551% { transform:translate(0,0) } 69.184% { transform:translate(260px,-20px) } 100.000% { transform:translate(260px,-20px) } }
-  @keyframes kaPhone { 0.000% { transform:translate(230px,0) } 70.612% { transform:translate(230px,0) } 73.061% { transform:translate(-132px,150px) rotate(-26deg) } 75.510% { transform:translate(-132px,150px) rotate(-26deg) } 77.143% { transform:none } 100.000% { transform:none } }
-  .kaSubs { position:relative; height:56px; margin-top:6px; }
-  .kaSub { position:absolute; left:0; right:0; margin:0 auto; width:max-content; max-width:94%; background:rgba(15,20,18,.84); color:#fff; font-size:15px; line-height:1.35; padding:6px 12px; border-radius:6px; }
-  .ka figcaption { font-size:12.5px; color:#8a8372; margin-top:4px; }
-  @media (max-width:600px) { .kaSub { font-size:13px; } .kaSubs { height:62px; } }
-  @media (prefers-reduced-motion: reduce) { .ka * { animation:none !important; } }
+  @keyframes kaHome { 0.000% { opacity:1 } 25.412% { opacity:1 } 25.893% { opacity:0 } 40.041% { opacity:0 } 40.522% { opacity:1 } 43.819% { opacity:1 } 44.299% { opacity:0 } 66.140% { opacity:0 } 66.621% { opacity:1 } 100.000% { opacity:1 } }
+  @keyframes kaListen { 0.000% { opacity:0 } 24.931% { opacity:0 } 25.412% { opacity:1 } 31.593% { opacity:1 } 32.074% { opacity:0 } 50.893% { opacity:0 } 51.374% { opacity:1 } 56.319% { opacity:1 } 56.799% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaGlow { 0.000% { opacity:0 } 24.931% { opacity:0 } 25.412% { opacity:1 } 31.593% { opacity:1 } 32.074% { opacity:0 } 50.893% { opacity:0 } 51.374% { opacity:1 } 56.319% { opacity:1 } 56.799% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaWaves { 0.000% { opacity:0 } 24.931% { opacity:0 } 25.412% { opacity:1 } 31.593% { opacity:1 } 32.074% { opacity:0 } 50.893% { opacity:0 } 51.374% { opacity:1 } 56.319% { opacity:1 } 56.799% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaAns1 { 0.000% { opacity:0 } 31.113% { opacity:0 } 31.593% { opacity:1 } 40.522% { opacity:1 } 41.003% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaProd { 0.000% { opacity:0 } 43.338% { opacity:0 } 43.819% { opacity:1 } 51.374% { opacity:1 } 51.854% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaAns2 { 0.000% { opacity:0 } 55.838% { opacity:0 } 56.319% { opacity:1 } 66.621% { opacity:1 } 67.102% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaReadGlow { 0.000% { opacity:0 } 42.788% { opacity:0 } 43.269% { opacity:1 } 44.643% { opacity:1 } 45.124% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaL1 { 0.000% { opacity:0 } 0.893% { opacity:0 } 1.374% { opacity:1 } 17.857% { opacity:1 } 18.338% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaL2 { 0.000% { opacity:0 } 3.640% { opacity:0 } 4.121% { opacity:1 } 17.857% { opacity:1 } 18.338% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaL3 { 0.000% { opacity:0 } 6.387% { opacity:0 } 6.868% { opacity:1 } 17.857% { opacity:1 } 18.338% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaL4 { 0.000% { opacity:0 } 9.135% { opacity:0 } 9.615% { opacity:1 } 17.857% { opacity:1 } 18.338% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaL5 { 0.000% { opacity:0 } 11.882% { opacity:0 } 12.363% { opacity:1 } 17.857% { opacity:1 } 18.338% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaInside { 0.000% { opacity:0 } 1.305% { opacity:0 } 1.786% { opacity:1 } 18.132% { opacity:1 } 18.613% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaHomeScene { 0.000% { opacity:0 } 66.140% { opacity:0 } 66.621% { opacity:1 } 100.000% { opacity:1 } }
+  @keyframes kaP0 { 0.000% { opacity:0 } 66.140% { opacity:0 } 66.621% { opacity:1 } 75.549% { opacity:1 } 76.030% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaP1 { 0.000% { opacity:0 } 75.069% { opacity:0 } 75.549% { opacity:1 } 83.791% { opacity:1 } 84.272% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaP2 { 0.000% { opacity:0 } 83.310% { opacity:0 } 83.791% { opacity:1 } 90.659% { opacity:1 } 91.140% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaP3 { 0.000% { opacity:0 } 90.179% { opacity:0 } 90.659% { opacity:1 } 100.000% { opacity:1 } }
+  @keyframes kaRipple { 0.000% { opacity:0 } 70.536% { opacity:0 } 71.016% { opacity:1 } 72.940% { opacity:1 } 73.420% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT0 { 0.000% { opacity:1 } 6.181% { opacity:1 } 6.662% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT0b { 0.000% { opacity:0 } 5.701% { opacity:0 } 6.181% { opacity:1 } 18.544% { opacity:1 } 19.025% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT1 { 0.000% { opacity:0 } 18.063% { opacity:0 } 18.544% { opacity:1 } 25.412% { opacity:1 } 25.893% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT2 { 0.000% { opacity:0 } 24.931% { opacity:0 } 25.412% { opacity:1 } 31.593% { opacity:1 } 32.074% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT3 { 0.000% { opacity:0 } 31.113% { opacity:0 } 31.593% { opacity:1 } 40.522% { opacity:1 } 41.003% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT4 { 0.000% { opacity:0 } 40.041% { opacity:0 } 40.522% { opacity:1 } 49.451% { opacity:1 } 49.931% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT5 { 0.000% { opacity:0 } 48.970% { opacity:0 } 49.451% { opacity:1 } 56.319% { opacity:1 } 56.799% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT6 { 0.000% { opacity:0 } 55.838% { opacity:0 } 56.319% { opacity:1 } 66.621% { opacity:1 } 67.102% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT7 { 0.000% { opacity:0 } 66.140% { opacity:0 } 66.621% { opacity:1 } 75.549% { opacity:1 } 76.030% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT8 { 0.000% { opacity:0 } 75.069% { opacity:0 } 75.549% { opacity:1 } 83.791% { opacity:1 } 84.272% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT9 { 0.000% { opacity:0 } 83.310% { opacity:0 } 83.791% { opacity:1 } 90.659% { opacity:1 } 91.140% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaT10 { 0.000% { opacity:0 } 90.179% { opacity:0 } 90.659% { opacity:1 } 98.901% { opacity:1 } 99.382% { opacity:0 } 100.000% { opacity:0 } }
+  @keyframes kaMic { 0.000% { transform:none } 19.918% { transform:none } 21.566% { transform:translate(-2px,-58px) rotate(-78deg) } 38.599% { transform:translate(-2px,-58px) rotate(-78deg) } 40.247% { transform:none } 49.725% { transform:none } 51.374% { transform:translate(-2px,-58px) rotate(-78deg) } 64.698% { transform:translate(-2px,-58px) rotate(-78deg) } 66.346% { transform:none } 100.000% { transform:none } }
+  @keyframes kaShell { 0% { opacity:1 } 1.374% { opacity:1 } 2.473% { opacity:.18 } 17.857% { opacity:.18 } 18.819% { opacity:1 } 100% { opacity:1 } }
+  @keyframes kaBox { 0.000% { transform:translate(-230px,-30px) } 41.071% { transform:translate(-230px,-30px) } 42.720% { transform:translate(-20px,-40px) } 43.269% { transform:translate(0,0) } 66.346% { transform:translate(0,0) } 67.582% { transform:translate(260px,-20px) } 100.000% { transform:translate(260px,-20px) } }
+  @keyframes kaPhone { 0.000% { transform:translate(230px,0) } 67.720% { transform:translate(230px,0) } 70.467% { transform:translate(-63px,139px) rotate(-60deg) } 73.214% { transform:translate(-63px,139px) rotate(-60deg) } 74.863% { transform:none } 100.000% { transform:none } }
+  .kaSubs { position:relative; min-height:60px; margin-top:10px; }
+  .kaSub { position:absolute; left:0; right:0; margin:0 auto; width:max-content; max-width:94%; background:rgba(0,0,0,.78); color:#fff; font-size:17px; line-height:1.4; padding:7px 14px; border-radius:7px; }
+  @media (max-width:600px) { .kaSub { font-size:14px; } .kaSubs { min-height:70px; } }
+  @media (prefers-reduced-motion: reduce) { .ka.run .kaRing, .ka.run .kaBar { animation:none !important; } }
+</style>
+<style id="kaplayercss">
+  .kaPoster { position:relative; border-radius:14px; overflow:hidden; cursor:pointer; }
+  .kaPoster .kaSubs, .ka figcaption { display:none; }
+  .kaPoster::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,30,22,.05), rgba(10,30,22,.45)); pointer-events:none; }
+  .kaPlay { position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:12px; margin:0; padding:12px 22px 12px 14px;
+    background:#E9A23B; color:#1d2b24; border:0; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.3); cursor:pointer; text-align:start; }
+  .kaPlay:hover { background:#f2b552; } .kaPlay b { display:block; font-size:18px; } .kaPlay small { display:block; font-size:12.5px; opacity:.8; white-space:nowrap; }
+  .kaPlayIc { width:46px; height:46px; border-radius:50%; background:#0f2c22; color:#E9A23B; display:grid; place-items:center; font-size:18px; padding-left:3px; box-sizing:border-box; }
+  @media (max-width:600px) { .kaPlay { padding:8px 16px 8px 9px; gap:9px; } .kaPlay b { font-size:15px; } .kaPlay small { font-size:11px; } .kaPlayIc { width:36px; height:36px; font-size:14px; } }
+  .kaModal { position:fixed; inset:0; z-index:10000; background:#0b1612; display:none; flex-direction:column; align-items:center; justify-content:center; padding:14px; }
+  .kaModal.open { display:flex; }
+  .kaMTop { position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; gap:8px; }
+  .kaMTop button, .kaEnd button { margin:0; padding:10px 16px; border-radius:999px; border:1px solid #ffffff40; background:#ffffff14; color:#fff; font-size:15px; cursor:pointer; width:auto; }
+  .kaMTop button:hover, .kaEnd button:hover { background:#ffffff26; }
+  .kaMBody { width:min(94vw, 900px); }
+  .kaMBody .kaSvg { max-height:calc(100vh - 190px); width:auto; max-width:100%; }
+  .kaMBody .kaSubs { min-height:64px; }
+  .kaEnd { display:none; gap:10px; margin-top:6px; } .kaModal.ended .kaEnd { display:flex; } .kaEnd button.main { background:#E9A23B; color:#1d2b24; border-color:#E9A23B; }
 </style>
 </head>
 <body>
@@ -992,6 +1004,7 @@
           <ul class="lsList"><li><span class="lx" data-en="Shows every product with photos, prices and videos" data-ar="يعرض كل منتج بالصور والأسعار والفيديوهات"></span></li><li><span class="lx" data-en="Opens a product the moment its sample is placed on the reader" data-ar="يفتح المنتج فور وضع عيّنته على القارئ"></span></li><li><span class="lx" data-en="Keeps your catalogue on its memory card, so products stay visible without internet" data-ar="يحفظ كتالوجك على بطاقة الذاكرة، فتبقى المنتجات ظاهرة دون إنترنت"></span></li><li><span class="lx" data-en="Updated from your phone in a minute, no cables" data-ar="يُحدَّث من هاتفك خلال دقيقة، دون كابلات"></span></li></ul>
         </div>
         <div class="lsFeatVis"><div class="lsSpec" id="kioskVisual">
+            <div class="kaPoster" id="kaPosterBox">
             <figure class="ka" id="kioskAnim" aria-label="Animation: what is inside the Wasla kiosk, then visitors asking questions by microphone, placing a product on the reader, and someone at home tapping the product sticker with a phone">
               <svg viewBox="0 0 430 300" class="kaSvg" aria-hidden="true" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
                 <defs>
@@ -1089,8 +1102,7 @@
                   <circle cx="196" cy="187" r="4" fill="#E9A23B"/><circle cx="196" cy="187" r="1.3" fill="#151516"/>
                 </g>
                 <!-- the microphone cable: lying on the table, or stretched up when the mic is picked up -->
-                <path class="kaCabLow" d="M310 235 C 330 236 334 262 348 262" fill="none" stroke="#141416" stroke-width="4.5" stroke-linecap="round"/>
-                <path class="kaCabUp" d="M310 235 C 332 234 352 224 356 208" fill="none" stroke="#141416" stroke-width="4.5" stroke-linecap="round"/>
+                <path id="kaCable" d="M310 235 C 330 236 340 262 360 262" fill="none" stroke="#141416" stroke-width="4.5" stroke-linecap="round"><animate id="kaCabAnim" attributeName="d" dur="72.8s" begin="indefinite" fill="remove" calcMode="linear" values="M310 235 C 330 236 340 262 360 262;M310 235 C 330 236 340 262 360 262;M310 235 C 332 234 350 226 358 204;M310 235 C 332 234 350 226 358 204;M310 235 C 330 236 340 262 360 262;M310 235 C 330 236 340 262 360 262;M310 235 C 332 234 350 226 358 204;M310 235 C 332 234 350 226 358 204;M310 235 C 330 236 340 262 360 262;M310 235 C 330 236 340 262 360 262" keyTimes="0.00000;0.19918;0.21566;0.38599;0.40247;0.49725;0.51374;0.64698;0.66346;1.00000"/></path>
                 <g class="kaMic">
                   <path d="M372 262 C 378 262 382 261 388 260" fill="none" stroke="#141416" stroke-width="4.5" stroke-linecap="round"/>
                   <rect x="348" y="255" width="24" height="14" rx="5" fill="url(#kaBody)" stroke="#000" stroke-width=".6"/>
@@ -1153,21 +1165,23 @@
                 </g>
               </svg>
               <div class="kaSubs" aria-hidden="true">
-                <span class="kaSub sub-kaT0"><span class="lx" data-en="Meet the Wasla kiosk: what is inside" data-ar="تعرّف على جهاز وصلة: ما بداخله"></span></span>
-                <span class="kaSub sub-kaT0b"><span class="lx" data-en="Your products are stored inside, so browsing works without internet" data-ar="منتجاتك محفوظة داخله، فالتصفح يعمل دون إنترنت"></span></span>
-                <span class="kaSub sub-kaT1"><span class="lx" data-en="A visitor picks up the microphone and presses TALK" data-ar="يرفع الزائر الميكروفون ويضغط زر التحدث"></span></span>
+                <span class="kaSub sub-kaT0"><span class="lx" data-en="Meet the Wasla kiosk. Let us look inside." data-ar="تعرّف على جهاز وصلة. لننظر إلى داخله."></span></span>
+                <span class="kaSub sub-kaT0b"><span class="lx" data-en="Your products, photos and videos are stored on a memory card inside, so browsing works even without internet." data-ar="منتجاتك وصورك وفيديوهاتك محفوظة على بطاقة ذاكرة داخله، فالتصفح يعمل حتى دون إنترنت."></span></span>
+                <span class="kaSub sub-kaT1"><span class="lx" data-en="A visitor picks up the microphone and presses the TALK button." data-ar="يرفع الزائر الميكروفون ويضغط زر التحدث."></span></span>
                 <span class="kaSub sub-kaT2"><span class="lx" data-en="“What can I buy for under 50 dirhams?”" data-ar="«شو أقدر أشتري بأقل من خمسين درهم؟»"></span></span>
-                <span class="kaSub sub-kaT3"><span class="lx" data-en="Wasla shows the answer on the screen, from the producer’s real prices" data-ar="وصلة تعرض الإجابة على الشاشة من أسعار المنتِج الحقيقية"></span></span>
-                <span class="kaSub sub-kaT4"><span class="lx" data-en="Another visitor places a product on the tag reader: its page opens" data-ar="زائر آخر يضع منتجاً على قارئ الملصقات: تفتح صفحته"></span></span>
-                <span class="kaSub sub-kaT5"><span class="lx" data-en="«كم سعر خمس علب؟»  “How much for five boxes?”" data-ar="«كم سعر خمس علب؟»"></span></span>
-                <span class="kaSub sub-kaT6"><span class="lx" data-en="The total comes from the real price, worked out by the system, not guessed" data-ar="المجموع من السعر الحقيقي، يحسبه النظام ولا يخمّنه"></span></span>
-                <span class="kaSub sub-kaT7"><span class="lx" data-en="Weeks later, at home, someone taps the sticker on the box with a phone" data-ar="بعد أسابيع، في المنزل، يلمس أحدهم الملصق على العلبة بهاتفه"></span></span>
-                <span class="kaSub sub-kaT8"><span class="lx" data-en="The phone shows the product and who made it. No app needed" data-ar="يعرض الهاتف المنتج ومن صنعه، دون تطبيق"></span></span>
-                <span class="kaSub sub-kaT9"><span class="lx" data-en="They ask Wasla AI a question about it" data-ar="يسألون ذكاء وصلة سؤالاً عنه"></span></span>
-                <span class="kaSub sub-kaT10"><span class="lx" data-en="…and message the producer directly to order again" data-ar="…ويراسلون المنتِج مباشرة ليطلبوا مرة أخرى"></span></span>
+                <span class="kaSub sub-kaT3"><span class="lx" data-en="Wasla shows the answer on the screen, using the producer’s real prices." data-ar="وصلة تعرض الإجابة على الشاشة من أسعار المنتِج الحقيقية."></span></span>
+                <span class="kaSub sub-kaT4"><span class="lx" data-en="Another visitor places a product on the tag reader, and its page opens by itself." data-ar="زائر آخر يضع منتجاً على قارئ الملصقات، فتفتح صفحته تلقائياً."></span></span>
+                <span class="kaSub sub-kaT5"><span class="lx" data-en="“How much for five boxes?” (asked in Arabic)" data-ar="«كم سعر خمس علب؟»"></span></span>
+                <span class="kaSub sub-kaT6"><span class="lx" data-en="The system works out the total from the real price: 225 dirhams. Nothing is guessed." data-ar="يحسب النظام المجموع من السعر الحقيقي: 225 درهماً. لا تخمين."></span></span>
+                <span class="kaSub sub-kaT7"><span class="lx" data-en="Weeks later, at home, someone taps the sticker on the box with their phone." data-ar="بعد أسابيع، في المنزل، يلمس أحدهم الملصق على العلبة بهاتفه."></span></span>
+                <span class="kaSub sub-kaT8"><span class="lx" data-en="The phone shows the product and who made it. No app is needed." data-ar="يعرض الهاتف المنتج ومن صنعه، دون أي تطبيق."></span></span>
+                <span class="kaSub sub-kaT9"><span class="lx" data-en="They can ask Wasla AI a question about it." data-ar="يمكنهم سؤال ذكاء وصلة عنه."></span></span>
+                <span class="kaSub sub-kaT10"><span class="lx" data-en="And message the producer directly to order again." data-ar="ويراسلون المنتِج مباشرة ليطلبوا مرة أخرى."></span></span>
               </div>
               <figcaption><span class="lx" data-en="Animation: what is inside the kiosk and how people use it" data-ar="رسم متحرك: ما بداخل الجهاز وكيف يستخدمه الناس"></span></figcaption>
             </figure>
+              <button type="button" class="kaPlay" onclick="kaOpen()"><span class="kaPlayIc" aria-hidden="true">▶</span><span><b class="lx" data-en="Play video" data-ar="شغّل الفيديو"></b><small class="lx" data-en="About 1 minute · with voice" data-ar="حوالي دقيقة · مع صوت"></small></span></button>
+            </div>
             <div class="lsProto" id="protoPhotos"></div>
           </div></div>
       </section>
@@ -6989,10 +7003,45 @@ async function profileGPS() {                           // the Profile tab: loca
   catch (e) { $("pMsg").textContent = lang === "ar" ? "لم أستطع معرفة موقعك. اسمح للموقع وحاول مرة أخرى." : "Couldn't get your location. Allow location and try again."; }
 }
 </script>
+<div class="kaModal" id="kaModal" role="dialog" aria-modal="true" aria-label="Wasla video">
+  <div class="kaMTop"><button type="button" onclick="kaClose()">← <span class="lx" data-en="Back" data-ar="رجوع"></span></button><button type="button" id="kaSndBtn" onclick="kaSound()">🔊 <span class="lx" data-en="Sound on" data-ar="الصوت يعمل"></span></button></div>
+  <div class="kaMBody" id="kaModalBody"></div>
+  <div class="kaEnd"><button type="button" class="main" onclick="kaReplay()">↻ <span class="lx" data-en="Watch again" data-ar="شاهد مرة أخرى"></span></button><button type="button" onclick="kaClose()">← <span class="lx" data-en="Back to the page" data-ar="العودة إلى الصفحة"></span></button></div>
+</div>
 <script>
-// kiosk animation: plays only while it is on screen (saves battery on phones)
-(function () { const f = document.getElementById("kioskAnim"); if (!f) return;
-  if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => f.classList.toggle("run", e.isIntersecting))).observe(f); else f.classList.add("run"); })();
+// Kiosk video player: opens full screen, plays once with subtitles and a spoken voiceover (the device's own voice, no audio file).
+(function () {
+  const V = {"T": 72.8, "lines": [{"t": 0.0, "en": "Meet the Wasla kiosk. Let us look inside.", "ar": "تعرّف على جهاز وصلة. لننظر إلى داخله."}, {"t": 4.5, "en": "Your products, photos and videos are stored on a memory card inside, so browsing works even without internet.", "ar": "منتجاتك وصورك وفيديوهاتك محفوظة على بطاقة ذاكرة داخله، فالتصفح يعمل حتى دون إنترنت."}, {"t": 13.5, "en": "A visitor picks up the microphone and presses the talk button.", "ar": "يرفع الزائر الميكروفون ويضغط زر التحدث."}, {"t": 18.5, "en": "What can I buy for under fifty dirhams?", "ar": "شو أقدر أشتري بأقل من خمسين درهم؟"}, {"t": 23.0, "en": "Wasla shows the answer on the screen, using the producer's real prices.", "ar": "وصلة تعرض الإجابة على الشاشة من أسعار المنتِج الحقيقية."}, {"t": 29.5, "en": "Another visitor places a product on the tag reader, and its page opens by itself.", "ar": "زائر آخر يضع منتجاً على قارئ الملصقات، فتفتح صفحته تلقائياً."}, {"t": 36.0, "en": "How much for five boxes? They ask in Arabic.", "ar": "كم سعر خمس علب؟"}, {"t": 41.0, "en": "The system works out the total from the real price: two hundred and twenty five dirhams. Nothing is guessed.", "ar": "يحسب النظام المجموع من السعر الحقيقي: مئتان وخمسة وعشرون درهماً. لا تخمين."}, {"t": 48.5, "en": "Weeks later, at home, someone taps the sticker on the box with their phone.", "ar": "بعد أسابيع، في المنزل، يلمس أحدهم الملصق على العلبة بهاتفه."}, {"t": 55.0, "en": "The phone shows the product and who made it. No app is needed.", "ar": "يعرض الهاتف المنتج ومن صنعه، دون أي تطبيق."}, {"t": 61.0, "en": "They can ask Wasla A.I. a question about it.", "ar": "يمكنهم سؤال ذكاء وصلة عنه."}, {"t": 66.0, "en": "And message the producer directly, to order again.", "ar": "ويراسلون المنتِج مباشرة ليطلبوا مرة أخرى."}]};
+  const fig = document.getElementById("kioskAnim"), home = document.getElementById("kaPosterBox"), modal = document.getElementById("kaModal"), body = document.getElementById("kaModalBody");
+  if (!fig || !modal) return;
+  let timers = [], sound = true;
+  const tts = "speechSynthesis" in window ? window.speechSynthesis : null;
+  function voiceFor(prefix) { const vs = tts ? tts.getVoices() : []; return vs.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix) && /google|natural|premium|enhanced/i.test(v.name)) || vs.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix)); }
+  function speak(line) {
+    if (!sound || !tts) return;
+    tts.cancel();
+    let ar = (typeof lang !== "undefined" && lang === "ar"), v = voiceFor(ar ? "ar" : "en");
+    if (ar && !v) { ar = false; v = voiceFor("en"); }                 // no Arabic voice on this device: read the English line
+    const u = new SpeechSynthesisUtterance(ar ? line.ar : line.en);
+    u.lang = ar ? "ar-SA" : "en-GB"; if (v) u.voice = v; u.rate = 1; u.pitch = 1;
+    tts.speak(u);
+  }
+  function stop() { timers.forEach(clearTimeout); timers = []; if (tts) tts.cancel(); fig.classList.remove("run"); const a = document.getElementById("kaCabAnim"); try { a.endElement(); } catch (e) {} }
+  function play() {
+    stop(); modal.classList.remove("ended"); void fig.getBoundingClientRect();
+    fig.classList.add("run"); try { document.getElementById("kaCabAnim").beginElement(); } catch (e) {}
+    V.lines.forEach(l => timers.push(setTimeout(() => speak(l), l.t * 1000 + 200)));
+    timers.push(setTimeout(() => modal.classList.add("ended"), V.T * 1000));
+  }
+  window.kaOpen = function () { body.appendChild(fig); if (typeof applyLx === "function") applyLx(); modal.classList.add("open"); document.body.style.overflow = "hidden"; if (tts) tts.getVoices(); play(); };
+  window.kaClose = function () { stop(); modal.classList.remove("open", "ended"); home.insertBefore(fig, home.firstChild); document.body.style.overflow = ""; };
+  window.kaReplay = play;
+  window.kaSound = function () { sound = !sound; if (!sound && tts) tts.cancel(); const b = document.getElementById("kaSndBtn");
+    b.innerHTML = (sound ? "🔊 " : "🔇 ") + '<span class="lx" data-en="' + (sound ? "Sound on" : "Sound off") + '" data-ar="' + (sound ? "الصوت يعمل" : "الصوت متوقف") + '"></span>'; if (typeof applyLx === "function") applyLx(); };
+  home.addEventListener("click", e => { if (!e.target.closest(".kaPlay")) window.kaOpen(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) window.kaClose(); });
+  if (tts && tts.onvoiceschanged !== undefined) tts.onvoiceschanged = () => {};
+})();
 </script>
 </body>
 </html>
