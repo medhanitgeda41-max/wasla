@@ -1407,7 +1407,7 @@ function renderSellerProducts(products) {
         ${pick(pr, "desc") ? `<div class="ds">${esc(pick(pr, "desc"))}</div>` : ""}</div>
         <div class="pActs">
           <button class="upd" onclick="openEditProduct('${esc(key)}')">${PEN}${tt("Update", "تعديل")}</button>
-          <button onclick="writeTag('${esc(key)}')">${tt("NFC tag", "ملصق NFC")}</button>
+          <button onclick="writeTag('${esc(key)}')">${tt("Write NFC tag", "اكتب ملصق NFC")}</button>
           <button class="del" onclick="if(confirm(tt('Delete this product?', 'حذف هذا المنتج؟')))delProduct('${esc(key)}')">${tt("Delete", "حذف")}</button></div>
       ${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : `<div class="sprodNo">📦</div>`}</div>`).join("");
   $("sProductList").innerHTML = html || `<p class="muted" style="text-align:center">📦 No products yet. Press “Add product”.</p>`;
