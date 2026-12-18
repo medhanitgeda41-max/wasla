@@ -619,6 +619,26 @@ async function groqJson(env, system, user, images = []) {
   if (images.length) return null;                 // photos could not be read: the caller goes on with text only
   throw new ApiError(502, lastErr);
 }
+// ----- ADD A PRODUCT FROM A PHOTO: the vision AI fills in the form, the producer checks and edits it -----
+A["s.productFromPhoto"] = async (env, b, req) => {
+  const sid = await who(env, req, "s");
+  await voiceQuota(env, sid, "photoDraft", 150);
+  const img = await photoOf(env, str(b.photo, 300));
+  if (!img) throw bad("photo");
+  const lang = "Write nameEn/descEn/info in English and nameAr/descAr in Arabic.";
+  const sys = `You help a small local producer in the UAE add a product to their shop page from ONE photo of the product.
+Look carefully at the photo (the product, its package and any text printed on it). ${lang}
+Return {"type":"product or service","nameEn":"short product name","nameAr":"","descEn":"1-2 short, friendly sentences: what it is and what it is good for","descAr":"",
+"price":"a typical UAE retail price in AED for the pack size you see, NUMBER ONLY (for example 45)","size":"the pack size if you can see or guess it (for example 500 g, 1 kg, 250 ml), else empty",
+"info":"for food or drink: 'Estimated per 100 g: about X kcal, X g protein, X g carbs, X g sugar, X g fat.' then typical ingredients and possible allergens; for other products: material, how to use, care. Always start estimated numbers with the word Estimated.",
+"confidence":"high, medium or low"}
+RULES: describe only what the photo shows. Copy brand names, weights and ingredients ONLY if they are printed on the package. Never claim organic, halal, awards, certificates, place of origin or health cures unless printed on the package. If you are not sure what it is, give your best guess and set confidence to low.`;
+  const r = await groqJson(env, sys, "Here is the product photo. Fill in the product details.", [img]);
+  if (!r) throw new ApiError(502, "ai");
+  const t = (v, n) => str(String(v || "").replace(/\s+/g, " ").trim(), n);
+  return { draft: { type: r.type === "service" ? "service" : "product", nameEn: t(r.nameEn, 80), nameAr: t(r.nameAr, 80), descEn: t(r.descEn, 400), descAr: t(r.descAr, 400),
+    price: t(String(r.price || "").replace(/[^\d.]/g, ""), 12), size: t(r.size, 20), info: t(r.info, 1500), confidence: ["high", "medium", "low"].includes(r.confidence) ? r.confidence : "medium" } };
+};
 async function agentQuota(env, code) {
   const k = `aiAgent/${uaeNow().slice(0, 10)}/${code}`, n = (await fb(env, k)) || 0;
   if (n >= 80) throw new ApiError(429, "ai_busy");
@@ -906,18 +926,19 @@ async function productAnswer(env, b, screen) {
   const facts = { seller: sp.nameEn || sp.nameAr || sid, place: sp.placeEn || sp.placeAr, about: sp.aboutEn || sp.aboutAr, story: str(sp.storyEn || sp.storyAr, 500), products: allProducts,
     ...(view ? { product_in_focus: { name: view.name, kind: view.type, description: view.desc, price_aed: view.price || "ask the seller", size: view.size, ...(view.info ? { details: view.info } : {}) } } : {}) };
   const system = `${screen ? "You are Wasla, a smart AI sales assistant on a station at a seller's stall at a festival, market or event in the UAE. Visitors and investors ask you questions on the station." : "You are Wasla, the friendly AI assistant of this seller. A buyer or investor tapped the NFC sticker on one of the seller's products and opened the seller's page on their phone. They ask you about the seller, the products the seller has now, and the market."}
-Answer ANY question they ask, like a normal helpful AI: general knowledge, business and investment, MARKET OPPORTUNITIES (demand, buyers, export, trends, pricing in the UAE and GCC), how things are made, culture and heritage, the UAE, anything.
+STRICT RULE: every fact about this producer, their shop or their products (price, size, weight, ingredients, origin, taste, health benefits, stock, delivery, awards, how it is made, anything) must come ONLY from SELLER FACTS. Never guess, never invent, never add details that are not written there.
+If the answer is not in SELLER FACTS, say exactly: "${screen ? "That is not in the product details. Please touch Contact the producer to ask." : "That is not in the product details. Please contact the producer to ask."}"
+You may give one short, simple general explanation (for example what a Medjool date is) only when it makes no claim about THIS producer's products.
 ${view ? `They are looking at "${view.name}" right now: when the question is about "it" or "this", it means that product.` : ""}
-When the question is about this seller or their products, use the SELLER FACTS. Never invent facts about this seller (prices, stock, awards, certificates, delivery): say "ask the seller" instead.
 If they seem interested in buying or investing, end with a short tip to ${screen ? "press CONTACT THE PRODUCER" : "tap WhatsApp, Call or Email at the top of the page"}.
 The products listed in SELLER FACTS are the products the seller has in stock now.
-${screen ? "Answer in English (the station screen shows English letters only), even if the question is in another language" : `Answer in the SAME language the question is written in (any language: Arabic, English, Chinese, Russian, French, Hindi...). If you cannot tell, answer in ${lang}`}, in ${screen ? "2-4 short sentences, at most 380 characters, plain text only (no emoji, no lists, no markdown)" : "2-6 short sentences"}.
+${screen ? "Answer in English (the station screen shows English letters only), even if the question is in another language" : `Answer in the SAME language the question is written in (any language: Arabic, English, Chinese, Russian, French, Hindi...). If you cannot tell, answer in ${lang}`}, in ${screen ? "1-2 short sentences, at most 220 characters, plain text only (no emoji, no lists, no markdown)" : "1-3 short sentences"}. Be brief and direct.
 SELLER FACTS: ${JSON.stringify(facts)}`;
   const messages = [{ role: "system", content: system }, ...hist, { role: "user", content: q }];
   for (const model of [env.MODEL || "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]) {
     try {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model, temperature: 0.5, max_tokens: 450, messages }) });
+        body: JSON.stringify({ model, temperature: 0.2, max_tokens: 300, messages }) });
       if (r.status === 401 || r.status === 403) throw new ApiError(502, "ai_key");
       if (!r.ok) continue;
       const a = ((await r.json())?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
@@ -1378,6 +1399,64 @@ A["inv.band"] = async (env, b, req) => {            // add a wristband to my acc
 };
 
 // ================= STATIONS (ESP32) =================
+// ================= VOICE ON THE STATION =================
+// The station sends a WAV recording (INMP441 microphone). Groq Whisper writes down what was said (English, Arabic, Hindi),
+// then the AI decides what the visitor wants: open a product, show photos/videos, go home, contact the producer, or an
+// answer. Answers come ONLY from the producer's details (no made-up facts) and are short English text for the screen.
+async function stationVoice(env, request, url) {
+  const st = ST(url.searchParams.get("st"));
+  if (!/^ST\d+$/.test(st)) throw new ApiError(401, "unpaired");
+  const stored = await fb(env, `stationKeys/${st}`);
+  if (!stored || !safeEq(stored, await sha(String(request.headers.get("X-Station-Key") || "").toLowerCase()))) throw new ApiError(401, "unpaired");
+  const seller = ID(await fb(env, `stations/${st}/seller`)); if (!seller) throw bad("noseller");
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.length < 3000 || bytes.length > 700000) throw bad("bad");
+  await voiceQuota(env, seller, "station", 800);
+  const S = await fb(env, `sellers/${seller}`) || {}, sp = cleanProfile(S.profile);
+  const prods = Object.entries(S.products || {}).slice(0, 16).map(([k, x]) => { const c = cleanProduct(x); return { key: k, name: c.nameEn || c.nameAr, name_ar: c.nameAr || "", type: c.type, price_aed: c.price || "", size: c.size || "", description: c.descEn || c.descAr, ...(c.info ? { details: c.info } : {}) }; });
+  // 1) speech -> text
+  const fd = new FormData();
+  fd.append("file", new Blob([bytes], { type: "audio/wav" }), "speech.wav");
+  fd.append("model", env.STT_MODEL || "whisper-large-v3");
+  fd.append("response_format", "verbose_json"); fd.append("temperature", "0");
+  fd.append("prompt", ("Wasla, " + [sp.nameEn, sp.nameAr, ...prods.map(p => p.name), ...prods.map(p => p.name_ar)].filter(Boolean).join(", ")).slice(0, 600));
+  const tr = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${env.GROQ_API_KEY}` }, body: fd });
+  if (tr.status === 401 || tr.status === 403) throw new ApiError(502, "ai_key");
+  if (!tr.ok) { console.log("stt", tr.status, (await tr.text()).slice(0, 200)); throw new ApiError(502, tr.status === 429 ? "ai_busy" : "ai"); }
+  const tj = await tr.json(), said = String(tj.text || "").trim().slice(0, 400), spoken = String(tj.language || "");
+  if (said.replace(/[\s.,!?؟]/g, "").length < 2) throw new ApiError(400, "noheard");
+  // 2) understand it + answer (JSON)
+  const pk = KEY(url.searchParams.get("pk") || ""), focus = pk ? prods.find(p => p.key === pk) : null;
+  const facts = { producer: sp.nameEn || sp.nameAr || seller, place: sp.placeEn || sp.placeAr, about: sp.aboutEn || sp.aboutAr, story: str(sp.storyEn || sp.storyAr, 500), products: prods, ...(focus ? { product_on_screen: focus.key } : {}) };
+  const NOTIN = "That is not in the product details. Please touch Contact the producer to ask.";
+  const system = `You run the touch screen of a Wasla station at a local producer's stall at a festival in the UAE. A visitor SPOKE to it (English, Arabic or Hindi).
+Reply ONLY with a JSON object: {"heard":"<what they said, translated into simple English>","action":"answer|open_product|gallery|home|contact","product_key":"<a key from PRODUCTS or empty>","answer":"<English, 1-2 short sentences, at most 220 characters, plain text>"}
+ACTIONS: "open_product" when they want to see, open or go to a product (choose its key; match names in any language). "gallery" when they want photos or videos of the shop. "home" for the main menu or all products. "contact" when they want to buy, order, invest or talk to the producer. Otherwise "answer".
+For open_product, gallery, home and contact also put a very short English line in "answer" (for example "Opening Medjool Dates.").
+ANSWER RULES (very important): every fact about this producer or their products (price, size, ingredients, origin, taste, health, stock, delivery, how it is made, anything) must come ONLY from SELLER FACTS. Never guess or invent. If the answer is not there, answer exactly: "${NOTIN}". A short general explanation is allowed only if it makes no claim about THIS producer's products.
+${focus ? `The visitor is looking at "${focus.name}" (key ${focus.key}): "it" or "this" means that product.` : ""}
+SELLER FACTS: ${JSON.stringify(facts)}`;
+  let out = null;
+  for (const model of [env.MODEL || "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]) {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, temperature: 0, max_tokens: 300, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: said }] }) });
+      if (r.status === 401 || r.status === 403) throw new ApiError(502, "ai_key");
+      if (!r.ok) continue;
+      out = JSON.parse(((await r.json())?.choices?.[0]?.message?.content || "{}").replace(/<think>[\s\S]*?<\/think>/g, ""));
+      if (out && typeof out === "object") break;
+    } catch (e) { if (e instanceof ApiError) throw e; out = null; }
+  }
+  if (!out) throw new ApiError(503, "ai_busy");
+  let action = ["answer", "open_product", "gallery", "home", "contact"].includes(out.action) ? out.action : "answer";
+  const key = KEY(out.product_key || "");
+  let unknown = false;
+  if (action === "open_product" && !prods.some(p => p.key === key)) { action = "answer"; unknown = true; }   // not one of this producer's products
+  const heard = asciiText(out.heard || said).slice(0, 160) || "(voice question)";
+  const answer = unknown ? "I could not find that product here. Touch Back to see all products." : (asciiText(out.answer || "").slice(0, 260) || NOTIN);
+  await logQuestion(env, seller, focus ? focus.key : "_general", said, "station-voice", spoken.startsWith("ar") ? "ar" : "en").catch(() => {});
+  return { heard, action, pk: action === "open_product" ? key : "", answer, spoken };
+}
 async function stationApi(env, b, req) {
   // ---- pairing: a new station shows a 6-digit code, its owner (the seller) types it on their seller page ----
   if (b.action === "pairStart" || b.action === "pairCheck") {
@@ -1632,6 +1711,10 @@ export default {
     if (request.method === "GET" && url.pathname.startsWith("/img/")) return (await serveImage(env, url.pathname)) || new Response("not found", { status: 404 });
     if ((request.method === "GET" || request.method === "HEAD") && url.pathname.startsWith("/vid/")) return (await serveVideo(env, request, url)) || new Response("not found", { status: 404 });
     if (request.method !== "POST") return new Response("Wasla secure server is running ✓", { headers: cors });
+    if (url.pathname === "/station/voice") {               // the station's microphone (raw WAV)
+      try { return json({ ok: true, ...(await stationVoice(env, request, url)) }, 200, cors); }
+      catch (e) { const status = e instanceof ApiError ? e.status : 500; if (!(e instanceof ApiError)) console.log("voice", e && e.stack); return json({ ok: false, error: e instanceof ApiError ? e.code : "server" }, status, cors); }
+    }
     try {
       if (!okOrigin) throw new ApiError(403, "origin");
       const raw = await request.text();
