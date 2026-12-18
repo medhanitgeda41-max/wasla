@@ -151,6 +151,9 @@
   .scribble { display:block; width:min(300px, 70%); height:18px; margin:8px 0 14px; }
   [dir=rtl] .scribble { transform:scaleX(-1); }
   .heroText p { font-size:17px; max-width:470px; opacity:1; color:#F4E9D6; }
+  .heroText p.heroProb { margin:14px 0 10px; }
+  .heroText p.heroSol { margin:0; padding:10px 14px; border-left:4px solid var(--saffron,#E9A23B); background:rgba(20,24,40,.35); border-radius:0 8px 8px 0; }
+  [dir=rtl] .heroText p.heroSol { border-left:0; border-right:4px solid var(--saffron,#E9A23B); border-radius:8px 0 0 8px; }
   .steps { gap:10px; margin-top:20px; }
   .steps span { background:var(--wool); color:var(--madder2); border:0; backdrop-filter:none; font-weight:600; font-size:13.5px;
                 border-radius:4px; padding:7px 12px 7px 14px; position:relative; box-shadow:0 2px 0 rgba(0,0,0,.25); }
@@ -456,11 +459,12 @@
     <div class="heroText">
       <h1 data-t="heroTitle"></h1>
       <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 40 4, 70 15, 110 9 S 180 3, 215 10 S 270 14, 297 6" fill="none" stroke="#E9A23B" stroke-width="3.2" stroke-linecap="round"/></svg>
-      <p data-t="heroText"></p>
+      <p class="heroProb" data-t="heroText"></p>
+      <p class="heroSol" data-t="heroText2"></p>
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
     </div>
     <div class="heroVideo">
-      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=7" autoplay muted loop playsinline preload="auto" aria-label="A date producer shows how Wasla works: a short video"></video>
+      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=8" autoplay muted loop playsinline preload="auto" aria-label="A date producer shows how Wasla works: a short video"></video>
     </div>
     <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
   </div>
@@ -708,8 +712,8 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Your farm's story, told at every festival", heroText:"For local producers. Send your shop data to the Wasla station from Chrome on your laptop. Then anyone, anywhere, can use the station to show your products, and it answers investors for you, even while you are busy talking at the festival. NFC tags on your products help buyers discover you, even from miles away.",
-   step1:"① Add your products", step2:"② Send your shop data", step3:"③ Buyers contact you",
+   heroTitle:"Can't be at the festival? Your station can.", heroText:"Imagine you made lots of products at home to sell at a festival. Then, just before it starts, something important comes up: you can't go, or you have no one to sell your products and pitch them to investors.", heroText2:"Wasla solves this. Create a Wasla profile, then send your shop data to the station from your laptop. The station shows your products and answers investors' questions about any of them for you. On their phone, the AI even answers in their own language. Put our NFC tags on your products, and people you have never met can find you with one tap.",
+   step1:"① Create your Wasla profile", step2:"② Send your shop data", step3:"③ The station answers investors",
    ab1t:"1. Make your producer page", ab1:"Sign up, then add your farm or workshop, your story, your place on the map and your products with photos, videos and a short description.",
    ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. Your whole shop data is copied onto the station in a few minutes.",
    ab3t:"3. Let Wasla sell", ab3:"At the festival, visitors and investors browse your products and ask the AI. Interested buyers contact you by WhatsApp or email, even while you are busy.",
@@ -765,8 +769,8 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"قصة مزرعتك تُروى في كل مهرجان", heroText:"للمنتجين المحليين. أرسل بيانات متجرك إلى جهاز Wasla من متصفح Chrome على حاسوبك. بعدها يستطيع أي شخص، في أي مكان، استخدام الجهاز لعرض منتجاتك، ويجيب الجهاز المستثمرين نيابةً عنك حتى وأنت مشغول بالحديث في المهرجان. وتساعد ملصقات NFC على منتجاتك المشترين على اكتشافك حتى من مسافات بعيدة.",
-   step1:"① أضف منتجاتك", step2:"② أرسلها إلى الجهاز", step3:"③ يتواصل معك المشترون",
+   heroTitle:"لا تستطيع حضور المهرجان؟ جهازك يحضر عنك.", heroText:"تخيّل أنك صنعت في البيت منتجات كثيرة لتبيعها في مهرجان. وقبل بدايته بقليل يطرأ أمر مهم: لا تستطيع الذهاب، أو لا يوجد من يساعدك في البيع وعرض منتجاتك على المستثمرين.", heroText2:"Wasla يحل هذه المشكلة. أنشئ ملفاً في Wasla، ثم أرسل بيانات متجرك إلى الجهاز من حاسوبك. يعرض الجهاز منتجاتك ويجيب عن أسئلة المستثمرين عن أي منتج نيابةً عنك، وعلى هواتفهم يجيب الذكاء الاصطناعي بلغتهم. وضع ملصقات NFC على منتجاتك، فيجدك أشخاص لم تلتقِ بهم من قبل بلمسة واحدة.",
+   step1:"① أنشئ ملفك في Wasla", step2:"② أرسل بيانات متجرك", step3:"③ الجهاز يجيب المستثمرين",
    ab1t:"1. أنشئ صفحتك كمنتج", ab1:"سجّل، ثم أضف مزرعتك أو ورشتك وقصتك وموقعك على الخريطة ومنتجاتك مع الصور والفيديوهات ووصف قصير.",
    ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. يُنسخ متجرك كاملاً إلى الجهاز خلال دقائق.",
    ab3t:"3. دع Wasla يبيع", ab3:"في المهرجان يتصفح الزوار والمستثمرون منتجاتك ويسألون الذكاء الاصطناعي، ويتواصل معك المهتمون عبر واتساب أو البريد حتى وأنت مشغول.",
