@@ -812,11 +812,11 @@
 <style id="k3dcss">
   /* 3D kiosk: plain CSS shapes, no library, no image files (a few KB) */
   .k3d { margin:0 0 14px; text-align:center; }
-  .k3Stage { height:350px; perspective:900px; display:grid; place-items:center; cursor:grab; touch-action:pan-y; user-select:none; }
+  .k3Stage { height:380px; perspective:900px; display:grid; place-items:center; cursor:grab; touch-action:pan-y; user-select:none; }
   .k3Stage:active { cursor:grabbing; }
-  .k3Scene { position:relative; width:0; height:0; transform-style:preserve-3d; transform:translateY(58px) rotateX(-22deg) rotateY(var(--ry,-32deg)); }
+  .k3Scene { position:relative; width:0; height:0; transform-style:preserve-3d; transform:translateY(36px) rotateX(-22deg) rotateY(var(--ry,-32deg)); }
   .k3d.spin .k3Scene { animation:k3sway 9s ease-in-out infinite; }
-  @keyframes k3sway { 0%,100% { transform:translateY(58px) rotateX(-22deg) rotateY(-40deg); } 50% { transform:translateY(58px) rotateX(-22deg) rotateY(-14deg); } }
+  @keyframes k3sway { 0%,100% { transform:translateY(36px) rotateX(-22deg) rotateY(-40deg); } 50% { transform:translateY(36px) rotateX(-22deg) rotateY(-14deg); } }
   @media (prefers-reduced-motion: reduce) { .k3d.spin .k3Scene { animation:none; } }
   .k3Base, .k3Lid { position:absolute; transform-style:preserve-3d; }
   .k3F { position:absolute; background:#1c1c1f; backface-visibility:hidden; }
@@ -853,6 +853,11 @@
   .k3Ribbon { position:absolute; left:16px; bottom:4px; width:26px; height:8px; background:repeating-linear-gradient(90deg,#e53935 0 3px,#fbc02d 3px 6px,#43a047 6px 9px,#1e88e5 9px 12px); border-radius:1px; }
   .k3Shadow { position:absolute; width:260px; height:240px; left:-130px; top:-120px; transform:translateY(38px) rotateX(90deg); background:radial-gradient(ellipse, rgba(0,0,0,.28), transparent 65%); }
   .k3d figcaption { font-size:13px; color:#7a7468; margin-top:2px; }
+  @media (max-width:600px) { .k3Stage { height:330px; transform:scale(.72) translateX(-62px); transform-origin:50% 45%; } }
+  .k3Floor { position:absolute; width:520px; height:400px; left:-260px; top:-200px; transform:translateY(36px) rotateX(90deg); pointer-events:none; }
+  .k3Floor svg { display:block; }
+  .k3Port { position:absolute; left:142px; bottom:10px; width:14px; height:10px; border-radius:3px; background:#0b0b0c; box-shadow:inset 0 0 0 2px #3a3a40; }
+  .k3Back .k3Cable { right:auto; left:60px; top:auto; bottom:12px; width:10px; height:10px; }
 </style>
 <style>#kioskVisual { background:none; border:0; box-shadow:none; padding:0; }</style>
 </head>
@@ -951,8 +956,8 @@
                 <div class="k3Scene" id="k3Scene">
                   <div class="k3Base">
                     <div class="k3F k3Front"><i class="k3Screw" style="left:8px;top:8px"></i><i class="k3Screw" style="right:8px;top:8px"></i><i class="k3Screw" style="left:8px;bottom:8px"></i><i class="k3Screw" style="right:8px;bottom:8px"></i><i class="k3Hole" style="left:132px"></i><i class="k3Hole" style="left:166px"></i></div>
-                    <div class="k3F k3Back"></div><div class="k3F k3Left"></div>
-                    <div class="k3F k3Right"><i class="k3Cable"></i></div>
+                    <div class="k3F k3Back"><i class="k3Cable"></i></div><div class="k3F k3Left"></div>
+                    <div class="k3F k3Right"><i class="k3Port"></i></div>
                     <div class="k3F k3Top"><i class="k3Screw" style="left:8px;bottom:8px"></i><i class="k3Screw" style="right:8px;bottom:8px"></i><i class="k3Screw" style="left:8px;top:58px"></i><i class="k3Screw" style="right:8px;top:58px"></i>
                       <svg class="k3Logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#E9A23B"/><circle cx="20" cy="20" r="3.4" fill="#151516"/><g fill="none" stroke="#151516" stroke-width="3" stroke-linecap="round"><path d="M13 13a10 10 0 0 0 0 14M27 13a10 10 0 0 1 0 14"/><path d="M8.5 9a16 16 0 0 0 0 22M31.5 9a16 16 0 0 1 0 22"/></g></svg>
                       <span class="k3Emb">WASLA</span></div>
@@ -969,9 +974,41 @@
                     <div class="k3F k3LBack"></div><div class="k3F k3LLeft"></div><div class="k3F k3LRight"></div><div class="k3F k3LTop"></div>
                   </div>
                   <div class="k3Shadow"></div>
+                  <div class="k3Floor" aria-hidden="true"><svg viewBox="0 0 520 400" width="520" height="400">
+                    <defs>
+                      <linearGradient id="k3cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient>
+                      <linearGradient id="k3body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a50"/><stop offset=".45" stop-color="#202024"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
+                      <radialGradient id="k3head" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#9a9aa0"/><stop offset=".6" stop-color="#4a4a50"/><stop offset="1" stop-color="#1a1a1d"/></radialGradient>
+                      <pattern id="k3mesh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1" fill="#141416" opacity=".7"/></pattern>
+                      <filter id="k3blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+                    </defs>
+                    <!-- soft shadows on the table -->
+                    <g opacity=".28" filter="url(#k3blur)" transform="translate(5 6)">
+                      <path d="M366 250 C 400 252 402 302 436 302 C 468 302 472 262 471 226" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+                      <rect x="458" y="140" width="27" height="84" rx="13"/><circle cx="471" cy="128" r="21"/>
+                    </g>
+                    <!-- the flexible cable: from the station's side to the microphone -->
+                    <path d="M366 250 C 400 252 402 302 436 302 C 468 302 472 262 471 226" fill="none" stroke="url(#k3cab)" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M366 248 C 400 250 402 300 436 300 C 466 300 470 262 469 226" fill="none" stroke="#6a6a72" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+                    <!-- the TALK button on the wire -->
+                    <g transform="translate(430 301) rotate(4)">
+                      <rect x="-20" y="-11" width="40" height="22" rx="8" fill="url(#k3body)" stroke="#000" stroke-width=".8"/>
+                      <circle cx="-4" cy="0" r="6.5" fill="#E9A23B" stroke="#8a5a12" stroke-width="1"/><circle cx="-5.5" cy="-1.8" r="2" fill="#fff" opacity=".55"/>
+                      <text x="9" y="3" font-size="6" font-weight="700" fill="#cfcfd4" font-family="system-ui,sans-serif">TALK</text>
+                    </g>
+                    <!-- the handheld microphone, lying on the table next to the station -->
+                    <rect x="458" y="140" width="26" height="84" rx="12" fill="url(#k3body)" stroke="#000" stroke-width=".8" transform="rotate(90 471 182) rotate(-90 471 182)"/>
+                    <rect x="461" y="144" width="5" height="76" rx="2.5" fill="#fff" opacity=".12"/>
+                    <rect x="464" y="220" width="14" height="9" rx="4" fill="#151517"/>
+                    <rect x="457" y="212" width="28" height="7" rx="2" fill="#E9A23B"/>
+                    <circle cx="471" cy="128" r="21" fill="url(#k3head)" stroke="#0d0d0f" stroke-width="1.2"/>
+                    <circle cx="471" cy="128" r="20" fill="url(#k3mesh)"/>
+                    <ellipse cx="464" cy="120" rx="7" ry="4" fill="#fff" opacity=".25"/>
+                  </svg></div>
+                  
                 </div>
               </div>
-              <figcaption><span class="lx" data-en="3D view of our working prototype · drag to turn it" data-ar="عرض ثلاثي الأبعاد لنموذجنا الأولي العامل · اسحب لتدويره"></span></figcaption>
+              <figcaption><span class="lx" data-en="3D view of our prototype with the push-to-talk microphone · drag to turn it" data-ar="عرض ثلاثي الأبعاد لنموذجنا مع ميكروفون بزر التحدث · اسحب لتدويره"></span></figcaption>
             </figure>
             <div class="lsProto" id="protoPhotos"></div>
           </div></div>
@@ -6802,7 +6839,7 @@ async function profileGPS() {                           // the Profile tab: loca
   if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => fig.classList.toggle("spin", e.isIntersecting && !fig.dataset.dragged))).observe(fig);
   let down = false, x0 = 0, ry = -32;
   stage.addEventListener("pointerdown", e => { down = true; x0 = e.clientX; fig.dataset.dragged = "1"; fig.classList.remove("spin"); stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener("pointermove", e => { if (!down) return; ry = Math.max(-80, Math.min(30, ry + (e.clientX - x0) * 0.5)); x0 = e.clientX; scene.style.setProperty("--ry", ry + "deg"); });
+  stage.addEventListener("pointermove", e => { if (!down) return; /* limited, so the microphone never covers the text */ ry = Math.max(-42, Math.min(12, ry + (e.clientX - x0) * 0.5)); x0 = e.clientX; scene.style.setProperty("--ry", ry + "deg"); });
   const up = () => { down = false; }; stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
 })();
 </script>
