@@ -471,6 +471,28 @@
   .wxY { color:var(--teal); font-weight:800; } .wxN { color:var(--red); font-weight:800; } .wxU { color:var(--muted); }
   .wxNote { font-size:14px; color:var(--muted); }
   .wxTwo { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .wxTwo ul { margin:0; padding-inline-start:20px; } .wxTwo li { margin:0 0 6px; font-size:15px; }
+  .wxBand { border-radius:var(--radius,16px); padding:18px 20px; border:2px solid; }
+  .wxProb { background:#FBEDEB; border-color:#E2B4AE; } .wxSol { background:#EAF4EE; border-color:#9FCBB2; }
+  .wxTag { display:inline-block; font-size:12px; font-weight:800; letter-spacing:.08em; padding:3px 10px; border-radius:20px; margin:0 0 8px; color:#fff; }
+  .wxProb .wxTag { background:#B3261E; } .wxSol .wxTag { background:#2F6B4A; }
+  .wxBand h2 { margin:0 0 8px; font-size:22px; } .wxProb h2 { color:#8E1F18; } .wxSol h2 { color:#1F5A3C; }
+  .wxBand h3 { margin:0 0 6px; font-size:17px; }
+  .wxMoment, .wxFix { background:rgba(255,255,255,.7); border-radius:12px; padding:14px; position:relative; }
+  .wxMoment p { margin:0; font-size:15px; } .wxFix ul { margin:0; padding-inline-start:18px; } .wxFix li { margin:0 0 5px; font-size:15px; }
+  .wxNum { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:#fff; margin-bottom:6px; }
+  .wxProb .wxNum { background:#B3261E; } .wxSol .wxNum { background:#2F6B4A; }
+  .wxArrow { text-align:center; font-size:28px; color:var(--muted); margin:-6px 0; }
+  .wxMap td { text-align:start !important; } .wxMap th { text-align:start !important; }
+  .wxMap td:first-child { color:#8E1F18; } .wxMap td:first-child::before { content:"✗ "; font-weight:800; }
+  .wxMap td.wxUs::before { content:"✓ "; color:#2F6B4A; font-weight:800; }
+  .wxJourney { display:flex; align-items:stretch; gap:8px; }
+  .wxJourney > div:not(.wxJA) { flex:1; background:var(--sand,#f6f1e8); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .wxJourney b { display:block; } .wxJourney p { margin:2px 0 0; font-size:14px; color:var(--muted); }
+  .wxJA { align-self:center; font-size:20px; color:var(--muted); } [dir=rtl] .wxJA { transform:scaleX(-1); }
+  .wxPrices { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:6px 0 10px; }
+  .wxPrices > div { background:var(--sand,#f6f1e8); border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center; }
+  .wxPrices b { display:block; font-size:19px; color:var(--madder,var(--brown)); } .wxPrices p { margin:2px 0 0; font-size:13.5px; color:var(--muted); }
+  @media (max-width:620px){ .wxJourney { flex-direction:column; } .wxJA { transform:rotate(90deg); } [dir=rtl] .wxJA { transform:rotate(90deg); } .wxPrices { grid-template-columns:1fr 1fr; } }
   .wxWhy { border:2px solid var(--saffron,#E9A23B); }
   .wxGo { margin-top:10px; padding:12px 20px; border-radius:12px; font-size:16px; font-weight:600; }
   @media (max-width:620px){ .wxParts, .wxTwo { grid-template-columns:1fr; } .wxCard { padding:16px; } }
@@ -510,62 +532,93 @@
   <section id="seller">
     <!-- log in / sign up (sLogin = the whole card, sSignIn = log in part, sRegister = sign up part) -->
     <div id="sLogin">
-    <!-- ================= ABOUT WASLA (from the project idea) ================= -->
+    <!-- ================= ABOUT WASLA (from the Tatweer pitch) ================= -->
     <div class="wx" id="aboutWasla">
-      <div class="wxCard">
-        <h2 class="lx" data-en="The problem" data-ar="المشكلة"></h2>
-        <p class="lx" data-en="At festivals and markets across the UAE, local sellers stand alone at busy stalls. While they serve one customer, other buyers and partners walk past with unanswered questions and leave. Business cards get lost and contacts are never followed up." data-ar="في المهرجانات والأسواق في الإمارات، يقف البائعون المحليون وحدهم في أكشاك مزدحمة. وبينما يخدمون زبوناً واحداً، يمرّ مشترون وشركاء آخرون بأسئلة بلا إجابة ثم يغادرون. وتضيع بطاقات العمل ولا تتم متابعة جهات الاتصال."></p>
-      </div>
-      <div class="wxCard">
-        <h2><span class="lx" data-en="Our system: Wasla" data-ar="نظامنا: وصلة"></span> <span class="wxAr">(وصلة)</span></h2>
-        <p class="lx" data-en="Wasla is an AI sales assistant for the stall. It has three parts:" data-ar="وصلة مساعد مبيعات ذكي للكشك، ويتكون من ثلاثة أجزاء:"></p>
-        <div class="wxParts">
-          <div class="wxPart"><div class="wxIco">🖥️</div><b class="lx" data-en="The Wasla station" data-ar="جهاز وصلة"></b><p class="lx" data-en="A small touch-screen device with an NFC reader, sold once to the seller." data-ar="جهاز صغير بشاشة لمس وقارئ NFC، يُباع للبائع مرة واحدة."></p></div>
-          <div class="wxPart"><div class="wxIco">🏷️</div><b class="lx" data-en="NFC stickers" data-ar="ملصقات NFC"></b><p class="lx" data-en="Placed on product samples." data-ar="توضع على عينات المنتجات."></p></div>
-          <div class="wxPart"><div class="wxIco">💻</div><b class="lx" data-en="Seller dashboard" data-ar="لوحة البائع"></b><p class="lx" data-en="A website for the profile and products." data-ar="موقع للملف الشخصي والمنتجات."></p></div>
-        </div>
-      </div>
-      <div class="wxCard">
-        <h2 class="lx" data-en="How it solves the problem" data-ar="كيف يحل المشكلة"></h2>
-        <ol class="wxSteps">
-          <li><span class="lx" data-en="The seller prepares everything once at home." data-ar="يجهّز البائع كل شيء مرة واحدة في المنزل."></span></li>
-          <li><span class="lx" data-en="At any festival, a visitor taps a sample on the station to see the product." data-ar="في أي مهرجان، يلمس الزائر العيّنة على الجهاز ليرى المنتج."></span></li>
-          <li><span class="lx" data-en="They ask the AI anything: how it is made, the price, or the market chance in the UAE and GCC." data-ar="يسأل الذكاء الاصطناعي أي شيء: كيف صُنع، والسعر، وفرصته في سوق الإمارات والخليج."></span></li>
-          <li><span class="lx" data-en="If interested, the visitor scans the live QR code and sends the seller a ready-made email or WhatsApp message." data-ar="إذا اهتم، يمسح الزائر رمز QR المباشر ويرسل للبائع رسالة جاهزة بالبريد أو واتساب."></span></li>
-        </ol>
-        <p class="lx wxKey" data-en="No contact is lost." data-ar="لا تضيع أي جهة اتصال."></p>
-      </div>
-      <div class="wxCard">
-        <h2 class="lx" data-en="What makes Wasla different" data-ar="ما الذي يميّز وصلة"></h2>
-        <div class="wxTableWrap"><table class="wxTable">
-          <thead><tr><th></th><th><span class="lx" data-en="Store screens (lift and learn)" data-ar="شاشات المتاجر (ارفع وتعلّم)"></span></th><th><span class="lx" data-en="Trade show lead apps" data-ar="تطبيقات جمع العملاء في المعارض"></span></th><th class="wxUs"><span class="lx" data-en="Wasla" data-ar="وصلة"></span></th></tr></thead>
-          <tbody>
-            <tr><td><span class="lx" data-en="Shows the product" data-ar="يعرض المنتج"></span></td><td><span class="wxY" aria-label="yes">✓</span></td><td><span class="wxU">–</span></td><td class="wxUs"><span class="wxY" aria-label="yes">✓</span></td></tr>
-            <tr><td><span class="lx" data-en="AI answers questions" data-ar="الذكاء الاصطناعي يجيب"></span></td><td><span class="wxN" aria-label="no">✗</span></td><td><span class="wxU">–</span></td><td class="wxUs"><span class="wxY" aria-label="yes">✓</span></td></tr>
-            <tr><td><span class="lx" data-en="Captures contacts" data-ar="يجمع جهات الاتصال"></span></td><td><span class="wxN" aria-label="no">✗</span></td><td><span class="wxY" aria-label="yes">✓</span></td><td class="wxUs"><span class="wxY" aria-label="yes">✓</span></td></tr>
-            <tr><td><span class="lx" data-en="No staff or badges needed" data-ar="بلا موظفين أو بطاقات"></span></td><td><span class="wxU">–</span></td><td><span class="wxN" aria-label="no">✗</span></td><td class="wxUs"><span class="wxY" aria-label="yes">✓</span></td></tr>
-            <tr><td><span class="lx" data-en="Low cost, any festival or market" data-ar="تكلفة منخفضة، أي مهرجان أو سوق"></span></td><td><span class="wxN" aria-label="no">✗</span></td><td><span class="wxU">–</span></td><td class="wxUs"><span class="wxY" aria-label="yes">✓</span></td></tr>
-          </tbody></table></div>
-        <p class="lx wxNote" data-en="Store screens are costly fixed installs for big brands. Lead apps need event badges and a staff member to scan. Wasla brings both together in one low-cost station." data-ar="شاشات المتاجر تركيبات ثابتة مكلفة للعلامات الكبرى، وتطبيقات جمع العملاء تحتاج بطاقات الفعالية وموظفاً للمسح. وصلة تجمع الاثنين في جهاز واحد منخفض التكلفة."></p>
-      </div>
-      <div class="wxCard">
-        <h2 class="lx" data-en="Business model" data-ar="نموذج العمل"></h2>
+
+      <div class="wxBand wxProb">
+        <div class="wxTag"><span class="lx" data-en="THE PROBLEM" data-ar="المشكلة"></span></div>
+        <h2 class="lx" data-en="Two moments when a seller loses a customer" data-ar="لحظتان يخسر فيهما البائع زبوناً"></h2>
         <div class="wxTwo">
-          <div><h3 class="lx" data-en="Costs" data-ar="التكاليف"></h3><ul>
-            <li><span class="lx" data-en="Hardware: about AED 220 per station in parts." data-ar="الأجهزة: نحو 220 درهماً لكل جهاز (القطع)."></span></li>
-            <li><span class="lx" data-en="Software: about AED 0 a month today on free plans for the website, server and database." data-ar="البرمجيات: نحو 0 درهم شهرياً حالياً بالخطط المجانية للموقع والخادم وقاعدة البيانات."></span></li>
-            <li><span class="lx" data-en="AI: under 1 fils per question; 1,000 questions cost about AED 2.6." data-ar="الذكاء الاصطناعي: أقل من فلس للسؤال؛ 1,000 سؤال بنحو 2.6 درهم."></span></li>
-            <li><span class="lx" data-en="As Wasla grows, hosting rises to about AED 20–100 a month." data-ar="مع نمو وصلة، ترتفع الاستضافة إلى نحو 20–100 درهم شهرياً."></span></li>
-          </ul></div>
-          <div><h3 class="lx" data-en="Revenue" data-ar="الإيرادات"></h3><ul>
-            <li><b><span class="lx" data-en="Station sale:" data-ar="بيع الجهاز:"></span></b> <span class="lx" data-en="one payment, used at every festival and market for years." data-ar="دفعة واحدة، يُستخدم في كل مهرجان وسوق لسنوات."></span></li>
-            <li><b><span class="lx" data-en="Wasla Plus:" data-ar="وصلة بلس:"></span></b> <span class="lx" data-en="a monthly subscription with an AI sales coach, buyer ranking and analytics." data-ar="اشتراك شهري مع مدرّب مبيعات ذكي وترتيب للمشترين وتحليلات."></span></li>
-          </ul></div>
+          <div class="wxMoment"><div class="wxNum">1</div><h3 class="lx" data-en="At the stall" data-ar="عند الكشك"></h3>
+            <p class="lx" data-en="One family member explains products while another packs orders. One visitor wants a gift under AED 50, another asks about delivery to Abu Dhabi, a third can't read a label. Each question is simple, but answering all of them during a sale is hard, so visitors leave." data-ar="فرد من العائلة يشرح المنتجات وآخر يجهّز الطلبات. زائر يريد هدية بأقل من 50 درهماً، وآخر يسأل عن التوصيل إلى أبوظبي، وثالث لا يفهم الملصق. كل سؤال بسيط، لكن الإجابة عنها جميعاً أثناء البيع صعبة، فيغادر الزوار."></p></div>
+          <div class="wxMoment"><div class="wxNum">2</div><h3 class="lx" data-en="Days later" data-ar="بعد أيام"></h3>
+            <p class="lx" data-en="A visitor finishes the honey, shares the dates with friends or wants a bigger order. By then the stall is packed away and nobody remembers the business name. The product sold itself, but the buyer has no way back to the maker." data-ar="ينهي الزائر العسل، أو يشارك التمر مع أصدقائه، أو يريد طلباً أكبر. لكن الكشك أُغلق ولا أحد يتذكر اسم النشاط. المنتج باع نفسه، لكن المشتري لا يجد طريقاً للعودة إلى صانعه."></p></div>
         </div>
       </div>
+
+      <div class="wxArrow" aria-hidden="true">↓</div>
+
+      <div class="wxBand wxSol">
+        <div class="wxTag"><span class="lx" data-en="OUR SOLUTION" data-ar="حلّنا"></span></div>
+        <h2><span class="lx" data-en="Wasla: a way back to the maker" data-ar="وصلة: طريق العودة إلى الصانع"></span> <span class="wxAr">(وصلة)</span></h2>
+        <p class="lx" data-en="One catalogue that the family controls, reached in two ways: on a kiosk at the stall, and on a phone through a tag on the product." data-ar="كتالوج واحد تتحكم به العائلة، يُفتح بطريقتين: على جهاز عند الكشك، وعلى الهاتف عبر ملصق على المنتج."></p>
+        <div class="wxTwo">
+          <div class="wxFix"><div class="wxNum">1</div><h3 class="lx" data-en="Countertop kiosk at the stall" data-ar="جهاز على طاولة الكشك"></h3>
+            <ul>
+              <li><span class="lx" data-en="Visitors browse products and compare prices on their own." data-ar="يتصفح الزوار المنتجات ويقارنون الأسعار بأنفسهم."></span></li>
+              <li><span class="lx" data-en="They ask by touch or with a push-to-talk voice button, in Arabic or English." data-ar="يسألون باللمس أو بزر التحدث الصوتي، بالعربية أو الإنجليزية."></span></li>
+              <li><span class="lx" data-en="Answers come only from information the seller approved; missing details go to the family." data-ar="الإجابات من معلومات وافق عليها البائع فقط، وما ينقص يُحال إلى العائلة."></span></li>
+              <li><span class="lx" data-en="Products stay visible even when the internet fails." data-ar="تبقى المنتجات ظاهرة حتى لو انقطع الإنترنت."></span></li>
+            </ul></div>
+          <div class="wxFix"><div class="wxNum">2</div><h3 class="lx" data-en="NFC tag on every product" data-ar="ملصق NFC على كل منتج"></h3>
+            <ul>
+              <li><span class="lx" data-en="Anyone holding the product taps it with a phone. No app needed." data-ar="من يحمل المنتج يلمسه بهاتفه. بلا تطبيق."></span></li>
+              <li><span class="lx" data-en="The producer's page opens: who made it, the varieties, how to order." data-ar="تُفتح صفحة المنتِج: من صنعه، والأنواع، وطريقة الطلب."></span></li>
+              <li><span class="lx" data-en="The buyer sends a WhatsApp enquiry with the product, quantity and date." data-ar="يرسل المشتري استفساراً عبر واتساب بالمنتج والكمية والتاريخ."></span></li>
+              <li><span class="lx" data-en="The family updates prices and ordering details without reprinting packaging." data-ar="تحدّث العائلة الأسعار وتفاصيل الطلب دون إعادة طباعة العبوات."></span></li>
+            </ul></div>
+        </div>
+      </div>
+
+      <div class="wxCard">
+        <h2 class="lx" data-en="Problem and answer, side by side" data-ar="المشكلة والحل جنباً إلى جنب"></h2>
+        <div class="wxTableWrap"><table class="wxTable wxMap">
+          <thead><tr><th><span class="lx" data-en="The problem" data-ar="المشكلة"></span></th><th class="wxUs"><span class="lx" data-en="How Wasla solves it" data-ar="كيف تحلها وصلة"></span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="lx" data-en="Too many simple questions at once" data-ar="أسئلة بسيطة كثيرة في وقت واحد"></span></td><td class="wxUs"><span class="lx" data-en="The kiosk answers them while the seller serves someone else" data-ar="الجهاز يجيب بينما يخدم البائع زبوناً آخر"></span></td></tr>
+            <tr><td><span class="lx" data-en="Labels in an unfamiliar language" data-ar="ملصقات بلغة غير مألوفة"></span></td><td class="wxUs"><span class="lx" data-en="Bilingual answers, by voice or touch" data-ar="إجابات بلغتين، بالصوت أو اللمس"></span></td></tr>
+            <tr><td><span class="lx" data-en="Nobody remembers the business name" data-ar="لا أحد يتذكر اسم النشاط"></span></td><td class="wxUs"><span class="lx" data-en="A tag on the box opens the producer's page" data-ar="ملصق على العلبة يفتح صفحة المنتِج"></span></td></tr>
+            <tr><td><span class="lx" data-en="A vague 'hello' message" data-ar="رسالة 'مرحباً' غامضة"></span></td><td class="wxUs"><span class="lx" data-en="An enquiry that already says product, quantity and date" data-ar="استفسار يذكر المنتج والكمية والتاريخ"></span></td></tr>
+            <tr><td><span class="lx" data-en="Prices change after printing" data-ar="تتغير الأسعار بعد الطباعة"></span></td><td class="wxUs"><span class="lx" data-en="The family edits the catalogue online" data-ar="تعدّل العائلة الكتالوج عبر الإنترنت"></span></td></tr>
+          </tbody></table></div>
+      </div>
+
+      <div class="wxCard">
+        <h2 class="lx" data-en="The customer journey" data-ar="رحلة الزبون"></h2>
+        <div class="wxJourney">
+          <div><b class="lx" data-en="At the counter" data-ar="عند الكشك"></b><p class="lx" data-en="Explore products and compare prices" data-ar="استكشف المنتجات وقارن الأسعار"></p></div>
+          <div class="wxJA" aria-hidden="true">→</div>
+          <div><b class="lx" data-en="At home" data-ar="في المنزل"></b><p class="lx" data-en="Tap the tag and find the producer" data-ar="المس الملصق واعثر على المنتِج"></p></div>
+          <div class="wxJA" aria-hidden="true">→</div>
+          <div><b class="lx" data-en="With the seller" data-ar="مع البائع"></b><p class="lx" data-en="Confirm the order directly" data-ar="أكّد الطلب مباشرة"></p></div>
+        </div>
+      </div>
+
+      <div class="wxCard">
+        <h2 class="lx" data-en="What we have already built" data-ar="ما بنيناه حتى الآن"></h2>
+        <p class="lx" data-en="A working countertop prototype with a custom enclosure, touchscreen and tag reader. In our test, a person tapped the NFC sticker on a coffee cup, opened the seller's page and sent a WhatsApp enquiry that reached the café, with no app needed. Still to measure: paid orders and repeat business." data-ar="نموذج أولي يعمل على الطاولة بهيكل مخصص وشاشة لمس وقارئ ملصقات. في تجربتنا، لمس شخص ملصق NFC على كوب قهوة، ففتح صفحة البائع وأرسل استفساراً عبر واتساب وصل إلى المقهى، بلا تطبيق. ما زال علينا قياس الطلبات المدفوعة والطلبات المتكررة."></p>
+      </div>
+
+      <div class="wxCard">
+        <h2 class="lx" data-en="Proposed pricing" data-ar="الأسعار المقترحة"></h2>
+        <div class="wxPrices">
+          <div><b><span class="lx" data-en="Free" data-ar="مجاناً"></span></b><p class="lx" data-en="Basic storefront link" data-ar="رابط متجر أساسي"></p></div>
+          <div><b><span class="lx" data-en="AED 499" data-ar="499 درهماً"></span></b><p class="lx" data-en="Countertop kiosk" data-ar="جهاز الطاولة"></p></div>
+          <div><b><span class="lx" data-en="AED 79 / month" data-ar="79 درهماً / شهرياً"></span></b><p class="lx" data-en="Voice and analytics" data-ar="الصوت والتحليلات"></p></div>
+          <div><b><span class="lx" data-en="AED 75" data-ar="75 درهماً"></span></b><p class="lx" data-en="100 NFC stickers" data-ar="100 ملصق NFC"></p></div>
+        </div>
+        <p class="lx wxNote" data-en="Event organisers can also rent devices for festivals. Prices will be tested with sellers first." data-ar="ويمكن لمنظمي الفعاليات استئجار الأجهزة للمهرجانات. سنختبر الأسعار مع البائعين أولاً."></p>
+      </div>
+
       <div class="wxCard wxWhy">
-        <h2 class="lx" data-en="Why Wasla" data-ar="لماذا وصلة"></h2>
-        <p class="lx" data-en="It turns every stall into a 24/7 salesperson and helps small local sellers compete, including heritage businesses at events like the Al Dhafra Festival." data-ar="تحوّل كل كشك إلى بائع يعمل على مدار الساعة، وتساعد البائعين المحليين الصغار على المنافسة، ومنهم أصحاب الأعمال التراثية في فعاليات مثل مهرجان الظفرة."></p>
+        <h2 class="lx" data-en="Proposed pilot at Al Dhafra" data-ar="التجربة المقترحة في الظفرة"></h2>
+        <div class="wxPrices">
+          <div><b>5</b><p class="lx" data-en="family businesses" data-ar="أعمال عائلية"></p></div>
+          <div><b>1</b><p class="lx" data-en="event partner" data-ar="شريك فعالية"></p></div>
+          <div><b>10</b><p class="lx" data-en="event days" data-ar="أيام فعالية"></p></div>
+          <div><b>30</b><p class="lx" data-en="days of order follow-up" data-ar="يوماً لمتابعة الطلبات"></p></div>
+        </div>
+        <p class="lx" data-en="Every product that leaves an Al Dhafra stall should carry a way back to its maker. With one tap, the next conversation belongs to the family that made the product." data-ar="يجب أن يحمل كل منتج يغادر كشكاً في الظفرة طريقاً للعودة إلى صانعه. بلمسة واحدة، تصبح المحادثة التالية للعائلة التي صنعت المنتج."></p>
         <button type="button" class="wxGo" onclick="document.querySelector('#sLogin .authCard').scrollIntoView({behavior:'smooth'})"><span class="lx" data-en="Start with Wasla" data-ar="ابدأ مع وصلة"></span></button>
       </div>
     </div>
@@ -795,7 +848,7 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"Wasla: the AI sales assistant for your stall", heroText:"At busy festival stalls, buyers and partners leave with unanswered questions, and contacts are lost.", heroText2:"Visitors tap a product sample, ask the AI anything, and send you their contact with one scan. No contact is lost.",
+   heroTitle:"From a festival stall in Liwa to a year of repeat orders", heroText:"Problem: busy sellers lose visitors at the stall, and buyers can't find the maker after the festival.", heroText2:"Solution: Wasla, a kiosk that answers questions at the stall, and a tag on every product that leads buyers back to the family.",
    step1:"① Create your Wasla profile", step2:"② Send your product data", step3:"③ The AI answers for you",
    ab1t:"1. Make your producer page", ab1:"Sign up, then add your farm or workshop, your story, your place on the map and your products with photos, videos and a short description.",
    ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. All your product data is copied onto the station in a few minutes.",
@@ -852,7 +905,7 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"وصلة: مساعد المبيعات الذكي لكشكك", heroText:"في أكشاك المهرجانات المزدحمة، يغادر المشترون والشركاء بأسئلة بلا إجابة، وتضيع جهات الاتصال.", heroText2:"يلمس الزائر عيّنة المنتج، ويسأل الذكاء الاصطناعي أي شيء، ويرسل لك بياناته بمسحة واحدة. لا تضيع أي جهة اتصال.",
+   heroTitle:"من كشك في مهرجان ليوا إلى عام من الطلبات المتكررة", heroText:"المشكلة: البائع المشغول يخسر الزوار عند الكشك، والمشترون لا يجدون الصانع بعد المهرجان.", heroText2:"الحل: وصلة، جهاز يجيب عن الأسئلة عند الكشك، وملصق على كل منتج يعيد المشترين إلى العائلة.",
    step1:"① أنشئ ملفك في Wasla", step2:"② أرسل بيانات منتجاتك", step3:"③ الذكاء الاصطناعي يجيب عنك",
    ab1t:"1. أنشئ صفحتك كمنتج", ab1:"سجّل، ثم أضف مزرعتك أو ورشتك وقصتك وموقعك على الخريطة ومنتجاتك مع الصور والفيديوهات ووصف قصير.",
    ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. تُنسخ بيانات منتجاتك كاملة إلى الجهاز خلال دقائق.",
