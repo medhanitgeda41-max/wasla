@@ -498,24 +498,316 @@
   @media (max-width:620px){ .wxParts, .wxTwo { grid-template-columns:1fr; } .wxCard { padding:16px; } }
 .stSteps{margin:6px 0 10px 18px;padding:0;line-height:1.6}.stProg{margin:10px 0}.stBar{height:12px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden}.stBar i{display:block;height:100%;width:0;background:var(--saffron,#C9963F);transition:width .3s}
 </style>
+<style>
+
+  /* ===================================================================================
+     WASLA 2.0 · premium landing page + producer dashboard
+     Liwa desert identity: palm green, sand, saffron, a thin Sadu weave line
+     =================================================================================== */
+  :root { --g900:#0E3326; --g800:#123F31; --g700:#1D5A44; --g100:#E7F0EB; --sand50:#FBF8F2; --gold:#C9963F; --gold2:#E9B45C;
+          --shadow:0 1px 2px rgba(16,40,30,.06), 0 6px 24px rgba(16,40,30,.07); --r:16px; }
+  body { -webkit-font-smoothing:antialiased; }
+  h1, h2, h3 { letter-spacing:-.01em; }
+
+  /* ---------- navigation header ---------- */
+  .lnav { position:relative; z-index:3; display:flex; align-items:center; gap:22px; max-width:1160px; margin:0 auto; padding:4px 0; }
+  .lnBrand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:23px; }
+  .lnBrand svg { width:36px; height:23px; color:var(--gold2); }
+  .lnavLinks { display:flex; gap:4px; margin-inline-start:auto; }
+  .lnavLinks a { color:#EAF2EE; text-decoration:none; font-weight:600; font-size:14.5px; padding:8px 10px; border-radius:8px; }
+  .lnavLinks a:hover { background:rgba(255,255,255,.12); }
+  .lnavRight { display:flex; align-items:center; gap:8px; }
+  .lnavRight .pill { margin:0; background:transparent; color:#fff; padding:8px 14px; font-size:14px; }
+  .lnLogin { margin:0; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:999px; padding:8px 16px; font-size:14px; }
+  .lnStart { margin:0; background:var(--gold2); color:#1C211E; border-radius:999px; padding:9px 18px; font-size:14px; font-weight:700; }
+  .lnStart:hover { background:#F3C778; }
+  @media (max-width:980px) { .lnavLinks { display:none; } .lnavRight { margin-inline-start:auto; } }
+  @media (max-width:520px) { .lnLogin { display:none; } .lnBrand { font-size:20px; } .lnavRight .pill { padding:7px 10px; } }
+  body.leadmode .lnavLinks, body.leadmode .lnLogin, body.leadmode .lnStart, body.leadmode .heroCtas, body.leadmode .heroChips { display:none !important; }
+
+  /* ---------- hero ---------- */
+  .hero { padding:18px 22px 84px; }
+  .hero::after { background:linear-gradient(90deg, rgba(8,34,25,.9) 0%, rgba(8,34,25,.72) 45%, rgba(8,34,25,.28) 100%), linear-gradient(180deg, rgba(8,34,25,.35) 0%, transparent 30%, transparent 70%, rgba(8,34,25,.6) 100%) !important; }
+  [dir=rtl] .hero::after { background:linear-gradient(270deg, rgba(8,34,25,.9) 0%, rgba(8,34,25,.72) 45%, rgba(8,34,25,.28) 100%), linear-gradient(180deg, rgba(8,34,25,.35) 0%, transparent 30%, transparent 70%, rgba(8,34,25,.6) 100%) !important; }
+  @media (max-width:700px) { .hero::after { background:rgba(8,34,25,.74) !important; } }
+  .heroGrid { max-width:1160px !important; }
+  .heroText { max-width:720px; margin:64px 0 0 !important; }
+  .heroText h1 { font-size:clamp(34px, 5.4vw, 60px) !important; line-height:1.05; font-weight:800; margin:0 0 18px !important; }
+  .heroText p.heroProb { font-size:clamp(16px, 1.9vw, 20px) !important; max-width:620px !important; line-height:1.55; margin:0 0 28px !important; color:#E8F0EC !important; }
+  .heroCtas { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .ctaMain, .ctaAlt { margin:0; border-radius:12px; padding:14px 24px; font-size:16px; font-weight:700; }
+  .ctaMain { background:var(--gold2); color:#1C211E; box-shadow:0 8px 24px rgba(233,180,92,.35); }
+  .ctaMain:hover { background:#F3C778; }
+  .ctaAlt { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.45); }
+  .ctaAlt.dark { background:transparent; color:var(--g800); border-color:var(--g700); }
+  .ctaLink { color:#fff; font-weight:700; text-decoration:none; padding:12px 6px; }
+  .ctaLink:hover { text-decoration:underline; }
+  .heroChips { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:28px 0 0; }
+  .heroChips li { font-size:13px; color:#E3EDE8; border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.06); }
+
+  /* ---------- landing sections ---------- */
+  body:not(.app):not(.leadmode) main { max-width:1160px; margin-top:0; }
+  .landing { padding:8px 0 24px; }
+  .lsec { padding:72px 0 8px; scroll-margin-top:24px; }
+  .lsHead { max-width:720px; margin:0 0 30px; }
+  .lsEye { display:inline-block; font-size:12.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--gold); margin:0 0 10px; }
+  .lsec h2 { font-size:clamp(26px, 3.4vw, 38px); line-height:1.15; margin:0 0 12px; color:var(--g900); border:0 !important; padding:0 !important; }
+  .lsLead { font-size:17.5px; color:var(--muted); margin:0; line-height:1.6; }
+  .lsTwo { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .lsGrid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .lsCard { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:24px; box-shadow:var(--shadow); }
+  .lsCard h3 { margin:6px 0 8px; font-size:18.5px; color:var(--g900); }
+  .lsCard p { margin:0; color:#47504B; line-height:1.6; }
+  .lsWarn { border-top:4px solid #B3261E; }
+  .lsNum { width:30px; height:30px; border-radius:50%; background:#FBE9E7; color:#9C2219; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .lsIco { font-size:26px; }
+  .lsSteps { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; counter-reset:none; }
+  .lsSteps li { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:24px 22px; box-shadow:var(--shadow); position:relative; }
+  .lsSteps li h3 { font-size:17.5px; margin:14px 0 8px; color:var(--g900); } .lsSteps li p { margin:0; color:#47504B; line-height:1.55; font-size:15px; }
+  .lsStepN { width:38px; height:38px; border-radius:12px; background:var(--g800); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; }
+  .lsFeat { display:grid; grid-template-columns:1.05fr 1fr; gap:48px; align-items:center; }
+  .lsFeat.flip .lsFeatText { order:2; }
+  .lsList { list-style:none; padding:0; margin:20px 0 0; display:grid; gap:12px; }
+  .lsList li { position:relative; padding-inline-start:30px; line-height:1.5; color:#2E3632; }
+  .lsList li::before { content:""; position:absolute; inset-inline-start:0; top:3px; width:18px; height:18px; border-radius:50%; background:var(--g100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D5A44' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat; }
+  .lsFeatVis { background:linear-gradient(160deg, #EAF2ED, #F7F1E5); border-radius:24px; padding:30px; border:1px solid var(--line); min-height:260px; display:flex; align-items:center; justify-content:center; }
+  .lsTagEx { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 9px; margin:0 0 12px; }
+  /* kiosk spec card (real prototype photos only: see PROTOTYPE_PHOTOS in the script) */
+  .lsSpec { width:100%; } .lsSpec dl { margin:0; display:grid; gap:10px; }
+  .lsSpec dl div { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 16px; display:grid; grid-template-columns:140px 1fr; gap:12px; }
+  .lsSpec dt { font-weight:700; color:var(--g800); font-size:14px; } .lsSpec dd { margin:0; color:#47504B; font-size:14.5px; }
+  .lsProto { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin:0 0 14px; }
+  .lsProto:empty { display:none; }
+  .lsProto figure { margin:0; } .lsProto img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; display:block; }
+  .lsProto figcaption { font-size:12px; color:var(--muted); margin-top:4px; }
+  /* voice example */
+  .lsChat { width:100%; max-width:380px; background:#fff; border-radius:18px; padding:18px; box-shadow:var(--shadow); }
+  .lsBub { background:var(--g100); border-radius:14px 14px 14px 4px; padding:12px 14px; margin:8px 0; line-height:1.5; font-size:14.5px; }
+  .lsBub.me { background:var(--g800); color:#fff; border-radius:14px 14px 4px 14px; margin-inline-start:40px; font-size:15.5px; }
+  .lsHeard { font-size:12.5px; color:var(--muted); margin-top:6px; }
+  /* onboarding flow */
+  .lsFlow { display:grid; gap:12px; width:100%; max-width:380px; }
+  .lsFlowStep { background:#fff; border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); display:grid; grid-template-columns:36px 1fr; column-gap:12px; align-items:center; }
+  .lsFlowStep b { grid-row:span 2; width:36px; height:36px; border-radius:10px; background:var(--gold2); color:#1C211E; display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .lsFlowStep span { font-weight:700; color:var(--g900); } .lsFlowStep small { color:var(--muted); }
+  /* phone page example */
+  .lsPhone { width:230px; background:#1C211E; border-radius:30px; padding:10px; box-shadow:0 20px 50px rgba(0,0,0,.18); }
+  .lsPhoneTop { width:70px; height:6px; border-radius:6px; background:#3A403C; margin:4px auto 10px; }
+  .lsPhoneBody { background:#fff; border-radius:22px; padding:18px 16px 20px; min-height:300px; display:flex; flex-direction:column; gap:8px; }
+  .lsPhoneBody b { font-size:17px; color:var(--g900); } .lsPhoneBody p { margin:0; font-size:13.5px; color:#47504B; line-height:1.5; }
+  .lsPrice { font-weight:800; color:var(--g700); font-size:18px; }
+  .lsBtnMock { margin-top:auto; background:var(--g800); color:#fff; text-align:center; border-radius:10px; padding:10px; font-weight:700; font-size:13.5px; }
+  /* analytics example */
+  .lsChart { width:100%; max-width:400px; background:#fff; border-radius:18px; padding:18px; box-shadow:var(--shadow); }
+  .lsChart > b { display:block; color:var(--g900); }
+  .lsBars { display:flex; align-items:flex-end; gap:10px; height:120px; margin:16px 0 14px; border-bottom:1px solid var(--line); }
+  .lsBars i { flex:1; background:linear-gradient(180deg, var(--g700), var(--g800)); border-radius:6px 6px 0 0; }
+  .lsQ { background:var(--sand50); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; }
+  .lsQ span { display:block; color:var(--muted); font-size:12px; }
+  .lsPilot { margin:22px 0 0; background:var(--g800); color:#fff; border-radius:var(--r); padding:22px 24px; display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; }
+  .lsPilot > b { font-size:18px; }
+  .lsPilotNums { display:flex; flex-wrap:wrap; gap:26px; }
+  .lsPilotNums div { display:flex; align-items:baseline; gap:8px; color:#D3E3DB; font-size:14px; } .lsPilotNums b { font-size:30px; color:var(--gold2); }
+  .lsFinal { margin:72px 0 40px; text-align:center; background:linear-gradient(135deg, #F7F1E5, #EAF2ED); border:1px solid var(--line); border-radius:24px; padding:48px 24px; }
+  .lsFinal h2 { font-size:clamp(24px, 3vw, 34px); margin:0 0 10px; color:var(--g900); border:0 !important; padding:0 !important; }
+  .lsFinal p { color:var(--muted); margin:0 0 22px; font-size:17px; }
+  #authCard { scroll-margin-top:40px; margin-top:8px; margin-bottom:40px; }
+  @media (max-width:900px) {
+    .lsSteps { grid-template-columns:1fr 1fr; } .lsGrid3 { grid-template-columns:1fr 1fr; }
+    .lsFeat { grid-template-columns:1fr; gap:24px; } .lsFeat.flip .lsFeatText { order:0; }
+  }
+  @media (max-width:600px) {
+    .lsec { padding-top:52px; } .lsTwo, .lsSteps, .lsGrid3 { grid-template-columns:1fr; }
+    .lsSpec dl div { grid-template-columns:1fr; gap:2px; } .heroText { margin-top:40px !important; }
+    .ctaMain, .ctaAlt { flex:1 1 auto; text-align:center; }
+  }
+
+  /* ================= PRODUCER DASHBOARD (logged in) ================= */
+  body.app #hero, body.app > .sadu, body.app main > .sadu, body.app footer, body.app #lnav { display:none !important; }
+  body.app { background:#F4F3EE; }
+  body.app main { max-width:none !important; margin:0 !important; padding:0 !important; }
+  body.app #seller { margin:0; }
+  #sHome .snav { display:none !important; }
+  #sHome:not(.hidden) { display:grid; grid-template-columns:256px minmax(0, 1fr); min-height:100vh; background:linear-gradient(90deg, var(--g900) 256px, transparent 256px); }
+  [dir=rtl] #sHome:not(.hidden) { background:linear-gradient(270deg, var(--g900) 256px, transparent 256px); }
+  .sbar { background:var(--g900); color:#D6E5DD; position:sticky; top:0; height:100vh; overflow-y:auto; padding:20px 14px; display:flex; flex-direction:column; gap:18px; }
+  .sbBrand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:21px; color:#fff; padding:4px 10px; }
+  .sbBrand svg { width:32px; height:21px; color:var(--gold2); }
+  .sbNav { display:grid; gap:2px; }
+  .sbNav button { display:flex; align-items:center; gap:12px; width:100%; margin:0; background:transparent; color:#C3D6CC; border:0; border-radius:10px; padding:11px 12px; font-weight:600; font-size:14.5px; text-align:start; }
+  .sbNav button:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .sbNav button.on { background:rgba(255,255,255,.13); color:#fff; box-shadow:inset 3px 0 0 var(--gold2); }
+  [dir=rtl] .sbNav button.on { box-shadow:inset -3px 0 0 var(--gold2); }
+  .sbNav .ic { width:20px; height:20px; flex:none; }
+  .sbBadge { margin-inline-start:auto; background:rgba(255,255,255,.16); border-radius:999px; font-size:12px; padding:1px 8px; }
+  .sbBadge:empty { display:none; }
+  .sbFoot { margin-top:auto; font-size:13px; color:#A9C2B6; border-top:1px solid rgba(255,255,255,.1); padding:14px 10px 0; display:flex; align-items:center; gap:8px; }
+  .stDot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#9AA59F; margin-inline-end:6px; vertical-align:1px; flex:none; }
+  .stDot.on { background:#2FB36E; box-shadow:0 0 0 3px rgba(47,179,110,.2); } .stDot.idle { background:#D49A2A; }
+  .amain { min-width:0; display:flex; flex-direction:column; }
+  .atop { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:10px 24px; min-height:64px; }
+  .hamb { display:none; margin:0; background:transparent; color:var(--g800); padding:8px; border:1px solid var(--line); border-radius:10px; }
+  .hamb .ic, .atBell .ic { width:22px; height:22px; display:block; }
+  .atTitle { display:flex; flex-direction:column; min-width:0; } .atTitle b { font-size:18px; color:var(--g900); } .atTitle small { color:var(--muted); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .atRight { margin-inline-start:auto; display:flex; align-items:center; gap:8px; }
+  .atLang { margin:0; background:transparent; color:var(--g700); border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:13.5px; }
+  .atBell { position:relative; margin:0; background:transparent; color:var(--g800); border:1px solid var(--line); border-radius:10px; padding:7px; }
+  .atDot { position:absolute; top:-5px; inset-inline-end:-5px; min-width:18px; height:18px; border-radius:9px; background:#B3261E; color:#fff; font-size:11px; line-height:18px; padding:0 4px; display:none; }
+  .atDot.on { display:block; }
+  .atMenu { position:relative; }
+  .atAvatar { margin:0; width:38px; height:38px; padding:0; border-radius:50%; background:var(--g800); color:#fff; font-weight:800; }
+  .atDrop { position:absolute; inset-inline-end:0; top:46px; background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.14); min-width:230px; padding:8px; z-index:40; }
+  .atDropHead { padding:8px 10px 10px; border-bottom:1px solid var(--line); margin-bottom:6px; } .atDropHead b, .atDropHead small { display:block; } .atDropHead small { color:var(--muted); }
+  .atDrop button { display:block; width:100%; margin:0; text-align:start; background:transparent; color:var(--ink); border:0; padding:10px; border-radius:8px; font-weight:600; font-size:14.5px; }
+  .atDrop button:hover { background:var(--sand50); } .atDrop .atOut { color:#B3261E; }
+  .apage { padding:24px 28px 80px; width:100%; max-width:1200px; }
+  .apage [id], .apage .box { scroll-margin-top:84px; }   /* the sticky top bar never covers what a button scrolls to */
+  [dir=rtl] .ctaLink span, [dir=rtl] .linkBtn .arr { display:inline-block; transform:scaleX(-1); }
+  .apage .box { margin:0 0 18px; border-radius:var(--r); box-shadow:var(--shadow); }
+  .sbScrim { display:none; }
+  @media (max-width:960px) {
+    #sHome:not(.hidden), [dir=rtl] #sHome:not(.hidden) { display:block; background:none; }
+    .sbar { position:fixed; top:0; bottom:0; inset-inline-start:0; width:270px; height:auto; z-index:70; transform:translateX(-105%); transition:transform .22s ease; }
+    [dir=rtl] .sbar { transform:translateX(105%); }
+    body.sbOpen .sbar { transform:none; }
+    body.sbOpen .sbScrim { display:block; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:60; }
+    .hamb { display:inline-flex; }
+    .atop { padding:10px 14px; } .apage { padding:16px 14px 60px; }
+    .atTitle small { display:none; }
+  }
+  @media (max-width:420px) { .atLang { padding:6px 10px; font-size:12.5px; } }
+
+  /* ---------- dashboard building blocks ---------- */
+  .demoNote { background:#FFF6E5; border:1px solid #F0D9A8; color:#6B4E12; border-radius:12px; padding:10px 14px; margin:0 0 16px; font-size:14px; }
+  .dHello { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin:0 0 18px; }
+  .dHello h1 { margin:0 0 4px; font-size:26px; color:var(--g900); } .dHello p { margin:0; }
+  .dPrimary { margin:0; background:var(--g800); color:#fff; border-radius:12px; padding:12px 18px; font-weight:700; }
+  .dPrimary:hover { background:var(--g700); }
+  .dCard { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:20px; box-shadow:var(--shadow); margin:0 0 18px; min-width:0; }
+  .dCard h3 { margin:0 0 12px; font-size:16.5px; color:var(--g900); }
+  .dSub { margin:-6px 0 12px; font-size:13.5px; }
+  .dRow { display:grid; grid-template-columns:1fr 1fr; gap:18px; } .dRow > .dCard { margin-bottom:18px; }
+  .dRow.tight { gap:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin:0 0 18px; }
+  .kpis.k4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  .kpi { margin:0; text-align:start; background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:4px; font-weight:400; cursor:pointer; }
+  .kpi[tabindex="-1"] { cursor:default; }
+  .kpi:hover { border-color:#C9D6CF; } .kpi span { color:var(--muted); font-size:13px; font-weight:600; }
+  .kpi b { font-size:26px; color:var(--g900); display:flex; align-items:center; } .kpi small { color:var(--muted); font-size:12px; }
+  .chart { width:100%; height:auto; display:block; }
+  .hb { display:grid; gap:10px; } .hbRow { display:grid; grid-template-columns:minmax(0, 1.2fr) 2fr auto; gap:10px; align-items:center; font-size:14px; }
+  .hbL { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .hbT { background:var(--g100); border-radius:6px; height:10px; overflow:hidden; } .hbT i { display:block; height:100%; background:var(--g700); border-radius:6px; }
+  .dList { list-style:none; margin:0 0 8px; padding:0; } .dList li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+  .dList li:last-child { border-bottom:0; }
+  .linkBtn { margin:0; background:transparent; color:var(--g700); padding:4px 0; font-weight:700; font-size:13.5px; text-align:end; }
+  .dEmpty { font-size:14px; margin:4px 0; }
+  .dSetup { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .dSetup > div { flex:1; min-width:220px; }
+  .prog { height:8px; background:var(--g100); border-radius:8px; margin:8px 0 6px; overflow:hidden; } .prog i { display:block; height:100%; background:var(--gold); border-radius:8px; }
+  .dInsight { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; background:linear-gradient(135deg, #fff, #F6F0E3); }
+  .dInsight > div { flex:1; }
+  .tblWrap { overflow-x:auto; } .dTbl { width:100%; border-collapse:collapse; font-size:14px; }
+  .dTbl th { text-align:start; color:var(--muted); font-weight:600; font-size:12.5px; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .dTbl td { padding:10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .dTbl .acts { display:flex; flex-wrap:wrap; gap:6px; } .dTbl .acts button { margin:0; padding:7px 10px; font-size:13px; }
+  .tblWrap + .dSub, .tblWrap + p { margin-top:12px; }
+  .tagOk { color:#1E7A4C; font-weight:700; }
+  .nfcKind { background:var(--sand50); border:1px solid var(--line); border-radius:12px; padding:14px; } .nfcKind p { margin:6px 0 0; font-size:13.5px; }
+  .kv { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 12px; padding:10px 0; border-bottom:1px solid var(--line); align-items:center; }
+  .kv:last-child { border-bottom:0; } .kv span { color:var(--muted); font-size:14px; } .kv b { text-align:end; display:flex; align-items:center; justify-content:flex-end; }
+  .kv small { grid-column:1 / -1; text-align:end; font-size:12px; }
+  .warnLine { background:#FFF6E5; border-radius:10px; padding:8px 12px; font-size:13.5px; margin:10px 0 0; }
+  .dSteps { margin:0; padding-inline-start:20px; display:grid; gap:10px; line-height:1.55; font-size:14.5px; }
+  .seg2 { display:inline-flex; background:var(--sand50); border:1px solid var(--line); border-radius:12px; padding:4px; gap:4px; }
+  .seg2 button { margin:0; background:transparent; color:var(--muted); border-radius:9px; padding:8px 18px; }
+  .seg2 button.on { background:var(--g800); color:#fff; }
+  .linkBox { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .linkBox code { flex:1; min-width:200px; background:var(--sand50); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13px; overflow-wrap:anywhere; }
+  .linkBox button { margin:0; }
+  .ring { --p:0; width:110px; height:110px; border-radius:50%; background:conic-gradient(var(--gold) calc(var(--p) * 1%), var(--g100) 0); display:flex; align-items:center; justify-content:center; margin:0 0 12px; }
+  .ring b { width:84px; height:84px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--g900); }
+  .check { list-style:none; margin:0; padding:0; columns:2; font-size:13.5px; color:var(--muted); } .check li { padding:3px 0; break-inside:avoid; } .check li.ok { color:#1E7A4C; }
+  .sfPrev { display:grid; grid-template-columns:96px 1fr; gap:14px; background:var(--sand50); border:1px solid var(--line); border-radius:14px; padding:12px; margin:0 0 12px; }
+  .sfPrev img, .sfNo { width:96px; height:96px; border-radius:12px; object-fit:cover; background:var(--g100); display:flex; align-items:center; justify-content:center; font-size:34px; }
+  .sfPrev b { display:block; color:var(--g900); } .sfPrev small { display:block; color:var(--muted); } .sfPrev p { margin:6px 0 0; font-size:13.5px; color:#47504B; }
+  /* business profile: structured cards */
+  #profForm.pfGrid:not(.hidden) { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; }
+  .pfCard { background:var(--sand50); border:1px solid var(--line); border-radius:14px; padding:16px 18px; min-width:0; }
+  .pfCard h3 { margin:0 0 6px; font-size:15.5px; color:var(--g900); }
+  .pfWide { grid-column:1 / -1; }
+  .pfHint { font-size:12.5px; color:var(--muted); margin:6px 0 0; }
+  .req { color:#B3261E; font-style:normal; }
+  input.bad, textarea.bad { border-color:#B3261E !important; outline:3px solid rgba(179,38,30,.15); }
+  .pfSave { border-top:1px solid var(--line); padding:14px 0 0; }   /* not sticky: nothing may cover form fields */
+  .pfSave .row { margin:0; }
+  /* products */
+  .aiHero { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; background:linear-gradient(120deg, var(--g800), var(--g700)); color:#fff; border:0; }
+  .aiHero h3 { color:#fff; font-size:19px; margin:8px 0 6px; } .aiHero .dPrimary { background:var(--gold2); color:#1C211E; }
+  .aiBadge { background:rgba(255,255,255,.16); border-radius:999px; padding:3px 10px; font-size:12px; font-weight:800; }
+  .aiSteps { margin:0; padding-inline-start:20px; color:#D6E7DE; font-size:14px; display:grid; gap:2px; }
+  .pgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:16px; }
+  .pcard { background:#fff; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow); }
+  .pcImg { position:relative; aspect-ratio:4/3; background:var(--g100); overflow:hidden; }
+  .pcImg img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; } .pcNo { height:100%; display:flex; align-items:center; justify-content:center; font-size:40px; }
+  .pill3 { position:absolute; top:10px; inset-inline-start:10px; font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px; background:#fff; }
+  .pill3.ok { color:#1E7A4C; } .pill3.warn { color:#8A5B0C; } .pill3.bad { color:#B3261E; }
+  .pcBody { padding:14px 16px 8px; display:grid; gap:6px; } .pcName { font-size:16px; color:var(--g900); }
+  .pcMeta { display:flex; gap:6px; align-items:baseline; } .pcPrice { font-weight:800; color:var(--g700); }
+  .pcStats { display:flex; flex-wrap:wrap; gap:10px; font-size:12.5px; color:var(--muted); }
+  .pcActs { margin-top:auto; display:flex; flex-wrap:wrap; gap:6px; padding:10px 16px 16px; }
+  .pcActs button, .pcActs .ghostA { margin:0; padding:7px 10px; font-size:13px; border-radius:9px; }
+  .ghostA { display:inline-flex; align-items:center; border:1px solid var(--thread); color:var(--g700); text-decoration:none; font-weight:600; }
+  .pcActs .del { background:transparent; color:#B3261E; border:1px solid #EBC6C2; }
+  .pcActs .upd { background:var(--g800); color:#fff; display:inline-flex; gap:4px; align-items:center; } .pcActs .upd .pen { width:14px; height:14px; }
+  .dEmptyBig { text-align:center; padding:30px 10px; } .dEmptyBig > p:first-child { font-size:40px; margin:0; } .dEmptyBig b { font-size:17px; }
+  .pfSteps { list-style:none; display:flex; gap:8px; padding:0; margin:0 0 14px; flex-wrap:wrap; }
+  .pfSteps li { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:var(--muted); background:var(--sand50); border:1px solid var(--line); border-radius:999px; padding:5px 12px 5px 5px; }
+  [dir=rtl] .pfSteps li { padding:5px 5px 5px 12px; }
+  .pfSteps li b { width:24px; height:24px; border-radius:50%; background:#fff; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:12.5px; }
+  .pfSteps li.on { color:var(--g900); border-color:var(--g700); } .pfSteps li.on b { background:var(--g800); color:#fff; border-color:var(--g800); }
+  .pfSteps li.done b { background:var(--g100); color:var(--g700); }
+  @media (max-width:1100px) { .kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } .kpis.k4 { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:760px) {
+    .dRow { grid-template-columns:1fr; gap:0; } #profForm.pfGrid:not(.hidden) { grid-template-columns:1fr; }
+    .dHello h1 { font-size:22px; } .dInsight { flex-direction:column; } .check { columns:1; }
+  }
+  @media (max-width:420px) { .kpis, .kpis.k4 { grid-template-columns:1fr 1fr; gap:10px; } .kpi b { font-size:21px; } .kpi { padding:12px; } }
+</style>
 </head>
 <body>
 
 <!-- ================= HERO ================= -->
 <div class="hero" id="hero">
-  <div class="topbar">
-    <div class="brand">
-      <svg viewBox="0 0 36 22" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="11" cy="11" r="8.5"/><circle cx="25" cy="11" r="8.5"/></svg>
-      Wasla
+  <header class="lnav" id="lnav">
+    <a class="lnBrand" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false"><svg viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="8.5"/><circle cx="25" cy="11" r="8.5"/></svg><span>Wasla</span></a>
+    <nav class="lnavLinks" aria-label="Main">
+      <a href="#problem"><span class="lx" data-en="Problem" data-ar="المشكلة"></span></a>
+      <a href="#how"><span class="lx" data-en="How it works" data-ar="كيف تعمل"></span></a>
+      <a href="#kiosk"><span class="lx" data-en="Kiosk" data-ar="الجهاز"></span></a>
+      <a href="#nfc"><span class="lx" data-en="NFC tags" data-ar="ملصقات NFC"></span></a>
+      <a href="#analytics"><span class="lx" data-en="Analytics" data-ar="التحليلات"></span></a>
+      <a href="#dhafra"><span class="lx" data-en="Al Dhafra" data-ar="الظفرة"></span></a>
+    </nav>
+    <div class="lnavRight">
+      <button class="pill" id="langBtn" onclick="toggleLang()">العربية</button>
+      <button type="button" class="lnLogin" onclick="goAuth('in')"><span class="lx" data-en="Log in" data-ar="دخول"></span></button>
+      <button type="button" class="lnStart" onclick="goAuth('up')"><span class="lx" data-en="Get Started" data-ar="ابدأ الآن"></span></button>
     </div>
-    <button class="pill" id="langBtn" onclick="toggleLang()">العربية</button>
-  </div>
+  </header>
   <div class="heroGrid" style="grid-template-columns:1fr;max-width:760px">
     <div class="heroText">
       <h1 data-t="heroTitle"></h1>
       <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 40 4, 70 15, 110 9 S 180 3, 215 10 S 270 14, 297 6" fill="none" stroke="#E9A23B" stroke-width="3.2" stroke-linecap="round"/></svg>
       <p class="heroProb" data-t="heroText"></p>
-      <p class="heroSol" data-t="heroText2"></p>
+      <div class="heroCtas">
+        <button type="button" class="ctaMain" onclick="goAuth('up')"><span class="lx" data-en="Get Started" data-ar="ابدأ الآن"></span></button>
+        <button type="button" class="ctaAlt" onclick="openDemoSeller()"><span class="lx" data-en="Explore Demo" data-ar="جرّب العرض التوضيحي"></span></button>
+        <a class="ctaLink" href="#how"><span class="lx" data-en="See How It Works" data-ar="شاهد كيف تعمل"></span> <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="heroChips">
+        <li><span class="lx" data-en="Arabic and English voice" data-ar="صوت بالعربية والإنجليزية"></span></li>
+        <li><span class="lx" data-en="NFC product tags" data-ar="ملصقات NFC للمنتجات"></span></li>
+        <li><span class="lx" data-en="Works offline at the stall" data-ar="يعمل دون إنترنت في الكشك"></span></li>
+      </ul>
     </div>
     <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
   </div>
@@ -532,97 +824,139 @@
   <section id="seller">
     <!-- log in / sign up (sLogin = the whole card, sSignIn = log in part, sRegister = sign up part) -->
     <div id="sLogin">
-    <!-- ================= ABOUT WASLA (from the Tatweer pitch) ================= -->
-    <div class="wx" id="aboutWasla">
-
-      <div class="wxBand wxProb">
-        <div class="wxTag"><span class="lx" data-en="THE PROBLEM" data-ar="المشكلة"></span></div>
-        <h2 class="lx" data-en="Two moments when a seller loses a customer" data-ar="لحظتان يخسر فيهما البائع زبوناً"></h2>
-        <div class="wxTwo">
-          <div class="wxMoment"><div class="wxNum">1</div><h3 class="lx" data-en="At the stall" data-ar="عند الكشك"></h3>
-            <p class="lx" data-en="One family member explains products while another packs orders. One visitor wants a gift under AED 50, another asks about delivery to Abu Dhabi, a third can't read a label. Each question is simple, but answering all of them during a sale is hard, so visitors leave." data-ar="فرد من العائلة يشرح المنتجات وآخر يجهّز الطلبات. زائر يريد هدية بأقل من 50 درهماً، وآخر يسأل عن التوصيل إلى أبوظبي، وثالث لا يفهم الملصق. كل سؤال بسيط، لكن الإجابة عنها جميعاً أثناء البيع صعبة، فيغادر الزوار."></p></div>
-          <div class="wxMoment"><div class="wxNum">2</div><h3 class="lx" data-en="Days later" data-ar="بعد أيام"></h3>
-            <p class="lx" data-en="A visitor finishes the honey, shares the dates with friends or wants a bigger order. By then the stall is packed away and nobody remembers the business name. The product sold itself, but the buyer has no way back to the maker." data-ar="ينهي الزائر العسل، أو يشارك التمر مع أصدقائه، أو يريد طلباً أكبر. لكن الكشك أُغلق ولا أحد يتذكر اسم النشاط. المنتج باع نفسه، لكن المشتري لا يجد طريقاً للعودة إلى صانعه."></p></div>
+    <!-- ================= PUBLIC LANDING PAGE ================= -->
+    <div class="landing" id="aboutWasla">
+      <section class="lsec lsProblem" id="problem">
+        <div class="lsHead">
+          <div class="lx lsEye" data-en="The problem" data-ar="المشكلة"></div>
+          <h2 class="lx" data-en="Busy family stalls lose customers twice" data-ar="الأكشاك العائلية المزدحمة تخسر الزبائن مرتين"></h2>
+          <p class="lx lsLead" data-en="Each question is simple. Answering all of them while serving a sale is not." data-ar="كل سؤال بسيط، لكن الإجابة عنها جميعاً أثناء البيع ليست كذلك."></p>
         </div>
-      </div>
-
-      <div class="wxArrow" aria-hidden="true">↓</div>
-
-      <div class="wxBand wxSol">
-        <div class="wxTag"><span class="lx" data-en="OUR SOLUTION" data-ar="حلّنا"></span></div>
-        <h2><span class="lx" data-en="Wasla: a way back to the maker" data-ar="وصلة: طريق العودة إلى الصانع"></span> <span class="wxAr">(وصلة)</span></h2>
-        <p class="lx" data-en="One catalogue that the family controls, reached in two ways: on a kiosk at the stall, and on a phone through a tag on the product." data-ar="كتالوج واحد تتحكم به العائلة، يُفتح بطريقتين: على جهاز عند الكشك، وعلى الهاتف عبر ملصق على المنتج."></p>
-        <div class="wxTwo">
-          <div class="wxFix"><div class="wxNum">1</div><h3 class="lx" data-en="Countertop kiosk at the stall" data-ar="جهاز على طاولة الكشك"></h3>
-            <ul>
-              <li><span class="lx" data-en="Visitors browse products and compare prices on their own." data-ar="يتصفح الزوار المنتجات ويقارنون الأسعار بأنفسهم."></span></li>
-              <li><span class="lx" data-en="They ask by touch or with a push-to-talk voice button, in Arabic or English." data-ar="يسألون باللمس أو بزر التحدث الصوتي، بالعربية أو الإنجليزية."></span></li>
-              <li><span class="lx" data-en="Answers come only from information the seller approved; missing details go to the family." data-ar="الإجابات من معلومات وافق عليها البائع فقط، وما ينقص يُحال إلى العائلة."></span></li>
-              <li><span class="lx" data-en="Products stay visible even when the internet fails." data-ar="تبقى المنتجات ظاهرة حتى لو انقطع الإنترنت."></span></li>
-            </ul></div>
-          <div class="wxFix"><div class="wxNum">2</div><h3 class="lx" data-en="NFC tag on every product" data-ar="ملصق NFC على كل منتج"></h3>
-            <ul>
-              <li><span class="lx" data-en="Anyone holding the product taps it with a phone. No app needed." data-ar="من يحمل المنتج يلمسه بهاتفه. بلا تطبيق."></span></li>
-              <li><span class="lx" data-en="The producer's page opens: who made it, the varieties, how to order." data-ar="تُفتح صفحة المنتِج: من صنعه، والأنواع، وطريقة الطلب."></span></li>
-              <li><span class="lx" data-en="The buyer sends a WhatsApp enquiry with the product, quantity and date." data-ar="يرسل المشتري استفساراً عبر واتساب بالمنتج والكمية والتاريخ."></span></li>
-              <li><span class="lx" data-en="The family updates prices and ordering details without reprinting packaging." data-ar="تحدّث العائلة الأسعار وتفاصيل الطلب دون إعادة طباعة العبوات."></span></li>
-            </ul></div>
+        <div class="lsTwo">
+          <div class="lsCard lsWarn"><div class="lsNum">1</div><h3 class="lx" data-en="At the stall" data-ar="عند الكشك"></h3>
+            <p class="lx" data-en="One family member explains products while another packs orders. One visitor wants a gift under AED 50, another asks about delivery to Abu Dhabi, a third cannot read a label. Visitors who wait too long leave." data-ar="فرد من العائلة يشرح المنتجات وآخر يجهّز الطلبات. زائر يريد هدية بأقل من 50 درهماً، وآخر يسأل عن التوصيل إلى أبوظبي، وثالث لا يفهم الملصق. ومن ينتظر طويلاً يغادر."></p></div>
+          <div class="lsCard lsWarn"><div class="lsNum">2</div><h3 class="lx" data-en="After the festival" data-ar="بعد المهرجان"></h3>
+            <p class="lx" data-en="A guest tastes the dates at home and asks where they came from. Nobody remembers the business name, and business cards are lost. The product sold itself, but the buyer has no way back to the maker." data-ar="يتذوق ضيف التمر في المنزل ويسأل من أين جاء. لا أحد يتذكر اسم النشاط، وتضيع بطاقات العمل. المنتج باع نفسه، لكن المشتري لا يجد طريقاً إلى صانعه."></p></div>
         </div>
-      </div>
-
-      <div class="wxCard">
-        <h2 class="lx" data-en="Problem and answer, side by side" data-ar="المشكلة والحل جنباً إلى جنب"></h2>
-        <div class="wxTableWrap"><table class="wxTable wxMap">
-          <thead><tr><th><span class="lx" data-en="The problem" data-ar="المشكلة"></span></th><th class="wxUs"><span class="lx" data-en="How Wasla solves it" data-ar="كيف تحلها وصلة"></span></th></tr></thead>
-          <tbody>
-            <tr><td><span class="lx" data-en="Too many simple questions at once" data-ar="أسئلة بسيطة كثيرة في وقت واحد"></span></td><td class="wxUs"><span class="lx" data-en="The kiosk answers them while the seller serves someone else" data-ar="الجهاز يجيب بينما يخدم البائع زبوناً آخر"></span></td></tr>
-            <tr><td><span class="lx" data-en="Labels in an unfamiliar language" data-ar="ملصقات بلغة غير مألوفة"></span></td><td class="wxUs"><span class="lx" data-en="Bilingual answers, by voice or touch" data-ar="إجابات بلغتين، بالصوت أو اللمس"></span></td></tr>
-            <tr><td><span class="lx" data-en="Nobody remembers the business name" data-ar="لا أحد يتذكر اسم النشاط"></span></td><td class="wxUs"><span class="lx" data-en="A tag on the box opens the producer's page" data-ar="ملصق على العلبة يفتح صفحة المنتِج"></span></td></tr>
-            <tr><td><span class="lx" data-en="A vague 'hello' message" data-ar="رسالة 'مرحباً' غامضة"></span></td><td class="wxUs"><span class="lx" data-en="An enquiry that already says product, quantity and date" data-ar="استفسار يذكر المنتج والكمية والتاريخ"></span></td></tr>
-            <tr><td><span class="lx" data-en="Prices change after printing" data-ar="تتغير الأسعار بعد الطباعة"></span></td><td class="wxUs"><span class="lx" data-en="The family edits the catalogue online" data-ar="تعدّل العائلة الكتالوج عبر الإنترنت"></span></td></tr>
-          </tbody></table></div>
-      </div>
-
-      <div class="wxCard">
-        <h2 class="lx" data-en="The customer journey" data-ar="رحلة الزبون"></h2>
-        <div class="wxJourney">
-          <div><b class="lx" data-en="At the counter" data-ar="عند الكشك"></b><p class="lx" data-en="Explore products and compare prices" data-ar="استكشف المنتجات وقارن الأسعار"></p></div>
-          <div class="wxJA" aria-hidden="true">→</div>
-          <div><b class="lx" data-en="At home" data-ar="في المنزل"></b><p class="lx" data-en="Tap the tag and find the producer" data-ar="المس الملصق واعثر على المنتِج"></p></div>
-          <div class="wxJA" aria-hidden="true">→</div>
-          <div><b class="lx" data-en="With the seller" data-ar="مع البائع"></b><p class="lx" data-en="Confirm the order directly" data-ar="أكّد الطلب مباشرة"></p></div>
+      </section>
+      <section class="lsec lsHow" id="how">
+        <div class="lsHead">
+          <div class="lx lsEye" data-en="How Wasla works" data-ar="كيف تعمل وصلة"></div>
+          <h2 class="lx" data-en="One catalogue, from your phone to the stall and back to you" data-ar="كتالوج واحد، من هاتفك إلى الكشك ثم إليك"></h2>
+          <p class="lx lsLead" data-en="Set it up once at home. Wasla does the explaining at the festival and brings buyers back afterwards." data-ar="جهّزه مرة واحدة في المنزل، وتتولى وصلة الشرح في المهرجان وتعيد المشترين إليك بعده."></p>
         </div>
-      </div>
-
-      <div class="wxCard">
-        <h2 class="lx" data-en="What we have already built" data-ar="ما بنيناه حتى الآن"></h2>
-        <p class="lx" data-en="A working countertop prototype with a custom enclosure, touchscreen and tag reader. In our test, a person tapped the NFC sticker on a coffee cup, opened the seller's page and sent a WhatsApp enquiry that reached the café, with no app needed. Still to measure: paid orders and repeat business." data-ar="نموذج أولي يعمل على الطاولة بهيكل مخصص وشاشة لمس وقارئ ملصقات. في تجربتنا، لمس شخص ملصق NFC على كوب قهوة، ففتح صفحة البائع وأرسل استفساراً عبر واتساب وصل إلى المقهى، بلا تطبيق. ما زال علينا قياس الطلبات المدفوعة والطلبات المتكررة."></p>
-      </div>
-
-      <div class="wxCard">
-        <h2 class="lx" data-en="Proposed pricing" data-ar="الأسعار المقترحة"></h2>
-        <div class="wxPrices">
-          <div><b><span class="lx" data-en="Free" data-ar="مجاناً"></span></b><p class="lx" data-en="Basic storefront link" data-ar="رابط متجر أساسي"></p></div>
-          <div><b><span class="lx" data-en="AED 499" data-ar="499 درهماً"></span></b><p class="lx" data-en="Countertop kiosk" data-ar="جهاز الطاولة"></p></div>
-          <div><b><span class="lx" data-en="AED 79 / month" data-ar="79 درهماً / شهرياً"></span></b><p class="lx" data-en="Voice and analytics" data-ar="الصوت والتحليلات"></p></div>
-          <div><b><span class="lx" data-en="AED 75" data-ar="75 درهماً"></span></b><p class="lx" data-en="100 NFC stickers" data-ar="100 ملصق NFC"></p></div>
+        <ol class="lsSteps"><li><span class="lsStepN">1</span><h3 class="lx" data-en="Set up your products" data-ar="جهّز منتجاتك"></h3><p class="lx" data-en="Take photos of each product. The AI reads them and fills in the name, price, size and details for you to check." data-ar="صوّر كل منتج، ويقرأ الذكاء الاصطناعي الصور ويملأ الاسم والسعر والحجم والتفاصيل لتراجعها."></p></li><li><span class="lsStepN">2</span><h3 class="lx" data-en="Send them to the kiosk" data-ar="أرسلها إلى الجهاز"></h3><p class="lx" data-en="One button sends products, photos and videos to the kiosk over its own Wi-Fi, from any phone or laptop." data-ar="زر واحد يرسل المنتجات والصور والفيديوهات إلى الجهاز عبر شبكته الخاصة، من أي هاتف أو حاسوب."></p></li><li><span class="lsStepN">3</span><h3 class="lx" data-en="Visitors explore and ask" data-ar="الزوار يستكشفون ويسألون"></h3><p class="lx" data-en="At the stall, visitors browse, tap a product sample and ask by touch or voice, in Arabic or English." data-ar="في الكشك يتصفح الزوار ويلمسون عيّنة المنتج ويسألون باللمس أو بالصوت، بالعربية أو الإنجليزية."></p></li><li><span class="lsStepN">4</span><h3 class="lx" data-en="Buyers come back to you" data-ar="يعود المشترون إليك"></h3><p class="lx" data-en="An NFC tag on every product opens your page on any phone, so buyers can send you a ready enquiry weeks later." data-ar="ملصق NFC على كل منتج يفتح صفحتك على أي هاتف، فيرسل لك المشترون استفساراً جاهزاً بعد أسابيع."></p></li></ol>
+      </section>
+      <section class="lsec lsFeat" id="kiosk">
+        <div class="lsFeatText">
+          <div class="lx lsEye" data-en="Physical kiosk" data-ar="الجهاز"></div>
+          <h2 class="lx" data-en="A countertop assistant that never gets tired" data-ar="مساعد على الطاولة لا يتعب أبداً"></h2>
+          <p class="lx lsLead" data-en="A working prototype built on an ESP32 board, with a custom enclosure, touch screen and tag reader." data-ar="نموذج أولي يعمل مبني على لوحة ESP32، بهيكل مخصص وشاشة لمس وقارئ ملصقات."></p>
+          <ul class="lsList"><li><span class="lx" data-en="Shows every product with photos, prices and videos" data-ar="يعرض كل منتج بالصور والأسعار والفيديوهات"></span></li><li><span class="lx" data-en="Opens a product the moment its sample is placed on the reader" data-ar="يفتح المنتج فور وضع عيّنته على القارئ"></span></li><li><span class="lx" data-en="Keeps your catalogue on its memory card, so products stay visible without internet" data-ar="يحفظ كتالوجك على بطاقة الذاكرة، فتبقى المنتجات ظاهرة دون إنترنت"></span></li><li><span class="lx" data-en="Updated from your phone in a minute, no cables" data-ar="يُحدَّث من هاتفك خلال دقيقة، دون كابلات"></span></li></ul>
         </div>
-        <p class="lx wxNote" data-en="Event organisers can also rent devices for festivals. Prices will be tested with sellers first." data-ar="ويمكن لمنظمي الفعاليات استئجار الأجهزة للمهرجانات. سنختبر الأسعار مع البائعين أولاً."></p>
-      </div>
-
-      <div class="wxCard wxWhy">
-        <h2 class="lx" data-en="Proposed pilot at Al Dhafra" data-ar="التجربة المقترحة في الظفرة"></h2>
-        <div class="wxPrices">
-          <div><b>5</b><p class="lx" data-en="family businesses" data-ar="أعمال عائلية"></p></div>
-          <div><b>1</b><p class="lx" data-en="event partner" data-ar="شريك فعالية"></p></div>
-          <div><b>10</b><p class="lx" data-en="event days" data-ar="أيام فعالية"></p></div>
-          <div><b>30</b><p class="lx" data-en="days of order follow-up" data-ar="يوماً لمتابعة الطلبات"></p></div>
+        <div class="lsFeatVis"><div class="lsSpec" id="kioskVisual">
+            <div class="lsProto" id="protoPhotos"></div>
+            <dl>
+              <div><dt><span class="lx" data-en="Screen" data-ar="الشاشة"></span></dt><dd><span class="lx" data-en="3.5-inch colour touch screen" data-ar="شاشة لمس ملوّنة 3.5 بوصة"></span></dd></div>
+              <div><dt><span class="lx" data-en="Product tags" data-ar="ملصقات المنتجات"></span></dt><dd><span class="lx" data-en="Built-in NFC / RFID reader" data-ar="قارئ NFC / RFID مدمج"></span></dd></div>
+              <div><dt><span class="lx" data-en="Storage" data-ar="التخزين"></span></dt><dd><span class="lx" data-en="Memory card with your catalogue, photos and videos" data-ar="بطاقة ذاكرة بكتالوجك وصورك وفيديوهاتك"></span></dd></div>
+              <div><dt><span class="lx" data-en="Voice" data-ar="الصوت"></span></dt><dd><span class="lx" data-en="Push-to-talk microphone (being added)" data-ar="ميكروفون بزر التحدث (قيد الإضافة)"></span></dd></div>
+              <div><dt><span class="lx" data-en="Connection" data-ar="الاتصال"></span></dt><dd><span class="lx" data-en="Joins your phone hotspot; browsing works offline" data-ar="يتصل بنقطة اتصال هاتفك؛ والتصفح يعمل دون إنترنت"></span></dd></div>
+            </dl>
+          </div></div>
+      </section>
+      <section class="lsec lsFeat flip" id="voice">
+        <div class="lsFeatText">
+          <div class="lx lsEye" data-en="Multilingual voice input" data-ar="إدخال صوتي متعدد اللغات"></div>
+          <h2 class="lx" data-en="Visitors ask in the language they think in" data-ar="يسأل الزوار باللغة التي يفكرون بها"></h2>
+          <p class="lx lsLead" data-en="Press the button, speak, and the kiosk answers on screen in seconds." data-ar="اضغط الزر وتحدّث، فيجيب الجهاز على الشاشة خلال ثوانٍ."></p>
+          <ul class="lsList"><li><span class="lx" data-en="English, Arabic and Hindi speech recognition" data-ar="تعرّف على الكلام بالإنجليزية والعربية والهندية"></span></li><li><span class="lx" data-en="Push-to-talk, so it never listens by accident" data-ar="زر للتحدث، فلا يستمع دون قصد"></span></li><li><span class="lx" data-en="Shows the question it heard, so mistakes are easy to spot" data-ar="يعرض السؤال الذي سمعه، فيسهل اكتشاف الأخطاء"></span></li><li><span class="lx" data-en="Answers only from details the family approved; anything missing is referred to you" data-ar="يجيب فقط من تفاصيل وافقت عليها العائلة، وما ينقص يُحال إليك"></span></li></ul>
         </div>
-        <p class="lx" data-en="Every product that leaves an Al Dhafra stall should carry a way back to its maker. With one tap, the next conversation belongs to the family that made the product." data-ar="يجب أن يحمل كل منتج يغادر كشكاً في الظفرة طريقاً للعودة إلى صانعه. بلمسة واحدة، تصبح المحادثة التالية للعائلة التي صنعت المنتج."></p>
-        <button type="button" class="wxGo" onclick="document.querySelector('#sLogin .authCard').scrollIntoView({behavior:'smooth'})"><span class="lx" data-en="Start with Wasla" data-ar="ابدأ مع وصلة"></span></button>
-      </div>
+        <div class="lsFeatVis"><div class="lsChat" aria-label="Example conversation">
+            <div class="lx lsTagEx" data-en="Example" data-ar="مثال"></div>
+            <div class="lsBub me" dir="rtl" lang="ar">شو عندكم هدية بخمسين درهم أو أقل؟</div>
+            <div class="lsBub"><span class="lx" data-en="Two options under AED 50: Small date box, AED 35 · Mixed gift box, AED 48. Would you like one variety or a selection?" data-ar="خياران بأقل من 50 درهماً: علبة تمر صغيرة بـ 35 درهماً · علبة هدايا مشكّلة بـ 48 درهماً. هل تفضّل نوعاً واحداً أم تشكيلة؟"></span></div>
+            <div class="lsHeard">🎙️ <span class="lx" data-en="Heard: “gift for 50 dirhams or less”" data-ar="سُمع: «هدية بخمسين درهم أو أقل»"></span></div>
+          </div></div>
+      </section>
+      <section class="lsec lsFeat" id="onboarding">
+        <div class="lsFeatText">
+          <div class="lx lsEye" data-en="AI product onboarding" data-ar="إضافة المنتجات بالذكاء الاصطناعي"></div>
+          <h2 class="lx" data-en="A full product page from three photos" data-ar="صفحة منتج كاملة من ثلاث صور"></h2>
+          <p class="lx lsLead" data-en="No long forms. The AI does the typing; the family keeps control." data-ar="دون نماذج طويلة. الذكاء الاصطناعي يكتب، والعائلة تبقى صاحبة القرار."></p>
+          <ul class="lsList"><li><span class="lx" data-en="Copies brand, weight and ingredients only when printed on the package" data-ar="ينسخ العلامة والوزن والمكونات فقط إن كانت مطبوعة على العبوة"></span></li><li><span class="lx" data-en="Marks guessed nutrition as estimated" data-ar="يضع علامة «تقديري» على القيم الغذائية المقدّرة"></span></li><li><span class="lx" data-en="Never claims organic, halal or health benefits unless printed" data-ar="لا يدّعي أنه عضوي أو حلال أو صحي ما لم يكن مطبوعاً"></span></li></ul>
+        </div>
+        <div class="lsFeatVis"><div class="lsFlow">
+            <div class="lsFlowStep"><b>1</b><span class="lx" data-en="Take up to 3 photos" data-ar="التقط حتى 3 صور"></span><small><span class="lx" data-en="front, back, label" data-ar="الأمام، الخلف، الملصق"></span></small></div>
+            <div class="lsFlowStep"><b>2</b><span class="lx" data-en="AI reads the label" data-ar="الذكاء الاصطناعي يقرأ الملصق"></span><small><span class="lx" data-en="name, price, size, nutrition" data-ar="الاسم، السعر، الحجم، القيمة الغذائية"></span></small></div>
+            <div class="lsFlowStep"><b>3</b><span class="lx" data-en="You check and save" data-ar="تراجع وتحفظ"></span><small><span class="lx" data-en="every field stays editable" data-ar="كل الحقول قابلة للتعديل"></span></small></div>
+          </div></div>
+      </section>
+      <section class="lsec lsFeat flip" id="nfc">
+        <div class="lsFeatText">
+          <div class="lx lsEye" data-en="NFC product discovery" data-ar="اكتشاف المنتجات عبر NFC"></div>
+          <h2 class="lx" data-en="Every product carries a way back to its maker" data-ar="كل منتج يحمل طريقاً إلى صانعه"></h2>
+          <p class="lx lsLead" data-en="A small sticker on the box opens the producer’s page on any phone. No app to install." data-ar="ملصق صغير على العلبة يفتح صفحة المنتِج على أي هاتف، دون تطبيق."></p>
+          <ul class="lsList"><li><span class="lx" data-en="Tap at home, weeks after the festival, to reorder" data-ar="المس في المنزل بعد أسابيع من المهرجان لتطلب مجدداً"></span></li><li><span class="lx" data-en="The same sticker opens the product on the kiosk at the stall" data-ar="الملصق نفسه يفتح المنتج على الجهاز في الكشك"></span></li><li><span class="lx" data-en="Change prices and ordering details online, without reprinting packaging" data-ar="غيّر الأسعار وتفاصيل الطلب عبر الإنترنت دون إعادة طباعة العبوات"></span></li><li><span class="lx" data-en="Written from your phone with one button" data-ar="يُكتب من هاتفك بزر واحد"></span></li></ul>
+        </div>
+        <div class="lsFeatVis"><div class="lsPhone">
+            <div class="lsPhoneTop"></div>
+            <div class="lsPhoneBody">
+              <div class="lx lsTagEx" data-en="Example product page" data-ar="مثال صفحة منتج"></div>
+              <b><span class="lx" data-en="Khalas dates, 1 kg" data-ar="تمر خلاص، 1 كغ"></span></b>
+              <span class="lsPrice">AED 45</span>
+              <p class="lx" data-en="Grown in Liwa by the family. Ask a question or order directly." data-ar="من مزرعة العائلة في ليوا. اسأل أو اطلب مباشرة."></p>
+              <span class="lsBtnMock"><span class="lx" data-en="Contact the producer" data-ar="تواصل مع المنتِج"></span></span>
+            </div>
+          </div></div>
+      </section>
+      <section class="lsec lsEngage" id="engage">
+        <div class="lsHead">
+          <div class="lx lsEye" data-en="Customer engagement" data-ar="التواصل مع الزبائن"></div>
+          <h2 class="lx" data-en="Enquiries that already say what the buyer wants" data-ar="استفسارات تقول ما يريده المشتري"></h2>
+          <p class="lx lsLead" data-en="A generic “hello” takes several messages to become an order. Wasla asks for the details first." data-ar="«مرحباً» العامة تحتاج رسائل كثيرة لتصبح طلباً، لذلك تسأل وصلة عن التفاصيل أولاً."></p>
+        </div>
+        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true">💬</div><h3 class="lx" data-en="Contact the producer" data-ar="تواصل مع المنتِج"></h3><p class="lx" data-en="Buyers send a WhatsApp message or email from the kiosk or the product page, even while you are busy." data-ar="يرسل المشترون رسالة واتساب أو بريداً من الجهاز أو صفحة المنتج، حتى وأنت مشغول."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">📋</div><h3 class="lx" data-en="Ready enquiries" data-ar="استفسارات جاهزة"></h3><p class="lx" data-en="The message names the product, so you can reply with a price instead of questions." data-ar="تذكر الرسالة المنتج، فترد بسعر بدلاً من أسئلة."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">📇</div><h3 class="lx" data-en="Every contact kept" data-ar="كل جهة اتصال محفوظة"></h3><p class="lx" data-en="Enquiries are saved in your dashboard, ready for follow-up after the festival." data-ar="تُحفظ الاستفسارات في لوحتك، جاهزة للمتابعة بعد المهرجان."></p></div></div>
+      </section>
+      <section class="lsec lsFeat" id="analytics">
+        <div class="lsFeatText">
+          <div class="lx lsEye" data-en="Business analytics" data-ar="تحليلات الأعمال"></div>
+          <h2 class="lx" data-en="Know what buyers want, not just what they bought" data-ar="اعرف ما يريده المشترون، لا ما اشتروه فقط"></h2>
+          <p class="lx lsLead" data-en="Your dashboard turns every tap and question into simple numbers." data-ar="تحوّل لوحتك كل لمسة وسؤال إلى أرقام بسيطة."></p>
+          <ul class="lsList"><li><span class="lx" data-en="Product page visits from NFC tags and QR links" data-ar="زيارات صفحات المنتجات من ملصقات NFC وروابط QR"></span></li><li><span class="lx" data-en="Product tags tapped on the kiosk" data-ar="لمسات ملصقات المنتجات على الجهاز"></span></li><li><span class="lx" data-en="Every question buyers asked, with an AI summary of the main topics" data-ar="كل سؤال طرحه المشترون، مع ملخص ذكي لأهم المواضيع"></span></li><li><span class="lx" data-en="An AI coach with market ideas and a pitch for your products" data-ar="مدرب ذكي بأفكار للسوق وعرض لمنتجاتك"></span></li></ul>
+        </div>
+        <div class="lsFeatVis"><div class="lsChart" aria-label="Example chart">
+            <div class="lx lsTagEx" data-en="Example" data-ar="مثال"></div>
+            <b class="lx" data-en="Product page visits, 7 days" data-ar="زيارات صفحات المنتجات، 7 أيام"></b>
+            <div class="lsBars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:62%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:92%"></i></div>
+            <div class="lsQ"><span><span class="lx" data-en="Most asked" data-ar="الأكثر سؤالاً"></span></span><b class="lx" data-en="“Do you deliver to Abu Dhabi?”" data-ar="«هل توصلون إلى أبوظبي؟»"></b></div>
+          </div></div>
+      </section>
+      <section class="lsec lsDhafra" id="dhafra">
+        <div class="lsHead">
+          <div class="lx lsEye" data-en="For Al Dhafra family businesses" data-ar="لأعمال الظفرة العائلية"></div>
+          <h2 class="lx" data-en="Built for families who grow, make and sell their own products" data-ar="صُمّمت للعائلات التي تزرع وتصنع وتبيع منتجاتها"></h2>
+          <p class="lx lsLead" data-en="Date farmers, honey producers, home kitchens and craft makers at heritage festivals." data-ar="مزارعو التمور ومنتجو العسل والمطابخ المنزلية والحرفيون في المهرجانات التراثية."></p>
+        </div>
+        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true">🤝</div><h3 class="lx" data-en="Serve more visitors" data-ar="اخدم زواراً أكثر"></h3><p class="lx" data-en="The kiosk answers routine questions while the family serves and sells." data-ar="يجيب الجهاز عن الأسئلة المتكررة بينما تخدم العائلة وتبيع."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🗣️</div><h3 class="lx" data-en="Arabic first" data-ar="العربية أولاً"></h3><p class="lx" data-en="Questions and answers in Arabic and English, for local and international visitors." data-ar="أسئلة وإجابات بالعربية والإنجليزية، للزوار المحليين والدوليين."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🌴</div><h3 class="lx" data-en="Your story, your way" data-ar="قصتك بطريقتك"></h3><p class="lx" data-en="Tell visitors who grew the dates and how, with photos and video you choose." data-ar="أخبر الزوار من زرع التمر وكيف، بالصور والفيديو الذي تختاره."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🔁</div><h3 class="lx" data-en="Repeat orders" data-ar="طلبات متكررة"></h3><p class="lx" data-en="Buyers reach you directly after the festival, through the tag on the product." data-ar="يصل إليك المشترون مباشرة بعد المهرجان عبر الملصق على المنتج."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">💰</div><h3 class="lx" data-en="No commission" data-ar="بلا عمولة"></h3><p class="lx" data-en="Orders and payments stay between you and your customer." data-ar="تبقى الطلبات والمدفوعات بينك وبين زبونك."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🧾</div><h3 class="lx" data-en="Low cost to start" data-ar="تكلفة بداية منخفضة"></h3><p class="lx" data-en="A free storefront first; a kiosk only when your stall is busy enough." data-ar="متجر مجاني أولاً، وجهاز فقط عندما يزدحم كشكك."></p></div></div>
+        <div class="lsPilot">
+          <b class="lx" data-en="Proposed pilot at Al Dhafra" data-ar="التجربة المقترحة في الظفرة"></b>
+          <div class="lsPilotNums">
+            <div><b>5</b><span class="lx" data-en="family businesses" data-ar="أعمال عائلية"></span></div><div><b>1</b><span class="lx" data-en="event partner" data-ar="شريك فعالية"></span></div>
+            <div><b>10</b><span class="lx" data-en="event days" data-ar="أيام فعالية"></span></div><div><b>30</b><span class="lx" data-en="days of order follow-up" data-ar="يوماً لمتابعة الطلبات"></span></div>
+          </div>
+        </div>
+      </section>
+      <section class="lsFinal">
+        <h2 class="lx" data-en="Give every product a way back to its maker" data-ar="امنح كل منتج طريقاً إلى صانعه"></h2>
+        <p class="lx" data-en="Create your free storefront in minutes, or explore the demo producer first." data-ar="أنشئ متجرك المجاني خلال دقائق، أو جرّب المنتِج التجريبي أولاً."></p>
+        <div class="heroCtas" style="justify-content:center">
+          <button type="button" class="ctaMain" onclick="goAuth('up')"><span class="lx" data-en="Get Started" data-ar="ابدأ الآن"></span></button>
+          <button type="button" class="ctaAlt dark" onclick="openDemoSeller()"><span class="lx" data-en="Explore Demo" data-ar="جرّب العرض التوضيحي"></span></button>
+        </div>
+      </section>
     </div>
-      <div class="authCard">
+      <div class="authCard" id="authCard">
         <h2 class="authTitle" id="authTitle" data-t="authTitleIn"></h2>
         <div class="seg" role="tablist">
           <button type="button" role="tab" id="tabIn" class="on" aria-selected="true" onclick="authTab('in')" data-t="login"></button>
@@ -649,6 +983,47 @@
     </div>
 
     <div id="sHome" class="hidden">
+      <aside class="sbar" id="sbar" aria-label="Dashboard menu">
+        <div class="sbBrand"><svg viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="8.5"/><circle cx="25" cy="11" r="8.5"/></svg><span>Wasla</span></div>
+        <nav class="sbNav">
+        <button type="button" data-go="overview" onclick="showSec('overview')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lx" data-en="Overview" data-ar="نظرة عامة"></span></button>
+        <button type="button" data-go="profile" onclick="showSec('profile')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg><span class="lx" data-en="Business Profile" data-ar="ملف النشاط"></span></button>
+        <button type="button" data-go="products" onclick="showSec('products')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
+        <button type="button" data-go="assistant" onclick="showSec('assistant')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg><span class="lx" data-en="AI Assistant" data-ar="المساعد الذكي"></span></button>
+        <button type="button" data-go="enquiries" onclick="showSec('enquiries')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg><span class="lx" data-en="Customer Enquiries" data-ar="استفسارات الزبائن"></span><span class="sbBadge" id="sbEnqBadge"></span></button>
+        <button type="button" data-go="analytics" onclick="showSec('analytics')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lx" data-en="Analytics" data-ar="التحليلات"></span></button>
+        <button type="button" data-go="nfc" onclick="showSec('nfc')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a7 7 0 0 1 0 8"/><path d="M10 5a11 11 0 0 1 0 14"/><path d="M14 2a15 15 0 0 1 0 20"/></svg><span class="lx" data-en="NFC Management" data-ar="إدارة NFC"></span></button>
+        <button type="button" data-go="station" onclick="showSec('station')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M8 21h8M12 15v6"/></svg><span class="lx" data-en="Station Management" data-ar="إدارة الجهاز"></span></button>
+        <button type="button" data-go="settings" onclick="showSec('settings')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><span class="lx" data-en="Settings" data-ar="الإعدادات"></span></button>
+        </nav>
+        <div class="sbFoot" id="sbFoot"></div>
+      </aside>
+      <div class="sbScrim" onclick="toggleSb(false)"></div>
+      <div class="amain">
+        <header class="atop">
+          <button type="button" class="hamb" aria-label="Menu" onclick="toggleSb()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <div class="atTitle"><b id="atTitle"></b><small id="atBiz"></small></div>
+          <div class="atRight">
+            <button type="button" class="atLang" onclick="toggleLang()" id="atLang">العربية</button>
+            <button type="button" class="atBell" aria-label="Customer enquiries" onclick="showSec('enquiries')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="atDot" id="atDot"></span></button>
+            <div class="atMenu">
+              <button type="button" class="atAvatar" id="atAvatar" aria-haspopup="true" aria-expanded="false" onclick="toggleProfMenu()">W</button>
+              <div class="atDrop hidden" id="atDrop" role="menu">
+                <div class="atDropHead"><b id="atDropName"></b><small id="atDropId"></small></div>
+                <button type="button" role="menuitem" onclick="toggleProfMenu(false);showSec('profile')"><span class="lx" data-en="Business Profile" data-ar="ملف النشاط"></span></button>
+                <button type="button" role="menuitem" onclick="toggleProfMenu(false);showSec('settings')"><span class="lx" data-en="Settings" data-ar="الإعدادات"></span></button>
+                <button type="button" role="menuitem" class="atOut" onclick="toggleProfMenu(false);logout()"><span class="lx" data-en="Log out" data-ar="تسجيل الخروج"></span></button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="apage" id="apage">
+        <div class="demoNote hidden" id="demoNote"><span class="lx" data-en="Demo account: the products, questions and figures you see belong to the shared demo producer and are for demonstration only." data-ar="حساب تجريبي: المنتجات والأسئلة والأرقام هنا تخص المنتِج التجريبي المشترك وهي للعرض فقط."></span></div>
+        <div data-sec="overview" id="pgOverview"></div>
+        <div data-sec="analytics" id="pgAnalytics"></div>
+        <div data-sec="nfc" id="pgNfc"></div>
+        <div data-sec="settings" id="pgSettings"></div>
+        <div data-sec="enquiries" id="pgEnqHead"></div>
       <nav class="snav" aria-label="Seller menu">
         <button type="button" data-go="profile" onclick="showSec('profile')">👤 <span class="lx" data-en="Profile" data-ar="الملف"></span></button>
         <button type="button" data-go="products" onclick="showSec('products')">📦 <span class="lx" data-en="Products" data-ar="المنتجات"></span></button>
@@ -656,7 +1031,7 @@
       </nav>
       <div id="sNewMsgs" class="hidden" role="button" tabindex="0" onclick="openFirstUnread()" style="background:#7a2a1f;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:700;cursor:pointer"></div>
       <!-- assistant: removed from the simple version -->
-      <div class="box ai hidden">
+      <div class="box ai hidden" data-sec="assistant">
         <h2>✨ <span data-t="aiTitle"></span></h2>
         <div class="row" style="margin-top:0;justify-content:space-between">
           <span class="muted" data-t="aiHelp"></span>
@@ -696,7 +1071,7 @@
       </div>
 
       <!-- AI festival coach (Pro) -->
-      <div class="box coach" id="sCoach" data-sec="investors" style="display:none"></div>
+      <div class="box coach" id="sCoach" data-sec="assistant"></div>
 
       <!-- messages -->
       <div class="box hidden" id="oldPeopleBox"><h2>🤝 <span class="lx" data-en="Connected investors" data-ar="المستثمرون المتصلون"></span> <span id="msgBadge"></span></h2>
@@ -709,37 +1084,66 @@
               <button onclick="sellerSend()" data-t="send"></button></div></div>
         </div>
       </div>
-      <div class="box" data-sec="investors"><h2>📇 <span class="lx" data-en="Investors who contacted you" data-ar="المستثمرون الذين تواصلوا معك"></span></h2>
+      <div class="box" data-sec="enquiries"><h2><span class="lx" data-en="All enquiries" data-ar="كل الاستفسارات"></span></h2>
         <div id="sContacts"></div></div>
 
+      <div data-sec="profile" id="pgProfTop"></div>
       <!-- profile -->
       <div class="box" data-sec="profile">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" data-t="sProfile"></h2><button class="ghost" style="margin:0" onclick="logout()" data-t="logout"></button></div>
+        <h2 style="margin:0 0 4px" class="lx" data-en="Edit your business profile" data-ar="عدّل ملف نشاطك"></h2>
         <div id="profView" class="hidden"></div>
-        <div id="profForm">
-        <label for="pNameEn">Full name</label><input id="pNameEn" autocomplete="name">
-        <label for="pPlaceEn">Business location</label><input id="pPlaceEn" placeholder="Liwa, Al Dhafra">
-        <div class="row" style="margin-top:6px"><button class="ghost" style="margin:0" onclick="profileMap()">🗺️ <span class="lx" data-en="Select location on a map" data-ar="اختر الموقع على الخريطة"></span></button></div>
-        <div class="muted" id="pMapInfo" style="font-size:13px;margin-top:4px"></div><input type="hidden" id="pLat"><input type="hidden" id="pLng">
-        <label for="pCEmail">Business email address</label><input id="pCEmail" type="email" placeholder="name@email.com" autocomplete="email">
-        <label for="pWa">WhatsApp number</label><input id="pWa" placeholder="971501234567" inputmode="numeric">
-        <label>Shop photo</label>
-        <div class="drops" style="grid-template-columns:1fr"><label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');profPhoto((event.dataTransfer.files||[])[0])">
-          <input type="file" accept="image/*" class="hidden" onchange="profPhoto(this.files[0]);this.value=''"><div class="dropIn" id="ppIn"></div></label></div>
-        <input type="hidden" id="pPhoto">
-        <label>Description video</label>
-        <div id="pVidList" class="mgrid"></div>
-        <label for="pAboutEn">Small business description</label><textarea id="pAboutEn" rows="3" placeholder="What you sell and what makes it special"></textarea>
-        <div class="msg" id="pMediaMsg"></div>
-        <div class="row"><button onclick="saveProfile()" data-t="save"></button><button class="ghost hidden" id="profCancel" onclick="cancelProfEdit()">Cancel</button></div>
+        <div id="profForm" class="pfGrid">
+          <div class="pfCard">
+            <h3 class="lx" data-en="Business identity" data-ar="هوية النشاط"></h3>
+            <label for="pNameEn"><span class="lx" data-en="Business or producer name" data-ar="اسم النشاط أو المنتِج"></span> <i class="req">*</i></label><input id="pNameEn" autocomplete="organization" required>
+            <p class="lx pfHint" data-en="Shown on the kiosk, your public page and every NFC tag." data-ar="يظهر على الجهاز وصفحتك العامة وكل ملصق NFC."></p>
+          </div>
+          <div class="pfCard">
+            <h3 class="lx" data-en="Location" data-ar="الموقع"></h3>
+            <label for="pPlaceEn"><span class="lx" data-en="Business location" data-ar="موقع النشاط"></span></label><input id="pPlaceEn" placeholder="Liwa, Al Dhafra">
+            <div class="row" style="margin-top:6px"><button class="ghost" style="margin:0" onclick="profileMap()">🗺️ <span class="lx" data-en="Select location on a map" data-ar="اختر الموقع على الخريطة"></span></button></div>
+            <div class="muted" id="pMapInfo" style="font-size:13px;margin-top:4px"></div><input type="hidden" id="pLat"><input type="hidden" id="pLng">
+          </div>
+          <div class="pfCard">
+            <h3 class="lx" data-en="Contact information" data-ar="معلومات التواصل"></h3>
+            <label for="pCEmail"><span class="lx" data-en="Business email address" data-ar="البريد الإلكتروني للنشاط"></span></label><input id="pCEmail" type="email" placeholder="name@email.com" autocomplete="email">
+            <label for="pWa"><span class="lx" data-en="WhatsApp number" data-ar="رقم واتساب"></span></label><input id="pWa" placeholder="971501234567" inputmode="numeric">
+            <p class="lx pfHint" data-en="Buyers use these to contact you. Add at least one." data-ar="يستخدمها المشترون للتواصل معك. أضف واحداً على الأقل."></p>
+          </div>
+          <div class="pfCard">
+            <h3 class="lx" data-en="Business photographs" data-ar="صور النشاط"></h3>
+            <label><span class="lx" data-en="Main photo" data-ar="الصورة الرئيسية"></span></label>
+            <div class="drops" style="grid-template-columns:1fr"><label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');profPhoto((event.dataTransfer.files||[])[0])">
+              <input type="file" accept="image/*" class="hidden" onchange="profPhoto(this.files[0]);this.value=''"><div class="dropIn" id="ppIn"></div></label></div>
+            <input type="hidden" id="pPhoto">
+            <label><span class="lx" data-en="More photos (farm, workshop, stall)" data-ar="صور إضافية (المزرعة، الورشة، الكشك)"></span></label>
+            <div id="pGallery" class="mgrid"></div>
+          </div>
+          <div class="pfCard pfWide">
+            <h3 class="lx" data-en="Business description" data-ar="وصف النشاط"></h3>
+            <label for="pAboutEn"><span class="lx" data-en="What you sell and what makes it special" data-ar="ماذا تبيع وما الذي يميّزه"></span></label><textarea id="pAboutEn" rows="3" placeholder="Fresh Khalas and Medjool dates from our family farm in Liwa"></textarea>
+          </div>
+          <div class="pfCard pfWide">
+            <h3 class="lx" data-en="Producer story" data-ar="قصة المنتِج"></h3>
+            <label for="pStoryEn"><span class="lx" data-en="Who you are, how you grow or make your products" data-ar="من أنتم، وكيف تزرعون أو تصنعون منتجاتكم"></span></label><textarea id="pStoryEn" rows="4" placeholder="Our family has grown dates in Liwa for three generations…"></textarea>
+          </div>
+          <div class="pfCard pfWide">
+            <h3 class="lx" data-en="Introduction video" data-ar="فيديو تعريفي"></h3>
+            <div id="pVidList" class="mgrid"></div>
+            <p class="lx pfHint" data-en="A short video of your farm or workshop. Uploaded videos also play on the kiosk." data-ar="فيديو قصير لمزرعتك أو ورشتك. الفيديوهات المرفوعة تُعرض على الجهاز أيضاً."></p>
+          </div>
+          <div class="pfSave pfWide">
+            <div class="msg" id="pMediaMsg"></div>
+            <div class="row"><button onclick="saveProfile()" data-t="save"></button><button class="ghost hidden" id="profCancel" onclick="cancelProfEdit()"><span class="lx" data-en="Discard changes" data-ar="تجاهل التغييرات"></span></button></div>
+          </div>
         </div>
         <div class="msg" id="pMsg"></div>
         <div style="display:none"><input id="pNameAr"><textarea id="pAboutAr"></textarea><input id="pPlaceAr"><input id="pWeb"><span id="pLinksL"></span><textarea id="pLinks"></textarea><span id="pLinksH"></span>
-          <textarea id="pStoryEn"></textarea><textarea id="pStoryAr"></textarea><div id="pGallery"></div><textarea id="pVideos"></textarea></div>
+          <textarea id="pStoryAr"></textarea><textarea id="pVideos"></textarea></div>
       </div>
 
       <!-- send the shop to the station through its USB cable (no station number, no pairing code) -->
-      <div class="box" id="stationSyncBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
+      <div class="box" id="stationSyncBox" data-sec="station" style="border:2px solid var(--saffron,#C9963F)">
         <h2>📟 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></h2>
         <p class="muted lx" style="margin:0 0 10px;font-size:14px" data-en="Turn the station on, touch Send new data on it, then press this button." data-ar="شغّل الجهاز واضغط Send new data عليه، ثم اضغط هذا الزر."></p>
         <button id="stSendBtn" style="width:100%;padding:14px;font-size:17px" onclick="sendToStation()">📤 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></button>
@@ -748,17 +1152,24 @@
         <p class="hint" id="stHow" style="margin:8px 0 0;font-size:12.5px"></p>
         <div style="display:none"><input id="lCode"><div id="stMsg"></div></div><!-- the old pairing code still reads these -->
       </div>
+      <div data-sec="station" id="pgStation"></div>
 
+      <div data-sec="products" id="pgProdTop"></div>
       <!-- products -->
-      <div class="box" data-sec="products"><h2>📦 <span class="lx" data-en="Products and services" data-ar="المنتجات والخدمات"></span></h2>
+      <div class="box" data-sec="products"><h2><span class="lx" data-en="Your catalogue" data-ar="كتالوجك"></span></h2>
         
         <div id="prodListView">
-          <button id="addProdBtn" onclick="openAddProduct()" style="width:100%;padding:14px;font-size:17px;margin:4px 0 12px">➕ <span class="lx" data-en="Add product" data-ar="أضف منتجاً"></span></button>
+          <button id="addProdBtn" class="hidden" onclick="openAddProduct()">➕ <span class="lx" data-en="Add product" data-ar="أضف منتجاً"></span></button>
           <div id="sProductList"></div>
         </div>
         <div id="prodAddView" class="hidden">
           <div id="addStep1">
         <h3 style="margin-top:0"><span class="lx" id="prodFormTitle" data-en="Add a product" data-ar="أضف منتجاً"></span></h3>
+        <ol class="pfSteps" id="pfSteps">
+          <li id="pfs1" class="on"><b>1</b><span class="lx" data-en="Photos" data-ar="الصور"></span></li>
+          <li id="pfs2"><b>2</b><span class="lx" data-en="AI fills in" data-ar="الذكاء الاصطناعي يملأ"></span></li>
+          <li id="pfs3"><b>3</b><span class="lx" data-en="Check and save" data-ar="راجع واحفظ"></span></li>
+        </ol>
         <label for="nType" class="lx hidden" data-en="Type" data-ar="النوع"></label>
         <select id="nType" class="hidden"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
         <label><span class="lx" data-en="Photos (up to 3: front, back, label)" data-ar="الصور (حتى 3: الأمام، الخلف، الملصق)"></span></label>
@@ -780,6 +1191,8 @@
           <div><label for="nPrice"><span class="lx" data-en="Price (AED)" data-ar="السعر (درهم)"></span></label><input id="nPrice" inputmode="decimal" placeholder="45"></div>
           <div><label for="nSize"><span class="lx" data-en="Size (optional)" data-ar="الحجم (اختياري)"></span></label><input id="nSize" placeholder="500 g"></div>
         </div>
+        <label for="nAvail"><span class="lx" data-en="Availability" data-ar="التوفّر"></span></label>
+        <select id="nAvail"><option value="in">In stock · متوفر</option><option value="season">Seasonal · موسمي</option><option value="out">Out of stock · غير متوفر</option></select>
         <label for="nDescEn"><span class="lx" data-en="Description" data-ar="الوصف"></span></label><textarea id="nDescEn" rows="3" placeholder="What it is, what it is good for"></textarea>
         <label for="nInfo"><span class="lx" data-en="More details (nutrition, ingredients…)" data-ar="تفاصيل أكثر (القيمة الغذائية، المكونات…)"></span></label><textarea id="nInfo" rows="3" maxlength="1500" placeholder="Protein, calories, ingredients, allergens, how to use…"></textarea>
         <div style="display:none"><input id="nNameAr"><input id="nDescAr"></div>
@@ -790,6 +1203,8 @@
           <div id="addStep2" class="hidden"></div>
         </div>
       </div>
+        </div><!-- /apage -->
+      </div><!-- /amain -->
     </div>
   </section>
 
@@ -848,7 +1263,7 @@ const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dune
 
 const T = {
  en: { visitorTab:"Visitor", sellerTab:"Seller", investorTab:"Investor", staffTab:"Staff",
-   heroTitle:"From a festival stall in Liwa to a year of repeat orders", heroText:"Problem: busy sellers lose visitors at the stall, and buyers can't find the maker after the festival.", heroText2:"Solution: Wasla, a kiosk that answers questions at the stall, and a tag on every product that leads buyers back to the family.",
+   heroTitle:"Your AI Sales Assistant at Every Festival", heroText:"Help visitors discover your products, ask questions in their preferred language and reconnect with your business long after the festival ends.", heroText2:"",
    step1:"① Create your Wasla profile", step2:"② Send your product data", step3:"③ The AI answers for you",
    ab1t:"1. Make your producer page", ab1:"Sign up, then add your farm or workshop, your story, your place on the map and your products with photos, videos and a short description.",
    ab2t:"2. Send it to the station", ab2:"Plug the station's USB cable into your phone or laptop and press Send data to station on your profile. All your product data is copied onto the station in a few minutes.",
@@ -905,7 +1320,7 @@ const T = {
    aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the festival with Wasla (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", investorTab:"مستثمر", staffTab:"الموظفون",
-   heroTitle:"من كشك في مهرجان ليوا إلى عام من الطلبات المتكررة", heroText:"المشكلة: البائع المشغول يخسر الزوار عند الكشك، والمشترون لا يجدون الصانع بعد المهرجان.", heroText2:"الحل: وصلة، جهاز يجيب عن الأسئلة عند الكشك، وملصق على كل منتج يعيد المشترين إلى العائلة.",
+   heroTitle:"مساعد المبيعات الذكي في كل مهرجان", heroText:"ساعد الزوار على اكتشاف منتجاتك وطرح أسئلتهم بلغتهم المفضّلة، والتواصل مع نشاطك التجاري بعد انتهاء المهرجان بوقت طويل.", heroText2:"",
    step1:"① أنشئ ملفك في Wasla", step2:"② أرسل بيانات منتجاتك", step3:"③ الذكاء الاصطناعي يجيب عنك",
    ab1t:"1. أنشئ صفحتك كمنتج", ab1:"سجّل، ثم أضف مزرعتك أو ورشتك وقصتك وموقعك على الخريطة ومنتجاتك مع الصور والفيديوهات ووصف قصير.",
    ab2t:"2. أرسلها إلى الجهاز", ab2:"صِل كابل USB الخاص بالجهاز بهاتفك أو حاسوبك واضغط «إرسال البيانات إلى الجهاز» في ملفك. تُنسخ بيانات منتجاتك كاملة إلى الجهاز خلال دقائق.",
@@ -1028,17 +1443,38 @@ function uaeNow() {
 
 // ---------- background ----------
 function dunesSvg() {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 500' preserveAspectRatio='xMidYMid slice'>
-  <defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f3a35c'/><stop offset='.55' stop-color='#f7c98a'/><stop offset='1' stop-color='#fbe3b8'/></linearGradient></defs>
-  <rect width='1200' height='500' fill='url(#s)'/><circle cx='900' cy='170' r='70' fill='#fff3d6' opacity='.9'/>
-  <path d='M0 300 C200 230 330 250 480 300 S800 230 1200 280 V500 H0Z' fill='#e2a25e'/>
-  <path d='M0 360 C180 300 380 300 560 350 S900 300 1200 340 V500 H0Z' fill='#cf8a45'/>
-  <path d='M0 420 C220 370 430 380 640 420 S980 380 1200 410 V500 H0Z' fill='#b8733a'/>
-  <g fill='#5a3416' opacity='.85'><rect x='150' y='250' width='6' height='70'/><path d='M153 252 l-40 18 l42 -8 l-30 30 l34 -26 l2 30 l6 -30 l30 26 l-28 -30 l40 6 l-40 -16z'/>
-  <rect x='200' y='265' width='5' height='55'/><path d='M202 266 l-32 14 l34 -6 l-24 24 l27 -20 l2 24 l5 -24 l24 20 l-22 -24 l32 5 l-32 -13z'/>
-  <g transform='translate(760 330)'><path d='M0 0 c6-14 22-16 30-6 c6-10 18-10 24 0 l10 0 l6 -10 l6 2 l-4 12 l0 26 l-5 0 l-2-16 l-26 0 l-2 16 l-5 0 l0-16 l-26 0 l-2 16 l-5 0z'/></g></g></svg>`;
+  const palm = (x, y, s, f) => `<g transform='translate(${x} ${y}) scale(${s})' fill='${f}'><path d='M-3 0 C-1 -40 2 -80 6 -118 L10 -118 C7 -80 4 -40 4 0Z'/>
+    <path d='M8 -118 C-20 -132 -48 -126 -66 -104 C-44 -118 -22 -120 6 -112Z'/><path d='M8 -118 C30 -136 62 -132 80 -110 C58 -122 34 -122 10 -112Z'/>
+    <path d='M8 -120 C-6 -146 -30 -156 -50 -152 C-30 -146 -14 -136 4 -116Z'/><path d='M8 -120 C20 -150 44 -160 66 -156 C46 -148 28 -136 12 -116Z'/>
+    <path d='M8 -118 C2 -96 -14 -80 -30 -74 C-16 -88 -6 -100 4 -114Z'/><path d='M8 -118 C18 -98 34 -86 50 -82 C36 -94 24 -104 12 -114Z'/></g>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 560' preserveAspectRatio='xMidYMid slice'>
+  <defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#E98B4E'/><stop offset='.5' stop-color='#F3B26B'/><stop offset='1' stop-color='#FAD9A6'/></linearGradient>
+  <radialGradient id='sun' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#FFF4D8'/><stop offset='.55' stop-color='#FFE6B0' stop-opacity='.9'/><stop offset='1' stop-color='#FFE6B0' stop-opacity='0'/></radialGradient>
+  <linearGradient id='d1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#E7AD6A'/><stop offset='1' stop-color='#D8924F'/></linearGradient>
+  <linearGradient id='d2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#D58C48'/><stop offset='1' stop-color='#BF763A'/></linearGradient>
+  <linearGradient id='d3' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#B8703A'/><stop offset='1' stop-color='#9A5A2C'/></linearGradient></defs>
+  <rect width='1440' height='560' fill='url(#sky)'/><circle cx='1080' cy='190' r='150' fill='url(#sun)'/><circle cx='1080' cy='190' r='58' fill='#FFF3D6'/>
+  <path d='M0 330 C180 270 360 290 520 320 S860 260 1060 300 S1320 290 1440 270 V560 H0Z' fill='url(#d1)'/>
+  <path d='M0 330 C180 270 360 290 520 320' fill='none' stroke='#F4C58A' stroke-width='3' opacity='.6'/>
+  <g fill='#8E5A31' opacity='.75'><rect x='1160' y='262' width='88' height='46'/><rect x='1146' y='244' width='26' height='64'/><rect x='1236' y='244' width='26' height='64'/>
+    <path d='M1146 244 h26 v-6 h-6 v-5 h-5 v5 h-4 v-5 h-5 v5 h-6z M1236 244 h26 v-6 h-6 v-5 h-5 v5 h-4 v-5 h-5 v5 h-6z'/><rect x='1196' y='284' width='16' height='24' rx='8' fill='#6E4322'/></g>
+  <path d='M0 400 C200 340 420 350 640 392 S1010 340 1240 372 S1400 380 1440 368 V560 H0Z' fill='url(#d2)'/>
+  <path d='M640 392 C820 360 1010 340 1240 372' fill='none' stroke='#E5A564' stroke-width='3' opacity='.55'/>
+  ${palm(170, 372, 1.05, '#3E2716')}${palm(248, 388, .78, '#4A2F1B')}${palm(1352, 380, .9, '#3E2716')}
+  <path d='M0 468 C240 420 480 430 720 466 S1180 424 1440 452 V560 H0Z' fill='url(#d3)'/>
+  <g transform='translate(860 430) scale(1.15)' fill='#3E2716'><path d='M0 0 c6-14 22-16 30-6 c6-10 18-10 24 0 l10 0 l6 -10 l6 2 l-4 12 l0 26 l-5 0 l-2-16 l-26 0 l-2 16 l-5 0 l0-16 l-26 0 l-2 16 l-5 0z'/></g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
+// ---------- REAL PROTOTYPE PHOTOS (landing page, Physical kiosk section) ----------
+// Only genuine photos of the Wasla prototype. Put the JPGs in the repo (e.g. photos/kiosk-front.jpg) and list them here:
+//   { src: "photos/kiosk-front.jpg", en: "The kiosk at a test stall", ar: "الجهاز في كشك تجريبي" }
+// Empty list = no photo is shown (never a drawn or fake device).
+const PROTOTYPE_PHOTOS = [];
+function drawProtoPhotos() {
+  const el = document.getElementById("protoPhotos"); if (!el) return;
+  el.innerHTML = PROTOTYPE_PHOTOS.map(p => `<figure><img src="${esc(p.src)}" alt="${esc(lang === "ar" ? p.ar : p.en)}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${esc(lang === "ar" ? p.ar : p.en)}</figcaption></figure>`).join("");
+}
+setTimeout(drawProtoPhotos, 0);
 $("hero").style.setProperty("--bg", BG_IMAGE ? `url("${BG_IMAGE.replace(/"/g, "%22")}"), ${dunesSvg()}` : dunesSvg());   // the drawn desert background (no photo)
 // real photos: first your own copy in the repo (photos/festival.jpg, photos/fort.jpg, photos/dates.jpg), then Wikimedia Commons,
 // and the drawn picture behind them if neither can load
@@ -1109,9 +1545,10 @@ function applyLang() {
   if (typeof LEAD !== "undefined" && LEAD && $("leadPage") && !$("leadPage").classList.contains("hidden")) drawLeadPage();
   if (STALL && $("iStallCard")) drawStallCard();
   if (typeof updateStHow === "function") updateStHow();
+  if (typeof renderDash === "function") renderDash();
 }
 setTimeout(() => { if (typeof updateStHow === "function") updateStHow(); }, 0);
-function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); }
+function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); drawProtoPhotos(); }
 function showTab(which) {
   $("seller").classList.remove("hidden");   // seller only (investors don't need an account)
   if (false) {
@@ -1124,7 +1561,7 @@ function logout() {
   const el = id => document.getElementById(id);
   ["aiLog", "sLog", "vList"].forEach(id => { const x = el(id); if (x) x.innerHTML = ""; });
   const th = el("sThread"); if (th) th.classList.add("hidden");
-  const h = el("sHome"); if (h) h.classList.add("hidden");
+  const h = el("sHome"); if (h) h.classList.add("hidden"); document.body.classList.remove("app", "sbOpen");
   try { sessionStorage.removeItem("session"); } catch (e) {}
   const lg = el("sLogin"); if (lg) lg.classList.remove("hidden");
   if (typeof authTab === "function") authTab("in");
@@ -1149,8 +1586,8 @@ let visitorData = null;
 // ================= SELLER =================
 function openSellerHome() {
   ["sLogin", "sRegister"].forEach(i => $(i).classList.add("hidden"));
-  $("sHome").classList.remove("hidden");
-  let sec = "profile"; try { sec = localStorage.getItem("sSec") || "profile"; } catch (e) {}
+  $("sHome").classList.remove("hidden"); document.body.classList.add("app");
+  let sec = "overview"; try { sec = localStorage.getItem("sSec") || "overview"; } catch (e) {}
   showSec(sec);
   loadSeller();
   if (!$("aiLog").children.length) aiSay(t("aiHello"), null, false);
@@ -1264,7 +1701,7 @@ async function loadSeller() {
   sellerData = { contacts: S.contacts || [], contactsAI: S.contactsAI || null, name: pick(p, "name") || S.id, taps, allowed: S.allowed || {}, unread: S.unread || {}, investors: S.investors || [], leads: S.leads || [], aiLeads: S.aiLeads || null, pro: !!S.pro, demo: !!S.demo, coach: S.coach || null, subAsked: !!S.subAsked,
                  products: Object.values(S.products || {}), station: S.station || "", metrics: S.metrics || null };
   if (openCard) sellerData.unread[openCard] = 0;
-  renderPeople(); drawCoach();
+  renderPeople(); drawCoach(); renderDash();
 }
 let openCard = null;
 function renderPeople() { renderPeopleOld(); renderContacts(); const nb = $("navBadge"); if (nb) { const n = (sellerData.investors || []).reduce((a, x) => a + (x.unread || 0), 0); nb.innerHTML = n ? `<span class="badge">${n}</span>` : ""; } }
@@ -1336,7 +1773,11 @@ async function saveProfile() {
   if (PVID_BUSY || PPHOTO_BUSY) return $("pMsg").textContent = tt("Wait until the upload has finished, then press Save.", "انتظر حتى ينتهي الرفع، ثم اضغط حفظ.");
   const web = $("pWeb").value.trim();
   if (web && !safeLink(web)) return $("pMsg").textContent = t("errWeb");
-  if (!$("pNameEn").value.trim() && !$("pNameAr").value.trim()) return $("pMsg").textContent = t("errName");
+  document.querySelectorAll("#profForm .bad").forEach(x => x.classList.remove("bad"));
+  const badField = (id, msg) => { const f = $(id); if (f) { f.classList.add("bad"); f.focus(); f.scrollIntoView({ behavior: "smooth", block: "center" }); } $("pMsg").textContent = msg; };
+  if (!$("pNameEn").value.trim() && !$("pNameAr").value.trim()) return badField("pNameEn", t("errName"));
+  const em = $("pCEmail").value.trim(); if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return badField("pCEmail", tt("Please check the email address.", "تحقق من البريد الإلكتروني."));
+  const wa = $("pWa").value.replace(/\D/g, ""); if ($("pWa").value.trim() && (wa.length < 9 || wa.length > 15)) return badField("pWa", tt("WhatsApp number: digits only, with the country code, e.g. 971501234567.", "رقم واتساب: أرقام فقط مع رمز الدولة، مثل 971501234567."));
   const profile = { nameEn: $("pNameEn").value.trim(), nameAr: $("pNameAr").value.trim(), aboutEn: $("pAboutEn").value.trim(),
     aboutAr: $("pAboutAr").value.trim(), placeEn: $("pPlaceEn").value.trim(), placeAr: $("pPlaceAr").value.trim(),
     ...(isFinite(parseFloat($("pLat").value)) ? { lat: parseFloat($("pLat").value), lng: parseFloat($("pLng").value) } : {}),
@@ -1348,7 +1789,7 @@ async function saveProfile() {
   profile.videos = profile.videos.map(safeLink);
   if (profile.links.some(u => !safeLink(u))) return $("pMsg").textContent = t("errWeb");
   profile.links = profile.links.map(safeLink);
-  try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`;
+  try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; toast("✅ " + tt("Profile saved", "تم حفظ الملف")); if ($("profCancel")) $("profCancel").classList.add("hidden");
     PROF_DIRTY = false; await loadSeller(); showProfView(); setTimeout(() => { if ($("pMsg")) $("pMsg").innerHTML = ""; }, 2500); window.scrollTo({ top: $("profView").getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }
   catch (e) { $("pMsg").textContent = errText(e); }
 }
@@ -1401,16 +1842,24 @@ async function showQuestions(pk) {
 // a drawn pencil (always the same on every phone: tip at the bottom-left, pointing "/")
 const PEN = `<svg class="pen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg>`;
 function renderSellerProducts(products) {
-  const html = Object.entries(products || {}).map(([key, pr]) => `<div class="sprod">
-      <div class="sprodText"><b>${esc(pick(pr, "name"))}</b>
-        ${pr.price ? `<div class="pr">${esc(pr.price)} AED</div>` : ""}
-        ${pick(pr, "desc") ? `<div class="ds">${esc(pick(pr, "desc"))}</div>` : ""}</div>
-        <div class="pActs">
-          <button class="upd" onclick="openEditProduct('${esc(key)}')">${PEN}${tt("Update", "تعديل")}</button>
-          <button onclick="writeTag('${esc(key)}')">${tt("Write NFC tag", "اكتب ملصق NFC")}</button>
-          <button class="del" onclick="if(confirm(tt('Delete this product?', 'حذف هذا المنتج؟')))delProduct('${esc(key)}')">${tt("Delete", "حذف")}</button></div>
-      ${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : `<div class="sprodNo">📦</div>`}</div>`).join("");
-  $("sProductList").innerHTML = html || `<p class="muted" style="text-align:center">📦 No products yet. Press “Add product”.</p>`;
+  const views = (sellerHome && sellerHome.views) || {}, qs = (sellerHome && sellerHome.qCounts) || {};
+  const AV = { in: ["In stock", "متوفر", "ok"], season: ["Seasonal", "موسمي", "warn"], out: ["Out of stock", "غير متوفر", "bad"] };
+  const html = Object.entries(products || {}).map(([key, pr]) => { const av = AV[pr.avail] || AV.in, tg = Object.keys(pr.tags || {}).length;
+    return `<article class="pcard">
+      <div class="pcImg">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer" alt="">` : `<div class="pcNo">📦</div>`}
+        <span class="pill3 ${av[2]}">${tt(av[0], av[1])}</span></div>
+      <div class="pcBody"><b class="pcName">${esc(pick(pr, "name"))}</b>
+        <div class="pcMeta">${pr.price ? `<span class="pcPrice">${esc(pr.price)} AED</span>` : `<span class="muted">${tt("No price", "بلا سعر")}</span>`}${pr.size ? `<span class="muted">· ${esc(pr.size)}</span>` : ""}</div>
+        <div class="pcStats"><span title="${tt("Product views, 7 days", "مشاهدات، 7 أيام")}">👁 ${dayTotal(views[key])}</span><span title="${tt("Questions asked", "أسئلة")}">💬 ${+qs[key] || 0}</span>
+          <span class="${tg ? "tagOk" : "muted"}" title="NFC">${tg ? "◉ " + tt("Kiosk tag linked", "ملصق مرتبط") : "○ " + tt("No kiosk tag", "لا ملصق")}</span></div></div>
+      <div class="pcActs">
+        <button class="upd" onclick="openEditProduct('${esc(key)}')">${PEN}${tt("Edit", "تعديل")}</button>
+        <a class="ghostA" target="_blank" rel="noopener" href="${esc(prodLink(key))}">${tt("Preview", "معاينة")}</a>
+        <button class="ghost" onclick="showQuestions('${esc(key)}')">${tt("Analytics", "التحليلات")}</button>
+        <button class="ghost" onclick="writeTag('${esc(key)}')">${tt("Write NFC tag", "اكتب ملصق NFC")}</button>
+        <button class="del" aria-label="${tt("Delete", "حذف")}" onclick="if(confirm(tt('Delete this product?', 'حذف هذا المنتج؟')))delProduct('${esc(key)}')">${tt("Delete", "حذف")}</button></div>
+    </article>`; }).join("");
+  $("sProductList").innerHTML = html ? `<div class="pgrid">${html}</div>` : `<div class="dEmptyBig"><p>📦</p><b>${tt("No products yet", "لا منتجات بعد")}</b><p class="muted">${tt("Add your first product: take a photo and the AI fills in the details.", "أضف أول منتج: التقط صورة ويملأ الذكاء الاصطناعي التفاصيل.")}</p></div>`;
 }
 // ---- the same form adds a new product or UPDATES an existing one ----
 let EDIT_KEY = "";
@@ -1425,8 +1874,8 @@ function openEditProduct(key) {
   $("nType").value = pr.type === "service" ? "service" : "product";
   $("nNameEn").value = pr.nameEn || ""; $("nNameAr").value = pr.nameAr || "";
   $("nDescEn").value = pr.descEn || ""; $("nDescAr").value = pr.descAr || ""; $("nInfo").value = pr.info || "";
-  $("nPrice").value = pr.price || ""; $("nSize").value = pr.size || "";
-  $("nPhoto").value = pr.photo || ""; $("nVideo").value = pr.video || "";
+  $("nPrice").value = pr.price || ""; $("nSize").value = pr.size || ""; if ($("nAvail")) $("nAvail").value = pr.avail || "in";
+  $("nPhoto").value = pr.photo || ""; $("nVideo").value = pr.video || ""; pfStep(3);
   if (pr.photo) { drawDrop("photo", "done", pr.photo); xThumbs(); }
   if (pr.video) drawDrop("video", "done", pr.video);
 }
@@ -1462,7 +1911,7 @@ async function aiFillFromPhoto(again) {
   if (!photos.length) { m.textContent = tt("Add a photo first.", "أضف صورة أولاً."); return; }
   if (btn.disabled) return;
   btn.disabled = true;
-  m.innerHTML = `<span class="spin"></span>${tt("AI is reading the photos…", "الذكاء الاصطناعي يقرأ الصور…")}`;
+  m.innerHTML = `<span class="spin"></span>${tt("AI is reading the photos…", "الذكاء الاصطناعي يقرأ الصور…")}`; pfStep(2);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let d = null, err = null;
   for (let t = 0; t < 4 && !d; t++) {                       // up to 4 tries (about 30 seconds) before giving up
@@ -1476,11 +1925,11 @@ async function aiFillFromPhoto(again) {
   put("nNameEn", d.nameEn); put("nNameAr", d.nameAr); put("nDescEn", d.descEn); put("nDescAr", d.descAr);
   put("nPrice", d.price); put("nSize", d.size); put("nInfo", d.info);
   if (d.type) $("nType").value = d.type;
-  m.innerHTML = `<span class="ok">✨ ${tt("Filled in. Check the price, then save.", "تم الملء. راجع السعر ثم احفظ.")}</span>`;
+  m.innerHTML = `<span class="ok">✨ ${tt("Filled in. Check the price, then save.", "تم الملء. راجع السعر ثم احفظ.")}</span>`; pfStep(3);
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
-    descAr: $("nDescAr").value.trim(), info: $("nInfo").value.trim(), price: $("nPrice").value.trim(), size: $("nSize").value.trim(), photo: $("nPhoto").value.trim(), video: $("nVideo").value.trim() };
+    descAr: $("nDescAr").value.trim(), info: $("nInfo").value.trim(), price: $("nPrice").value.trim(), size: $("nSize").value.trim(), photo: $("nPhoto").value.trim(), video: $("nVideo").value.trim(), avail: ($("nAvail") || {}).value || "in" };
   if (VID_BUSY) return $("nMsg").textContent = tt("Wait until the video has finished uploading.", "انتظر حتى ينتهي رفع الفيديو.");
   if (!(product.nameEn || product.nameAr)) return $("nMsg").textContent = tt("Write the product name (English or Arabic).", "اكتب اسم المنتج (بالإنجليزية أو العربية).");
   if (SAVING) return; SAVING = true; $("prodSaveBtn").disabled = true;
@@ -1692,7 +2141,7 @@ async function useMedia(f, kind) {
 }
 function openAddProduct() {
   EDIT_KEY = ""; XPH = []; xThumbs(); setProdFormMode(false); $("prodSaveBtn").disabled = false;
-  ["nNameEn","nNameAr","nDescEn","nDescAr","nInfo","nPrice","nSize"].forEach(i => $(i).value = ""); $("nType").value = "product";
+  ["nNameEn","nNameAr","nDescEn","nDescAr","nInfo","nPrice","nSize"].forEach(i => $(i).value = ""); $("nType").value = "product"; if ($("nAvail")) $("nAvail").value = "in"; pfStep(1);
   $("prodListView").classList.add("hidden"); $("prodAddView").classList.remove("hidden");
   $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = ""; resetDrops();
   $("aiFillMsg").textContent = ""; $("aiFillBtn").classList.add("hidden");
@@ -2743,14 +3192,271 @@ async function sendDraft(id) {
 }
 function resetAgent() { if (!confirm(tt("Start a new analysis? This one will be cleared.", "بدء تحليل جديد؟ سيُمسح الحالي."))) return; AG = { step: 0, picked: INV.sellers.slice(0, 6).map(s => s.id), results: {}, notes: {}, logs: {}, sent: {} }; saveAG(); drawStalls(); drawAgent(); }
 // ================= SELLER MENU: Profile / Products / Investors =================
+// ================= DASHBOARD SHELL (sidebar, top bar, pages) =================
+const SECS = ["overview", "profile", "products", "assistant", "enquiries", "analytics", "nfc", "station", "settings"];
+const SEC_NAME = { overview: ["Overview", "نظرة عامة"], profile: ["Business Profile", "ملف النشاط"], products: ["Products", "المنتجات"], assistant: ["AI Assistant", "المساعد الذكي"],
+  enquiries: ["Customer Enquiries", "استفسارات الزبائن"], analytics: ["Analytics", "التحليلات"], nfc: ["NFC Management", "إدارة NFC"], station: ["Station Management", "إدارة الجهاز"], settings: ["Settings", "الإعدادات"] };
+let CUR_SEC = "overview";
 function showSec(name) {
-  if (!["profile", "products", "investors"].includes(name)) name = "profile";
-  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name || (e.id === "noStationBox" && (!sellerHome || !!sellerHome.station))));
+  if (name === "investors") name = "enquiries";
+  if (!SECS.includes(name)) name = "overview";
+  CUR_SEC = name;
+  document.querySelectorAll("#sHome [data-sec]").forEach(e => e.classList.toggle("hidden", e.dataset.sec !== name));
   if ($("stationAsk")) $("stationAsk").classList.add("hidden");
-  const h = $("sHome"); if (h && !h.classList.contains("hidden") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".snav")) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
-  document.querySelectorAll(".snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  document.querySelectorAll(".sbNav button, .snav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  if (name === "assistant") { const a = document.querySelector("#sHome .box.ai"); if (a) a.classList.remove("hidden"); }
+  if (name === "enquiries") { try { localStorage.setItem("enqSeen", uaeNow()); } catch (e) {} }
+  if (name === "profile" && typeof showProfForm === "function") showProfForm();
   try { localStorage.setItem("sSec", name); } catch (e) {}
+  toggleSb(false); toggleProfMenu(false);
+  renderDash();
+  window.scrollTo({ top: 0 });
 }
+function toggleSb(open) { document.body.classList.toggle("sbOpen", open === undefined ? !document.body.classList.contains("sbOpen") : !!open); }
+function toggleProfMenu(open) {
+  const d = $("atDrop"), b = $("atAvatar"); if (!d) return;
+  const on = open === undefined ? d.classList.contains("hidden") : !!open;
+  d.classList.toggle("hidden", !on); if (b) b.setAttribute("aria-expanded", on);
+}
+document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest(".atMenu")) toggleProfMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { toggleSb(false); toggleProfMenu(false); } });
+function goAuth(m) { authTab(m === "up" ? "up" : "in"); const c = $("authCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+// ---- small helpers for the pages ----
+const T2 = (en, ar) => lang === "ar" ? ar : en;
+const fmtN = n => Number(n || 0).toLocaleString(lang === "ar" ? "ar-AE" : "en-US");
+function last7() { const t = Date.parse(uaeNow().slice(0, 10) + "T12:00:00Z"); return Array.from({ length: 7 }, (_, i) => new Date(t - (6 - i) * 864e5).toISOString().slice(0, 10)); }
+const dayTotal = (o) => Object.values(o || {}).reduce((a, v) => a + (+v || 0), 0);
+function perDay(map) { const ds = last7(); return ds.map(d => Object.values(map || {}).reduce((a, p) => a + (+((p || {})[d]) || 0), 0)); }
+function dayLabel(d) { const dt = new Date(d + "T12:00:00Z"); return dt.toLocaleDateString(lang === "ar" ? "ar-AE" : "en-GB", { weekday: "short", timeZone: "UTC" }); }
+function ago(ms) {
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 60) return T2(`${s} seconds ago`, `قبل ${s} ثانية`);
+  const m = Math.round(s / 60); if (m < 60) return T2(`${m} min ago`, `قبل ${m} دقيقة`);
+  const h = Math.round(m / 60); if (h < 48) return T2(`${h} h ago`, `قبل ${h} ساعة`);
+  return T2(`${Math.round(h / 24)} days ago`, `قبل ${Math.round(h / 24)} يوم`);
+}
+function prodEntries() { return Object.entries((sellerHome && sellerHome.products) || {}); }
+function prodName(pr) { return (lang === "ar" && pr.nameAr) ? pr.nameAr : (pr.nameEn || pr.nameAr || T2("Product", "منتج")); }
+function barsSvg(vals, labels, opts = {}) {     // a clean bar chart drawn from real numbers
+  const W = 560, Hh = 180, pad = 28, max = Math.max(1, ...vals), bw = (W - pad * 2) / vals.length;
+  const grid = [0, .5, 1].map(f => { const y = Hh - pad - f * (Hh - pad * 2); return `<line x1="${pad}" x2="${W - 8}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pad - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(max * f)}</text>`; }).join("");
+  const bars = vals.map((v, i) => { const h = (Hh - pad * 2) * v / max, x = pad + i * bw + bw * .2, y = Hh - pad - h;
+    return `<rect x="${x}" y="${y}" width="${bw * .6}" height="${Math.max(h, v ? 2 : 0)}" rx="4" fill="${opts.color || "var(--madder)"}"><title>${labels[i]}: ${v}</title></rect>
+      ${v ? `<text x="${x + bw * .3}" y="${y - 5}" text-anchor="middle" font-size="11" fill="var(--ink)">${v}</text>` : ""}
+      <text x="${x + bw * .3}" y="${Hh - 9}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(labels[i])}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${Hh}" class="chart" role="img" aria-label="${esc(opts.label || "")}">${grid}${bars}</svg>`;
+}
+function hbars(rows) {                         // [ [label, value], ... ] → horizontal bars
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return rows.length ? `<div class="hb">${rows.map(([l, v]) => `<div class="hbRow"><span class="hbL">${esc(l)}</span><span class="hbT"><i style="width:${Math.round(v / max * 100)}%"></i></span><b>${fmtN(v)}</b></div>`).join("")}</div>` : "";
+}
+const empty = (en, ar) => `<p class="muted dEmpty">${T2(en, ar)}</p>`;
+function kpi(label, value, note, go) { return `<button type="button" class="kpi" ${go ? `onclick="showSec('${go}')"` : "tabindex=\"-1\""}><span>${label}</span><b>${value}</b><small>${note}</small></button>`; }
+function stationState() {
+  const s = sellerHome && sellerHome.stationSeen;
+  if (!s || !s.t) return { cls: "off", text: T2("Not heard from yet", "لم يتصل بعد"), note: T2("Shown once the station is online", "يظهر عند اتصال الجهاز بالإنترنت") };
+  const fresh = Date.now() - s.t < 90000;
+  return fresh ? { cls: "on", text: T2("Online", "متصل"), note: T2("Heard ", "آخر اتصال ") + ago(s.t) }
+               : { cls: "idle", text: T2("Offline", "غير متصل"), note: T2("Last heard ", "آخر اتصال ") + ago(s.t) };
+}
+function lastSend() { try { return JSON.parse(localStorage.getItem("stLastSend") || "null"); } catch (e) { return null; } }
+function bizName() { const p = (sellerHome && sellerHome.profile) || {}; return (lang === "ar" && p.nameAr) ? p.nameAr : (p.nameEn || p.nameAr || (session && session.id) || "Wasla"); }
+
+// ---- every page draws itself from the data the server sent (nothing invented) ----
+function renderDash() {
+  if (!session || session.type !== "seller") return;
+  const S = sellerHome;
+  if ($("atTitle")) $("atTitle").textContent = T2(...SEC_NAME[CUR_SEC]);
+  if ($("atLang")) $("atLang").textContent = lang === "ar" ? "English" : "العربية";
+  if (!S) return;
+  const nm = bizName();
+  $("atBiz").textContent = nm; $("atDropName").textContent = nm; $("atDropId").textContent = S.email || S.id || "";
+  $("atAvatar").textContent = (nm.trim()[0] || "W").toUpperCase();
+  $("demoNote").classList.toggle("hidden", !S.demo);
+  let seen = ""; try { seen = localStorage.getItem("enqSeen") || ""; } catch (e) {}
+  const fresh = (S.contacts || []).filter(c => String(c.time) > seen).length;
+  $("atDot").textContent = fresh ? fresh : ""; $("atDot").classList.toggle("on", !!fresh);
+  $("sbEnqBadge").textContent = (S.contacts || []).length || "";
+  $("sbFoot").innerHTML = `<span class="stDot ${stationState().cls}"></span>${esc(T2("Station", "الجهاز"))}: ${esc(stationState().text)}`;
+  try {
+    ({ overview: renderOverview, analytics: renderAnalytics, nfc: renderNfc, station: renderStation, settings: renderSettings,
+       enquiries: renderEnqHead, profile: renderProfTop, products: renderProdTop }[CUR_SEC] || (() => {}))();
+  } catch (e) { console.error(e); }
+}
+function profChecklist() {
+  const S = sellerHome || {}, p = S.profile || {};
+  return [
+    [!!(p.nameEn || p.nameAr), T2("Business name", "اسم النشاط")],
+    [!!(p.placeEn || p.placeAr), T2("Location", "الموقع")],
+    [!!(p.contactEmail || p.whatsapp), T2("Contact details", "معلومات التواصل")],
+    [!!p.photo, T2("Main photo", "الصورة الرئيسية")],
+    [!!(p.aboutEn || p.aboutAr), T2("Business description", "وصف النشاط")],
+    [!!(p.storyEn || p.storyAr), T2("Producer story", "قصة المنتِج")],
+    [(p.videos || []).length > 0, T2("Introduction video", "فيديو تعريفي")],
+    [Object.keys(S.products || {}).length > 0, T2("At least one product", "منتج واحد على الأقل")]];
+}
+function completion() { const c = profChecklist(); return Math.round(c.filter(x => x[0]).length / c.length * 100); }
+function renderOverview() {
+  const S = sellerHome, P = prodEntries();
+  const views = S.views || {}, taps = S.nfcTaps || {}, qs = S.qCounts || {};
+  const v7 = Object.values(views).reduce((a, d) => a + dayTotal(d), 0), t7 = Object.values(taps).reduce((a, d) => a + dayTotal(d), 0);
+  const qAll = Object.values(qs).reduce((a, n) => a + (+n || 0), 0), st = stationState(), pct = completion();
+  const top = P.map(([k, pr]) => [prodName(pr), dayTotal(views[k])]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const faq = P.map(([k, pr]) => [k, prodName(pr), +qs[k] || 0]).filter(r => r[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 5);
+  const recent = (S.contacts || []).slice().sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 5);
+  const c = sellerData && sellerData.coach;
+  $("pgOverview").innerHTML = `
+    <div class="dHello"><div><h1>${esc(T2("Welcome back", "مرحباً بعودتك"))}${T2(",", "،")} ${esc(bizName())}</h1>
+      <p class="muted">${esc(T2("Here is how visitors and buyers interacted with your products.", "إليك كيف تفاعل الزوار والمشترون مع منتجاتك."))}</p></div>
+      <button type="button" class="dPrimary" onclick="showSec('products');openAddProduct()">✨ ${esc(T2("Add product with AI", "أضف منتجاً بالذكاء الاصطناعي"))}</button></div>
+    ${pct < 100 ? `<div class="dCard dSetup"><div><b>${esc(T2("Profile", "الملف"))} ${pct}% ${esc(T2("complete", "مكتمل"))}</b><div class="prog"><i style="width:${pct}%"></i></div>
+      <small class="muted">${esc(T2("Missing", "ينقص"))}: ${profChecklist().filter(x => !x[0]).map(x => esc(x[1])).join(" · ")}</small></div>
+      <button type="button" class="ghost" onclick="showSec('profile')">${esc(T2("Complete profile", "أكمل الملف"))}</button></div>` : ""}
+    <div class="kpis">
+      ${kpi(T2("Product views", "مشاهدات المنتجات"), fmtN(v7), T2("Product pages opened, last 7 days", "صفحات منتجات فُتحت، آخر 7 أيام"), "analytics")}
+      ${kpi(T2("AI conversations", "محادثات الذكاء الاصطناعي"), fmtN(qAll), T2("Questions buyers asked, all time", "أسئلة طرحها المشترون، منذ البداية"), "analytics")}
+      ${kpi(T2("NFC interactions", "تفاعلات NFC"), fmtN(t7), T2("Product tags tapped on the station, 7 days", "ملصقات لُمست على الجهاز، 7 أيام"), "nfc")}
+      ${kpi(T2("Customer enquiries", "استفسارات الزبائن"), fmtN((S.contacts || []).length), T2("Saved contacts", "جهات اتصال محفوظة"), "enquiries")}
+      ${kpi(T2("Active products", "المنتجات النشطة"), fmtN(P.filter(([, pr]) => pr.avail !== "out").length), T2(`${P.length} in your catalogue`, `${P.length} في الكتالوج`), "products")}
+      ${kpi(T2("Station status", "حالة الجهاز"), `<span class="stDot ${st.cls}"></span>${esc(st.text)}`, st.note, "station")}
+    </div>
+    <div class="dRow">
+      <div class="dCard"><h3>${esc(T2("Product views, last 7 days", "مشاهدات المنتجات، آخر 7 أيام"))}</h3>
+        ${v7 ? barsSvg(perDay(views), last7().map(dayLabel), { label: T2("Product views per day", "المشاهدات يومياً") }) : empty("No product pages opened in the last 7 days. Views appear when buyers tap an NFC tag or open a product link.", "لم تُفتح صفحات منتجات في آخر 7 أيام. تظهر المشاهدات عندما يلمس المشترون ملصق NFC أو يفتحون رابط منتج.")}</div>
+      <div class="dCard"><h3>${esc(T2("Most viewed products", "المنتجات الأكثر مشاهدة"))}</h3>
+        ${top.length ? hbars(top) : empty("No views yet this week.", "لا مشاهدات هذا الأسبوع بعد.")}</div>
+    </div>
+    <div class="dRow">
+      <div class="dCard"><h3>${esc(T2("Frequently asked about", "الأكثر سؤالاً عنه"))}</h3>
+        ${faq.length ? `<ul class="dList">${faq.map(([k, n, q]) => `<li><span>${esc(n)}</span><button type="button" class="linkBtn" onclick="showQuestions('${esc(k)}')">${fmtN(q)} ${esc(T2("questions · see what they ask", "سؤال · شاهد ماذا يسألون"))}</button></li>`).join("")}</ul>`
+          : empty("No questions yet. Questions asked on the kiosk or a product page appear here.", "لا أسئلة بعد. تظهر هنا الأسئلة المطروحة على الجهاز أو صفحة المنتج.")}</div>
+      <div class="dCard"><h3>${esc(T2("Recent customer enquiries", "أحدث استفسارات الزبائن"))}</h3>
+        ${recent.length ? `<ul class="dList">${recent.map(x => `<li><span><b>${esc(x.name)}</b>${x.company ? " · " + esc(x.company) : ""}${x.product ? `<br><small class="muted">${esc(x.product)}</small>` : ""}</span><small class="muted" dir="ltr">${esc(String(x.time || "").slice(0, 10))}</small></li>`).join("")}</ul>
+          <button type="button" class="linkBtn" onclick="showSec('enquiries')">${esc(T2("View all enquiries", "عرض كل الاستفسارات"))} <span class="arr">→</span></button>`
+          : empty("No enquiries yet. When a buyer contacts you from the kiosk or a product page, they appear here.", "لا استفسارات بعد. عندما يتواصل معك مشترٍ من الجهاز أو صفحة منتج يظهر هنا.")}</div>
+    </div>
+    <div class="dCard dInsight"><div><h3>✨ ${esc(T2("AI business insights", "رؤى الأعمال بالذكاء الاصطناعي"))}</h3>
+      ${c && (c.opportunities || []).length ? `<ul class="dList">${c.opportunities.slice(0, 3).map(o => `<li><span><b>${esc(o.title)}</b>${o.action ? `<br><small class="muted">${esc(o.action)}</small>` : ""}</span></li>`).join("")}</ul>
+        <small class="muted">${esc(T2("Generated", "أُنشئت"))} ${esc(String(c.time || "").slice(0, 16).replace("T", " "))}</small>`
+        : `<p class="muted">${esc(T2("Get market ideas, a 30-second pitch and stall tips written for your products by the AI coach.", "احصل على أفكار للسوق وعرض في 30 ثانية ونصائح للكشك يكتبها المدرب الذكي لمنتجاتك."))}</p>`}</div>
+      <button type="button" class="ghost" onclick="showSec('assistant');setTimeout(()=>{const b=$('coachBtn');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})},150)">${esc(c ? T2("Open AI Assistant", "افتح المساعد الذكي") : T2("Get insights", "احصل على الرؤى"))}</button></div>`;
+}
+function renderAnalytics() {
+  const S = sellerHome, P = prodEntries(), views = S.views || {}, taps = S.nfcTaps || {}, qs = S.qCounts || {};
+  const ds = last7(), pv = perDay(views), pt = perDay(taps);
+  $("pgAnalytics").innerHTML = `
+    <div class="dCard"><h3>${esc(T2("Product views per day", "مشاهدات المنتجات يومياً"))}</h3>
+      <p class="muted dSub">${esc(T2("Product pages opened from NFC tags and product links (QR codes), last 7 days.", "صفحات منتجات فُتحت من ملصقات NFC وروابط المنتجات (QR)، آخر 7 أيام."))}</p>
+      ${pv.some(Boolean) ? barsSvg(pv, ds.map(dayLabel), { label: "views" }) : empty("No product views in the last 7 days.", "لا مشاهدات في آخر 7 أيام.")}</div>
+    <div class="dCard"><h3>${esc(T2("Product tags tapped on the station", "ملصقات المنتجات الملموسة على الجهاز"))}</h3>
+      <p class="muted dSub">${esc(T2("Each time a visitor placed a tagged product on the kiosk's reader, last 7 days.", "كل مرة وضع فيها زائر منتجاً عليه ملصق على قارئ الجهاز، آخر 7 أيام."))}</p>
+      ${pt.some(Boolean) ? barsSvg(pt, ds.map(dayLabel), { label: "taps", color: "var(--saffron)" }) : empty("No tag taps on the station in the last 7 days.", "لا لمسات ملصقات على الجهاز في آخر 7 أيام.")}</div>
+    <div class="dCard"><h3>${esc(T2("By product", "حسب المنتج"))}</h3>
+      ${P.length ? `<div class="tblWrap"><table class="dTbl"><thead><tr><th>${esc(T2("Product", "المنتج"))}</th><th>${esc(T2("Views (7 days)", "مشاهدات (7 أيام)"))}</th><th>${esc(T2("Station taps (7 days)", "لمسات الجهاز (7 أيام)"))}</th><th>${esc(T2("Questions (all time)", "أسئلة (منذ البداية)"))}</th><th></th></tr></thead>
+        <tbody>${P.map(([k, pr]) => [k, pr, dayTotal(views[k]), dayTotal(taps[k]), +qs[k] || 0]).sort((a, b) => (b[2] + b[3] + b[4]) - (a[2] + a[3] + a[4])).map(([k, pr, v, t, q]) => `<tr><td>${esc(prodName(pr))}</td><td>${fmtN(v)}</td><td>${fmtN(t)}</td><td>${fmtN(q)}</td>
+          <td><button type="button" class="linkBtn" onclick="showQuestions('${esc(k)}')">${esc(T2("What they ask", "ماذا يسألون"))}</button></td></tr>`).join("")}</tbody></table></div>`
+        : empty("Add products to see their numbers here.", "أضف منتجات لترى أرقامها هنا.")}
+      <div class="row"><button type="button" class="ghost" onclick="showQuestions('_general')">💬 ${esc(T2("General questions (not about one product)", "أسئلة عامة (ليست عن منتج واحد)"))}</button></div></div>`;
+}
+function renderNfc() {
+  const S = sellerHome, P = prodEntries(), views = S.views || {}, taps = S.nfcTaps || {};
+  $("pgNfc").innerHTML = `
+    <div class="dCard"><h3>${esc(T2("Two kinds of NFC tags", "نوعان من ملصقات NFC"))}</h3>
+      <div class="dRow tight">
+        <div class="nfcKind"><b>📱 ${esc(T2("Phone tag on the package", "ملصق للهاتف على العبوة"))}</b><p class="muted">${esc(T2("Press Write NFC tag and hold a blank sticker to your phone. Anyone who taps it later opens this product's page. iPhone users write it with the free NFC Tools app.", "اضغط «اكتب ملصق NFC» وقرّب ملصقاً فارغاً من هاتفك. من يلمسه لاحقاً يفتح صفحة هذا المنتج. مستخدمو آيفون يكتبونه بتطبيق NFC Tools المجاني."))}</p></div>
+        <div class="nfcKind"><b>📟 ${esc(T2("Sample tag for the kiosk", "ملصق العيّنة للجهاز"))}</b><p class="muted">${esc(T2("Press Link to station, then tap the sticker on the kiosk within 2 minutes. Placing that sample on the kiosk opens the product.", "اضغط «اربط بالجهاز» ثم المس الملصق على الجهاز خلال دقيقتين. وضع العيّنة على الجهاز يفتح المنتج."))}</p></div>
+      </div></div>
+    <div class="dCard"><h3>${esc(T2("Tags by product", "الملصقات حسب المنتج"))}</h3>
+      ${P.length ? `<div class="tblWrap"><table class="dTbl"><thead><tr><th>${esc(T2("Product", "المنتج"))}</th><th>${esc(T2("Kiosk tags linked", "ملصقات مرتبطة بالجهاز"))}</th><th>${esc(T2("Page views (7 days)", "مشاهدات (7 أيام)"))}</th><th>${esc(T2("Kiosk taps (7 days)", "لمسات الجهاز (7 أيام)"))}</th><th>${esc(T2("Actions", "إجراءات"))}</th></tr></thead>
+        <tbody>${P.map(([k, pr]) => { const n = Object.keys(pr.tags || {}).length; return `<tr><td>${esc(prodName(pr))}</td>
+          <td>${n ? `<span class="tagOk">✓ ${n}</span>` : `<span class="muted">${esc(T2("None yet", "لا يوجد"))}</span>`}</td><td>${fmtN(dayTotal(views[k]))}</td><td>${fmtN(dayTotal(taps[k]))}</td>
+          <td><div class="acts"><button type="button" onclick="writeTag('${esc(k)}')">${esc(T2("Write NFC tag", "اكتب ملصق NFC"))}</button>
+            <button type="button" class="ghost" onclick="linkStationTag('${esc(k)}')">${esc(T2("Link to station", "اربط بالجهاز"))}</button>
+            <button type="button" class="ghost" onclick="copyText(prodLink('${esc(k)}'))">${esc(T2("Copy link", "انسخ الرابط"))}</button></div></td></tr>`; }).join("")}</tbody></table></div>`
+        : empty("Add a product first, then write its tag here.", "أضف منتجاً أولاً، ثم اكتب ملصقه هنا.")}
+      <p class="muted dSub">${esc(T2("Phone tags written with NFC Tools are not reported back to Wasla; their taps show as page views.", "ملصقات الهاتف المكتوبة بتطبيق NFC Tools لا تُبلغ وصلة بنفسها، ولمساتها تظهر كمشاهدات للصفحة."))}</p></div>`;
+}
+function catalogVersion() {        // a short fingerprint of what would be sent to the station now
+  const s = JSON.stringify(prodEntries().map(([k, p]) => [k, p.nameEn, p.price, p.photo, p.video, p.descEn]));
+  let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, "0").slice(0, 6);
+}
+function renderStation() {
+  const S = sellerHome, seen = S.stationSeen, st = stationState(), ls = lastSend(), nP = prodEntries().length, cv = catalogVersion();
+  const row = (k, v, note) => `<div class="kv"><span>${k}</span><b>${v}</b>${note ? `<small class="muted">${note}</small>` : ""}</div>`;
+  $("pgStation").innerHTML = `
+    <div class="dRow">
+      <div class="dCard"><h3>${esc(T2("Your station", "جهازك"))}</h3>
+        ${row(T2("Station ID", "رقم الجهاز"), esc(S.station || T2("Given at your first send", "يُعطى عند أول إرسال")))}
+        ${row(T2("Connection", "الاتصال"), `<span class="stDot ${st.cls}"></span>${esc(st.text)}`, esc(st.note))}
+        ${row(T2("Firmware", "البرنامج الثابت"), esc((seen && seen.fw) || T2("Not reported yet", "لم يُبلَّغ بعد")), seen && seen.fw ? "" : esc(T2("The station reports it when online", "يُبلغ الجهاز عنه عند الاتصال")))}
+        ${row(T2("Products on the station", "المنتجات على الجهاز"), seen && seen.t ? fmtN(seen.prods) : "–", seen && seen.t ? esc(T2("As reported by the station", "كما أبلغ الجهاز")) : "")}
+      </div>
+      <div class="dCard"><h3>${esc(T2("Catalogue and transfers", "الكتالوج والإرسال"))}</h3>
+        ${row(T2("Catalogue on the website", "الكتالوج على الموقع"), `${fmtN(nP)} ${esc(T2("products", "منتجات"))}`, `${esc(T2("Version", "الإصدار"))} ${cv}`)}
+        ${row(T2("Last successful send", "آخر إرسال ناجح"), ls ? esc(new Date(ls.t).toLocaleString(lang === "ar" ? "ar-AE" : "en-GB")) : esc(T2("Not sent from this browser yet", "لم يُرسل من هذا المتصفح بعد")),
+              ls ? esc(T2(`${ls.products} products · version ${ls.cv}${ls.cv !== cv ? " · changed since" : " · up to date"}`, `${ls.products} منتجات · الإصدار ${ls.cv}${ls.cv !== cv ? " · تغيّر منذ ذلك" : " · محدّث"}`)) : "")}
+        ${row(T2("Media transfer", "نقل الوسائط"), ls ? esc(T2(`${ls.files} photos and videos (${ls.vids} videos)`, `${ls.files} صور وفيديوهات (${ls.vids} فيديو)`)) : "–",
+              ls && ls.missed ? esc(T2(`${ls.missed} could not be included`, `تعذّر تضمين ${ls.missed}`)) : "")}
+        ${seen && seen.t && seen.prods !== nP ? `<p class="warnLine">⚠️ ${esc(T2(`The station reports ${seen.prods} products; your catalogue has ${nP}. Send your data again to update it.`, `يُبلغ الجهاز عن ${seen.prods} منتجات، وكتالوجك فيه ${nP}. أرسل بياناتك مجدداً لتحديثه.`))}</p>` : ""}
+      </div>
+    </div>
+    <div class="dRow">
+      <div class="dCard"><h3>${esc(T2("Setup", "الإعداد"))}</h3><ol class="dSteps">
+        <li>${T2("Switch the station on. If it has data from before, touch <b>Send new data</b>.", "شغّل الجهاز. إن كانت عليه بيانات سابقة، اضغط <b>Send new data</b>.")}</li>
+        <li>${T2("Press <b>Send data to station</b> below while your phone or laptop is online.", "اضغط <b>إرسال البيانات إلى الجهاز</b> بالأسفل وهاتفك أو حاسوبك متصل بالإنترنت.")}</li>
+        <li>${T2("Join the Wi-Fi name shown on the station, then press <b>Send now</b>.", "اتصل بشبكة الواي فاي الظاهرة على الجهاز، ثم اضغط <b>أرسل الآن</b>.")}</li>
+        <li>${T2("For internet at the stall, turn on your phone hotspot named <b>Wasla</b>, password <b>wasla1234</b>.", "للإنترنت في الكشك، شغّل نقطة اتصال هاتفك باسم <b>Wasla</b> وكلمة المرور <b>wasla1234</b>.")}</li></ol></div>
+      <div class="dCard"><h3>${esc(T2("Troubleshooting", "حل المشكلات"))}</h3><ul class="dSteps">
+        <li>${T2("<b>Station page does not open:</b> turn off mobile data while on the station's Wi-Fi, or use “Save as a file”.", "<b>صفحة الجهاز لا تفتح:</b> أوقف بيانات الجوال وأنت على واي فاي الجهاز، أو استخدم «احفظ كملف».")}</li>
+        <li>${T2("<b>Station can't see the hotspot:</b> on iPhone turn on Maximise Compatibility; on Android choose the 2.4 GHz band.", "<b>الجهاز لا يرى نقطة الاتصال:</b> في آيفون فعّل «زيادة التوافق»، وفي أندرويد اختر نطاق 2.4 GHz.")}</li>
+        <li>${T2("<b>Wi-Fi with a login page</b> (mall, hotel): the station cannot sign in there. Use your phone hotspot.", "<b>واي فاي بصفحة دخول</b> (مول، فندق): لا يستطيع الجهاز الدخول. استخدم نقطة اتصال هاتفك.")}</li>
+        <li>${T2("<b>Videos missing:</b> upload video files (not YouTube links) and send from Chrome on a laptop.", "<b>فيديوهات ناقصة:</b> ارفع ملفات فيديو (لا روابط يوتيوب) وأرسل من كروم على حاسوب.")}</li>
+        <li>${T2("<b>Photos missing:</b> check the station says “X of X photos” after receiving; if not, send again.", "<b>صور ناقصة:</b> تأكد أن الجهاز يعرض «X of X photos» بعد الاستلام، وإلا أرسل مجدداً.")}</li></ul></div>
+    </div>`;
+}
+function renderSettings() {
+  const S = sellerHome, link = tagLink(S.id || (session && session.id) || "");
+  $("pgSettings").innerHTML = `
+    <div class="dRow">
+      <div class="dCard"><h3>${esc(T2("Language", "اللغة"))}</h3>
+        <div class="seg2"><button type="button" class="${lang === "en" ? "on" : ""}" onclick="if(lang!=='en')toggleLang()">English</button><button type="button" class="${lang === "ar" ? "on" : ""}" onclick="if(lang!=='ar')toggleLang()">العربية</button></div></div>
+      <div class="dCard"><h3>${esc(T2("Account", "الحساب"))}</h3>
+        <div class="kv"><span>${esc(T2("Signed in as", "مسجّل باسم"))}</span><b>${esc(S.email || S.id || "")}</b></div>
+        <div class="row"><button type="button" class="red" onclick="logout()">${esc(T2("Log out", "تسجيل الخروج"))}</button></div></div>
+    </div>
+    <div class="dCard"><h3>${esc(T2("Public storefront", "المتجر العام"))}</h3>
+      <p class="muted dSub">${esc(T2("Share this link or print it as a QR code. It shows your profile and products to anyone.", "شارك هذا الرابط أو اطبعه كرمز QR. يعرض ملفك ومنتجاتك لأي شخص."))}</p>
+      <div class="linkBox"><code dir="ltr">${esc(link)}</code><button type="button" class="ghost" onclick="copyText('${esc(link)}')">${esc(T2("Copy", "نسخ"))}</button><a class="btnlink" target="_blank" rel="noopener" href="${esc(link)}">${esc(T2("Open", "فتح"))}</a></div></div>`;
+}
+function renderEnqHead() {
+  const C = (sellerHome.contacts || []), wk = last7()[0];
+  const n = f => C.filter(f).length;
+  $("pgEnqHead").innerHTML = `<div class="kpis k4">
+      ${kpi(T2("All enquiries", "كل الاستفسارات"), fmtN(C.length), T2("Saved contacts", "جهات محفوظة"))}
+      ${kpi(T2("Last 7 days", "آخر 7 أيام"), fmtN(n(c => String(c.time).slice(0, 10) >= wk)), T2("New enquiries", "استفسارات جديدة"))}
+      ${kpi(T2("From product tags", "من ملصقات المنتجات"), fmtN(n(c => c.source === "product")), T2("Tapped a product", "لمسوا منتجاً"))}
+      ${kpi(T2("From the kiosk", "من الجهاز"), fmtN(n(c => c.verified)), T2("Scanned at your stall", "مسحوا في كشكك"))}</div>`;
+}
+function renderProfTop() {
+  const p = (sellerHome && sellerHome.profile) || {}, pct = completion(), link = tagLink(sellerHome.id || (session && session.id) || "");
+  $("pgProfTop").innerHTML = `<div class="dRow">
+    <div class="dCard"><h3>${esc(T2("Profile completion", "اكتمال الملف"))}</h3>
+      <div class="ring" style="--p:${pct}"><b>${pct}%</b></div>
+      <ul class="check">${profChecklist().map(([ok, l]) => `<li class="${ok ? "ok" : ""}">${ok ? "✓" : "○"} ${esc(l)}</li>`).join("")}</ul></div>
+    <div class="dCard"><h3>${esc(T2("Public storefront preview", "معاينة المتجر العام"))}</h3>
+      <div class="sfPrev">${p.photo ? `<img src="${esc(imgUrl(p.photo))}" alt="" referrerpolicy="no-referrer">` : `<div class="sfNo">🏪</div>`}
+        <div><b>${esc(p.nameEn || p.nameAr || T2("Your business name", "اسم نشاطك"))}</b>${p.placeEn ? `<small>📍 ${esc(p.placeEn)}</small>` : ""}
+        <p>${esc(String(p.aboutEn || p.aboutAr || T2("Add a short description so visitors know what you sell.", "أضف وصفاً قصيراً ليعرف الزوار ماذا تبيع.")).slice(0, 160))}</p></div></div>
+      <a class="btnlink" target="_blank" rel="noopener" href="${esc(link)}">${esc(T2("Open public page", "افتح الصفحة العامة"))} ↗</a></div></div>`;
+}
+function renderProdTop() {
+  $("pgProdTop").innerHTML = `<div class="dCard aiHero"><div><span class="aiBadge">✨ AI</span><h3>${esc(T2("Add a product from photos", "أضف منتجاً من الصور"))}</h3>
+      <ol class="aiSteps"><li>${esc(T2("Take up to 3 photos: front, back and label", "التقط حتى 3 صور: الأمام والخلف والملصق"))}</li><li>${esc(T2("The AI fills in name, price, size and details", "الذكاء الاصطناعي يملأ الاسم والسعر والحجم والتفاصيل"))}</li><li>${esc(T2("Check everything and save", "راجع كل شيء واحفظ"))}</li></ol></div>
+    <button type="button" class="dPrimary" onclick="openAddProduct()">✨ ${esc(T2("Add product with AI", "أضف منتجاً بالذكاء الاصطناعي"))}</button></div>`;
+}
+function pfStep(n) { [1, 2, 3].forEach(i => { const e = $("pfs" + i); if (e) { e.classList.toggle("on", i === n); e.classList.toggle("done", i < n); } }); }
 function copyText(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✅ " + tt("Copied", "تم النسخ"))).catch(() => prompt(tt("Copy this:", "انسخ هذا:"), t)); }
 const prodLink = key => `${location.origin}${location.pathname}?ps=${encodeURIComponent(session && session.id || "")}&pk=${encodeURIComponent(key)}`;
 // ----- link a sticker to a product for the STATION's RFID reader: press, then tap the sticker on the station (2 minutes) -----
@@ -3001,6 +3707,8 @@ function wifiSendNow() {
     if (d.wasla === "ready" && !sent) { sent = true; win.postMessage({ wasla: "pkg", buf: WIFI_PKG.bytes.buffer }, "*"); txt(tt("Sending to the station…", "الإرسال إلى الجهاز…")); bar(1); }
     else if (d.wasla === "progress") { bar(d.pct); txt(tt(`Sending to the station… ${d.pct}%`, `الإرسال إلى الجهاز… ${d.pct}%`)); }
     else if (d.wasla === "done") { finished = true; stop(); bar(100);
+      try { localStorage.setItem("stLastSend", JSON.stringify({ t: Date.now(), products: prodEntries().length, cv: catalogVersion(), files: WIFI_PKG.files || 0, vids: WIFI_PKG.vids || 0, missed: WIFI_PKG.missed || 0 })); } catch (e) {}
+      setTimeout(renderDash, 0);
       wifiSheet(`<h2>✅ ${tt("Done!", "تم!")}</h2><p>${tt("The station has your data. You can go back to your normal Wi-Fi.", "الجهاز استلم بياناتك. يمكنك العودة إلى الواي فاي العادي.")}</p>
         ${WIFI_PKG.missed ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.missed} photo(s)/video(s) could not be included.`, `تعذّر تضمين ${WIFI_PKG.missed} صورة/فيديو.`)}</p>` : ""}
         <p class="muted" style="margin:4px 0">📷 ${tt(`Photos and videos: ${WIFI_PKG.files} · videos: ${WIFI_PKG.vids}`, `الصور والفيديوهات: ${WIFI_PKG.files} · الفيديوهات: ${WIFI_PKG.vids}`)}</p>
@@ -3313,25 +4021,9 @@ function tagScroll() { const c = $("tgChat"); if (c) c.scrollIntoView({ block: "
 
 // ----- Profile: once saved it looks like a dashboard; the pencil opens the form at that field -----
 function profDone() { const p = (sellerHome && sellerHome.profile) || {}; return !!((p.nameEn || p.nameAr) && (p.placeEn || p.contactEmail || p.whatsapp || p.aboutEn)); }
-function showProfView() {
-  const p = (sellerHome && sellerHome.profile) || {};
-  if (!profDone()) return showProfForm();
-  const vid = (p.videos || [])[0] || "";
-  const row = (icon, label, val, field) => `<div class="pvRow"><span class="pvIc">${icon}</span><div class="pvTx"><small>${label}</small><b>${val ? esc(val) : '<span class="muted">Not added</span>'}</b></div>
-      <button class="pvEd" aria-label="Edit ${label}" onclick="editProf('${field}')">${PEN}</button></div>`;
-  $("profView").innerHTML = `
-    <div class="pvHero">${p.photo ? `<img src="${esc(imgUrl(p.photo))}" alt="" referrerpolicy="no-referrer">` : `<div class="pvNo">🏪</div>`}
-      <button class="pvEd pvEdPhoto" aria-label="Change shop photo" onclick="editProf('photo')">${PEN}</button></div>
-    <h2 class="pvName">${esc(p.nameEn || p.nameAr || "")} <button class="pvEd" aria-label="Edit name" onclick="editProf('pNameEn')">${PEN}</button></h2>
-    ${row("📍", "Business location", p.placeEn, "pPlaceEn")}
-    ${row("✉️", "Business email", p.contactEmail, "pCEmail")}
-    ${row("💬", "WhatsApp", p.whatsapp ? "+" + p.whatsapp : "", "pWa")}
-    ${row("📝", "About the business", p.aboutEn, "pAboutEn")}
-    <div class="pvRow"><span class="pvIc">🎬</span><div class="pvTx"><small>Description video</small>${vid ? `<video src="${esc(vid)}" controls playsinline preload="metadata"></video>` : '<b><span class="muted">Not added</span></b>'}</div>
-      <button class="pvEd" aria-label="Edit video" onclick="editProf('video')">${PEN}</button></div>`;
-  $("profView").classList.remove("hidden"); $("profForm").classList.add("hidden");
-}
-function showProfForm() { $("profView").classList.add("hidden"); $("profForm").classList.remove("hidden"); $("profCancel").classList.toggle("hidden", !profDone()); }
+function showProfView() { showProfForm(); if (typeof renderDash === "function") renderDash(); }   // the structured form is always shown; the preview card is above it
+function showProfForm() { $("profView").classList.add("hidden"); $("profForm").classList.remove("hidden"); $("profCancel").classList.toggle("hidden", !PROF_DIRTY); }
+document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#profForm") && $("profCancel")) $("profCancel").classList.remove("hidden"); });
 function editProf(field) {
   showProfForm();
   const el = field === "photo" ? $("ppIn") : field === "video" ? $("pVidList") : $(field);
