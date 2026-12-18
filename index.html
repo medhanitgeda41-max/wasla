@@ -2754,7 +2754,7 @@ async function sendByWifi() {
   if (typeof profBusy === "function" && profBusy()) { $("stSyncMsg").textContent = tt("Save your profile first.", "احفظ ملفك أولاً."); return; }
   ST_BUSY = true; $("stSendBtn").disabled = true; WIFI_PKG = null;
   const step1 = (txt, pct) => wifiSheet(`<h2>📤 ${tt("Send data to station", "إرسال البيانات إلى الجهاز")}</h2>
-      <p><b>${tt("Getting your product data ready…", "تجهيز بيانات منتجاتك…")}</b></p>
+      <p><b>${tt("Getting your product data ready… stay on your normal internet.", "تجهيز بيانات منتجاتك… ابقَ على الإنترنت العادي.")}</b></p>
       <div class="stBar"><i style="width:${Math.round(pct)}%"></i></div><p class="muted">${esc(txt)}</p>
       <button class="ghost" onclick="closeWifiSheet()">${tt("Cancel", "إلغاء")}</button>`);
   try {
@@ -2780,7 +2780,8 @@ function wifiStep2(note) {
   wifiSheet(`<h2>📶 ${tt("Send it to the station", "أرسلها إلى الجهاز")}</h2>
     <p class="ok">✅ ${tt(`Your product data is ready (${mb} MB).`, `بيانات منتجاتك جاهزة (${mb} ميغابايت).`)}</p>
     <ol style="padding-inline-start:20px;line-height:1.6;margin:8px 0">
-      <li>${tt("Join the Wi-Fi <b>Wasla-Station-…</b> (password on the station).", "اتصل بواي فاي <b>Wasla-Station-…</b> (كلمة المرور على الجهاز).")}</li>
+      <li>${tt("On the station press <b>Ready? Next</b>. It shows its Wi-Fi name and password.", "على الجهاز اضغط <b>Ready? Next</b>. يعرض اسم الواي فاي وكلمة المرور.")}</li>
+      <li>${tt("Join that Wi-Fi (<b>Wasla-Station-…</b>).", "اتصل بهذا الواي فاي (<b>Wasla-Station-…</b>).")}</li>
       <li>${tt("Come back and press <b>Send now</b>.", "ارجع واضغط <b>أرسل الآن</b>.")}</li></ol>
     ${note ? `<p class="msg">${note}</p>` : ""}
     <div class="stBar hidden" id="wfBar"><i id="wfBarIn"></i></div><p class="muted" id="wfTxt"></p>
