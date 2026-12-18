@@ -1030,7 +1030,6 @@
       <div data-sec="profile" id="pgProfTop"></div>
       <!-- profile -->
       <div class="box" data-sec="profile">
-        <div class="quickRow" style="margin:0 0 10px"><button type="button" class="ghost" onclick="showSec('settings')"><span class="lx" data-en="Settings and calculator" data-ar="الإعدادات والحاسبة"></span> <span aria-hidden="true">→</span></button></div>
         <h2 style="margin:0 0 4px" class="lx" data-en="Edit your business profile" data-ar="عدّل ملف نشاطك"></h2>
         <div id="profView" class="hidden"></div>
         <div id="profForm" class="pfGrid">
@@ -3364,25 +3363,9 @@ function renderStation() {
   const row = (k, v, note) => `<div class="kv"><span>${k}</span><b>${v}</b>${note ? `<small class="muted">${note}</small>` : ""}</div>`;
   $("pgStation").innerHTML = `
     <div class="dRow">
-      <div class="dCard"><h3>${esc(T2("Your station", "جهازك"))}</h3>
-        ${row(T2("Station ID", "رقم الجهاز"), esc(S.station || T2("Given at your first send", "يُعطى عند أول إرسال")))}
-        ${row(T2("Connection", "الاتصال"), `<span class="stDot ${st.cls}"></span>${esc(st.text)}`, esc(st.note))}
-        ${row(T2("Firmware", "البرنامج الثابت"), esc((seen && seen.fw) || T2("Not reported yet", "لم يُبلَّغ بعد")), seen && seen.fw ? "" : esc(T2("The station reports it when online", "يُبلغ الجهاز عنه عند الاتصال")))}
-        ${row(T2("Products on the station", "المنتجات على الجهاز"), seen && seen.t ? fmtN(seen.prods) : "–", seen && seen.t ? esc(T2("As reported by the station", "كما أبلغ الجهاز")) : "")}
-      </div>
-      <div class="dCard"><h3>${esc(T2("Catalogue and transfers", "الكتالوج والإرسال"))}</h3>
-        ${row(T2("Catalogue on the website", "الكتالوج على الموقع"), `${fmtN(nP)} ${esc(T2("products", "منتجات"))}`, `${esc(T2("Version", "الإصدار"))} ${cv}`)}
-        ${row(T2("Last successful send", "آخر إرسال ناجح"), ls ? esc(new Date(ls.t).toLocaleString(lang === "ar" ? "ar-AE" : "en-GB")) : esc(T2("Not sent from this browser yet", "لم يُرسل من هذا المتصفح بعد")),
-              ls ? esc(T2(`${ls.products} products · version ${ls.cv}${ls.cv !== cv ? " · changed since" : " · up to date"}`, `${ls.products} منتجات · الإصدار ${ls.cv}${ls.cv !== cv ? " · تغيّر منذ ذلك" : " · محدّث"}`)) : "")}
-        ${row(T2("Media transfer", "نقل الوسائط"), ls ? esc(T2(`${ls.files} photos and videos (${ls.vids} videos)`, `${ls.files} صور وفيديوهات (${ls.vids} فيديو)`)) : "–",
-              ls && ls.missed ? esc(T2(`${ls.missed} could not be included`, `تعذّر تضمين ${ls.missed}`)) : "")}
-        ${seen && seen.t && seen.prods !== nP ? `<p class="warnLine">⚠️ ${esc(T2(`The station reports ${seen.prods} products; your catalogue has ${nP}. Send your data again to update it.`, `يُبلغ الجهاز عن ${seen.prods} منتجات، وكتالوجك فيه ${nP}. أرسل بياناتك مجدداً لتحديثه.`))}</p>` : ""}
-      </div>
-    </div>
-    <div class="dRow">
       <div class="dCard"><h3>${esc(T2("Setup", "الإعداد"))}</h3><ol class="dSteps">
         <li>${T2("Switch the station on. If it has data from before, touch <b>Send new data</b>.", "شغّل الجهاز. إن كانت عليه بيانات سابقة، اضغط <b>Send new data</b>.")}</li>
-        <li>${T2("Press <b>Send data to station</b> below while your phone or laptop is online.", "اضغط <b>إرسال البيانات إلى الجهاز</b> بالأسفل وهاتفك أو حاسوبك متصل بالإنترنت.")}</li>
+        <li>${T2("Press <b>Send data to station</b> above while your phone or laptop is online.", "اضغط <b>إرسال البيانات إلى الجهاز</b> بالأعلى وهاتفك أو حاسوبك متصل بالإنترنت.")}</li>
         <li>${T2("Join the Wi-Fi name shown on the station, then press <b>Send now</b>.", "اتصل بشبكة الواي فاي الظاهرة على الجهاز، ثم اضغط <b>أرسل الآن</b>.")}</li>
         <li>${T2("For internet at the stall, turn on your phone hotspot named <b>Wasla</b>, password <b>wasla1234</b>.", "للإنترنت في الكشك، شغّل نقطة اتصال هاتفك باسم <b>Wasla</b> وكلمة المرور <b>wasla1234</b>.")}</li></ol></div>
       <div class="dCard"><h3>${esc(T2("Troubleshooting", "حل المشكلات"))}</h3><ul class="dSteps">
