@@ -455,16 +455,13 @@
     </div>
     <button class="pill" id="langBtn" onclick="toggleLang()">العربية</button>
   </div>
-  <div class="heroGrid">
+  <div class="heroGrid" style="grid-template-columns:1fr;max-width:760px">
     <div class="heroText">
       <h1 data-t="heroTitle"></h1>
       <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 40 4, 70 15, 110 9 S 180 3, 215 10 S 270 14, 297 6" fill="none" stroke="#E9A23B" stroke-width="3.2" stroke-linecap="round"/></svg>
       <p class="heroProb" data-t="heroText"></p>
       <p class="heroSol" data-t="heroText2"></p>
       <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
-    </div>
-    <div class="heroVideo">
-      <video id="homeVideo" src="https://liwaloop-ai.medhanitgeda41.workers.dev/demo/home.mp4?v=11" autoplay muted loop playsinline preload="auto" aria-label="Demo use case: a date producer uses the Wasla station as an AI assistant"></video>
     </div>
     <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
   </div>
@@ -600,7 +597,7 @@
       <!-- send the shop to the station through its USB cable (no station number, no pairing code) -->
       <div class="box" id="stationSyncBox" data-sec="profile" style="border:2px solid var(--saffron,#C9963F)">
         <h2>📟 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></h2>
-        <p class="muted lx" style="margin:0 0 10px;font-size:14px" data-en="Turn the station on, then press the button." data-ar="شغّل الجهاز ثم اضغط الزر."></p>
+        <p class="muted lx" style="margin:0 0 10px;font-size:14px" data-en="Turn the station on, touch Send new data on it, then press this button." data-ar="شغّل الجهاز واضغط Send new data عليه، ثم اضغط هذا الزر."></p>
         <button id="stSendBtn" style="width:100%;padding:14px;font-size:17px" onclick="sendToStation()">📤 <span class="lx" data-en="Send data to station" data-ar="إرسال البيانات إلى الجهاز"></span></button>
         <div id="stProg" class="stProg hidden"><div class="stBar"><i id="stBarIn"></i></div><div class="muted" id="stProgTxt"></div></div>
         <div class="msg" id="stSyncMsg"></div>
@@ -620,12 +617,8 @@
         <h3 style="margin-top:0"><span class="lx" id="prodFormTitle" data-en="Add a product" data-ar="أضف منتجاً"></span></h3>
         <label for="nType" class="lx hidden" data-en="Type" data-ar="النوع"></label>
         <select id="nType" class="hidden"><option value="product">📦 Product · منتج</option><option value="service">🛠️ Service · خدمة</option></select>
-        <label for="nNameEn">Product name</label><input id="nNameEn" placeholder="Sidr honey">
-        <label for="nDescEn">Product description</label><textarea id="nDescEn" rows="3" placeholder="What it is, how it is made, price"></textarea>
-        <label for="nInfo"><span class="lx" data-en="Details for the station's AI (optional)" data-ar="تفاصيل لمساعد الجهاز (اختياري)"></span></label><textarea id="nInfo" rows="3" maxlength="1500" placeholder="Ingredients, protein / calories, allergens, how to use, where it is made…"></textarea>
-        <div class="hint lx" data-en="Visitors can ask the station about these by typing, e.g. “how much protein does it have?”" data-ar="يمكن للزوار سؤال الجهاز عنها بالكتابة، مثل «كم فيه بروتين؟»"></div>
-        <label>Product photo</label>
-        <div style="display:none"><input id="nNameAr"><input id="nDescAr"><input id="nPrice"><input id="nSize"></div>
+        <label>📷 <span class="lx" data-en="Product photo" data-ar="صورة المنتج"></span></label>
+        <div class="hint lx" style="margin-top:0" data-en="Add a photo: the AI fills in the details below for you. You can change anything." data-ar="أضف صورة: يملأ الذكاء الاصطناعي التفاصيل بالأسفل. يمكنك تعديل أي شيء."></div>
         <div class="drops" style="grid-template-columns:1fr">
           <label class="drop" id="dPhoto" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropMedia(event,'photo')">
             <input type="file" accept="image/*" class="hidden" onchange="pickMedia(this,'photo')">
@@ -636,6 +629,16 @@
             <div class="dropIn" id="dVideoIn"></div>
           </label>
         </div>
+        <button type="button" class="ghost hidden" id="aiFillBtn" onclick="aiFillFromPhoto(true)" style="width:100%;margin:8px 0 0">✨ <span class="lx" data-en="Fill in again from the photo" data-ar="املأ من الصورة مرة أخرى"></span></button>
+        <div class="hint" id="aiFillMsg" style="margin-top:8px;font-size:13.5px"></div>
+        <label for="nNameEn"><span class="lx" data-en="Product name" data-ar="اسم المنتج"></span></label><input id="nNameEn" placeholder="Sidr honey">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label for="nPrice"><span class="lx" data-en="Price (AED)" data-ar="السعر (درهم)"></span></label><input id="nPrice" inputmode="decimal" placeholder="45"></div>
+          <div><label for="nSize"><span class="lx" data-en="Size (optional)" data-ar="الحجم (اختياري)"></span></label><input id="nSize" placeholder="500 g"></div>
+        </div>
+        <label for="nDescEn"><span class="lx" data-en="Description" data-ar="الوصف"></span></label><textarea id="nDescEn" rows="3" placeholder="What it is, what it is good for"></textarea>
+        <label for="nInfo"><span class="lx" data-en="More details (nutrition, ingredients…)" data-ar="تفاصيل أكثر (القيمة الغذائية، المكونات…)"></span></label><textarea id="nInfo" rows="3" maxlength="1500" placeholder="Protein, calories, ingredients, allergens, how to use…"></textarea>
+        <div style="display:none"><input id="nNameAr"><input id="nDescAr"></div>
         <input type="hidden" id="nPhoto"><input type="hidden" id="nVideo">
         <div class="row"><button onclick="addProduct()"><span class="lx" id="prodSaveLbl" data-en="Save product" data-ar="احفظ المنتج"></span></button><button class="ghost" onclick="closeAddProduct()"><span class="lx" data-en="Cancel" data-ar="إلغاء"></span></button></div>
         <div class="msg" id="nMsg"></div>
@@ -946,7 +949,7 @@ function drawCollage() {                      // the three photo cards with real
   const local = { fest: "photos/festival.jpg", fort: "photos/fort.jpg", dates: "photos/dates.jpg" };
   const snap = (k, art, n, en, ar) => `<div class="snap s${n}"><i style="background-image:${[local[k], ...REAL[k].srcs].map(u => `url('${q(u)}')`).join(",")},url('${q(art)}')"></i><b>${esc(lang === "ar" ? ar : en)}</b></div>`;
   $("collage").innerHTML = snap("fest", PIC_FESTIVAL, 1, "Al Dhafra festival", "مهرجان الظفرة") + snap("fort", PIC_FORT, 2, "Liwa Oasis palms", "نخيل واحة ليوا") + snap("dates", PIC_DATES, 3, "Liwa dates festival", "مهرجان ليوا للرطب");
-  if ($("photoCredits")) $("photoCredits").innerHTML = (lang === "ar" ? "صور الفيديو والحساب التجريبي: " : "Video and demo photos: ") + `<a href="https://commons.wikimedia.org/wiki/Category:Dates_(fruit)" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+  if ($("photoCredits")) $("photoCredits").innerHTML = (lang === "ar" ? "صور الحساب التجريبي: " : "Demo photos: ") + `<a href="https://commons.wikimedia.org/wiki/Category:Dates_(fruit)" target="_blank" rel="noopener">Wikimedia Commons</a>`;
 }
 drawCollage();
 
@@ -1286,8 +1289,24 @@ function openEditProduct(key) {
   $("nDescEn").value = pr.descEn || ""; $("nDescAr").value = pr.descAr || ""; $("nInfo").value = pr.info || "";
   $("nPrice").value = pr.price || ""; $("nSize").value = pr.size || "";
   $("nPhoto").value = pr.photo || ""; $("nVideo").value = pr.video || "";
-  if (pr.photo) drawDrop("photo", "done", pr.photo);
+  if (pr.photo) { drawDrop("photo", "done", pr.photo); $("aiFillBtn").classList.remove("hidden"); }
   if (pr.video) drawDrop("video", "done", pr.video);
+}
+// ---------- ADD FROM A PHOTO: the AI fills in the form, the producer checks and edits ----------
+async function aiFillFromPhoto(again) {
+  const photo = $("nPhoto").value.trim(), m = $("aiFillMsg");
+  if (!photo) { m.textContent = tt("Add a photo first.", "أضف صورة أولاً."); return; }
+  m.innerHTML = "⏳ " + tt("The AI is looking at your photo…", "الذكاء الاصطناعي ينظر إلى صورتك…");
+  try {
+    const d = (await api("s.productFromPhoto", { photo }, tok())).draft || {};
+    const put = (id, v) => { if (v && (again || !$(id).value.trim())) $(id).value = v; };
+    put("nNameEn", d.nameEn); put("nNameAr", d.nameAr); put("nDescEn", d.descEn); put("nDescAr", d.descAr);
+    put("nPrice", d.price); put("nSize", d.size); put("nInfo", d.info);
+    if (d.type) $("nType").value = d.type;
+    m.innerHTML = `<span class="ok">✨ ${tt("Filled in from your photo.", "تم الملء من صورتك.")}</span> ` +
+      tt("The price and nutrition are AI estimates: check them, change anything, then Save.", "السعر والقيمة الغذائية تقديرات من الذكاء الاصطناعي: راجعها وعدّل ما تريد ثم احفظ.") +
+      (d.confidence === "low" ? `<br>⚠️ ${tt("The AI was not sure what this is. Please check the name.", "لم يكن الذكاء الاصطناعي متأكداً. راجع الاسم.")}` : "");
+  } catch (e) { m.textContent = "⚠️ " + tt("The AI could not read this photo. Fill in the details yourself.", "تعذّر على الذكاء الاصطناعي قراءة الصورة. املأ التفاصيل بنفسك."); }
 }
 async function addProduct() {
   const product = { type: $("nType").value, nameEn: $("nNameEn").value.trim(), nameAr: $("nNameAr").value.trim(), descEn: $("nDescEn").value.trim(),
@@ -1467,7 +1486,8 @@ async function useMedia(f, kind) {
   if (kind === "photo") {
     if (!/^image\//.test(f.type || "") && !/\.(jpe?g|png|heic|webp|gif)$/i.test(f.name || "")) { m.textContent = tt("That is not a photo.", "هذا ليس صورة."); return; }
     drawDrop("photo", "busy", 50);
-    try { const u = await uploadFile(f); $("nPhoto").value = u; drawDrop("photo", "done", u); }
+    try { const u = await uploadFile(f); $("nPhoto").value = u; drawDrop("photo", "done", u); $("aiFillBtn").classList.remove("hidden");
+          if (!EDIT_KEY && !$("nNameEn").value.trim()) aiFillFromPhoto(false); }
     catch (e) { drawDrop("photo", "empty"); m.textContent = tt("The photo could not be uploaded. Try another photo.", "تعذّر رفع الصورة. جرّب صورة أخرى."); }
     return;
   }
@@ -1500,7 +1520,8 @@ function openAddProduct() {
   ["nNameEn","nNameAr","nDescEn","nDescAr","nInfo","nPrice","nSize"].forEach(i => $(i).value = ""); $("nType").value = "product";
   $("prodListView").classList.add("hidden"); $("prodAddView").classList.remove("hidden");
   $("addStep1").classList.remove("hidden"); $("addStep2").classList.add("hidden"); $("nMsg").textContent = ""; resetDrops();
-  $("prodAddView").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("nNameEn").focus(), 300);
+  $("aiFillMsg").textContent = ""; $("aiFillBtn").classList.add("hidden");
+  $("prodAddView").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function closeAddProduct() {
   EDIT_KEY = "";
@@ -2754,7 +2775,7 @@ async function sendByWifi() {
   if (typeof profBusy === "function" && profBusy()) { $("stSyncMsg").textContent = tt("Save your profile first.", "احفظ ملفك أولاً."); return; }
   ST_BUSY = true; $("stSendBtn").disabled = true; WIFI_PKG = null;
   const step1 = (txt, pct) => wifiSheet(`<h2>📤 ${tt("Send data to station", "إرسال البيانات إلى الجهاز")}</h2>
-      <p><b>${tt("Getting your product data ready… stay on your normal internet.", "تجهيز بيانات منتجاتك… ابقَ على الإنترنت العادي.")}</b></p>
+      <p><b>${tt("Getting your data ready…", "تجهيز بياناتك…")}</b></p>
       <div class="stBar"><i style="width:${Math.round(pct)}%"></i></div><p class="muted">${esc(txt)}</p>
       <button class="ghost" onclick="closeWifiSheet()">${tt("Cancel", "إلغاء")}</button>`);
   try {
@@ -2777,12 +2798,11 @@ async function sendByWifi() {
 }
 function wifiStep2(note) {
   const mb = (WIFI_PKG.bytes.length / 1048576).toFixed(1);
-  wifiSheet(`<h2>📶 ${tt("Send it to the station", "أرسلها إلى الجهاز")}</h2>
-    <p class="ok">✅ ${tt(`Your product data is ready (${mb} MB).`, `بيانات منتجاتك جاهزة (${mb} ميغابايت).`)}</p>
+  wifiSheet(`<h2>✅ ${tt("Ready!", "جاهزة!")}</h2>
     <ol style="padding-inline-start:20px;line-height:1.6;margin:8px 0">
-      <li>${tt("On the station press <b>Ready? Next</b>. It shows its Wi-Fi name and password.", "على الجهاز اضغط <b>Ready? Next</b>. يعرض اسم الواي فاي وكلمة المرور.")}</li>
-      <li>${tt("Join that Wi-Fi (<b>Wasla-Station-…</b>).", "اتصل بهذا الواي فاي (<b>Wasla-Station-…</b>).")}</li>
-      <li>${tt("Come back and press <b>Send now</b>.", "ارجع واضغط <b>أرسل الآن</b>.")}</li></ol>
+      <li>${tt("On the station, touch <b>Next</b>.", "على الجهاز، اضغط <b>Next</b>.")}</li>
+      <li>${tt("Join the Wi-Fi shown on the station.", "اتصل بالواي فاي الظاهر على الجهاز.")}</li>
+      <li>${tt("Come back here and press <b>Send now</b>.", "ارجع إلى هنا واضغط <b>أرسل الآن</b>.")}</li></ol>
     ${note ? `<p class="msg">${note}</p>` : ""}
     <div class="stBar hidden" id="wfBar"><i id="wfBarIn"></i></div><p class="muted" id="wfTxt"></p>
     <button id="wfGo" style="width:100%;padding:13px;font-size:17px" onclick="wifiSendNow()">📶 ${tt("Send now", "أرسل الآن")}</button>
@@ -2806,10 +2826,9 @@ function wifiSendNow() {
     if (d.wasla === "ready" && !sent) { sent = true; win.postMessage({ wasla: "pkg", buf: WIFI_PKG.bytes.buffer }, "*"); txt(tt("Sending to the station…", "الإرسال إلى الجهاز…")); bar(1); }
     else if (d.wasla === "progress") { bar(d.pct); txt(tt(`Sending to the station… ${d.pct}%`, `الإرسال إلى الجهاز… ${d.pct}%`)); }
     else if (d.wasla === "done") { finished = true; stop(); bar(100);
-      wifiSheet(`<h2>✅ ${tt("Done!", "تم!")}</h2><p>${tt(`The station received your product data (${WIFI_PKG.files} photo(s)/video(s)) and is saving it now. Watch its screen: then it sets up Wi-Fi as usual.`, `استلم الجهاز بيانات منتجاتك (${WIFI_PKG.files} صورة/فيديو) ويحفظها الآن. راقب شاشته: بعدها يضبط الواي فاي كالمعتاد.`)}</p>
-        <p class="muted">${tt("You can now reconnect to your normal Wi-Fi. Your product data stays on the station until you send new data.", "يمكنك الآن إعادة هاتفك إلى الواي فاي المعتاد. تبقى بيانات منتجاتك على الجهاز حتى ترسل بيانات جديدة.")}</p>
+      wifiSheet(`<h2>✅ ${tt("Done!", "تم!")}</h2><p>${tt("The station has your data. You can go back to your normal Wi-Fi.", "الجهاز استلم بياناتك. يمكنك العودة إلى الواي فاي العادي.")}</p>
         ${WIFI_PKG.missed ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.missed} photo(s)/video(s) could not be included.`, `تعذّر تضمين ${WIFI_PKG.missed} صورة/فيديو.`)}</p>` : ""}
-        <p class="muted" style="margin:4px 0">🎬 ${tt(`Videos sent: ${WIFI_PKG.vids}`, `الفيديوهات المرسلة: ${WIFI_PKG.vids}`)}</p>
+        <p class="muted" style="margin:4px 0">📷 ${tt(`Photos and videos: ${WIFI_PKG.files} · videos: ${WIFI_PKG.vids}`, `الصور والفيديوهات: ${WIFI_PKG.files} · الفيديوهات: ${WIFI_PKG.vids}`)}</p>
         ${WIFI_PKG.linkVids ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.linkVids} of your shop videos are links (YouTube, Instagram…). The station can only play videos you upload as a file. Upload the video file on your profile.`, `${WIFI_PKG.linkVids} من فيديوهات متجرك روابط (يوتيوب، إنستغرام…). الجهاز يشغّل فقط الفيديوهات المرفوعة كملف. ارفع ملف الفيديو في ملفك.`)}</p>` : ""}
         ${WIFI_PKG.waiting && !WIFI_PKG.videoFail ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.waiting} video(s) were not ready for the station yet. Keep your profile open for a minute, then send again.`, `${WIFI_PKG.waiting} فيديو لم يكن جاهزاً للجهاز بعد. أبقِ ملفك مفتوحاً دقيقة ثم أرسل مرة أخرى.`)}</p>` : ""}
         ${WIFI_PKG.videoFail ? `<p class="msg">⚠️ ${tt(`${WIFI_PKG.videoFail} video(s) could not be prepared for the station in this browser. Try sending from Chrome on a laptop.`, `تعذّر تجهيز ${WIFI_PKG.videoFail} فيديو للجهاز في هذا المتصفح. جرّب الإرسال من Chrome على حاسوب.`)}</p>` : ""}
