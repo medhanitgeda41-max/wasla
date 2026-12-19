@@ -25,15 +25,15 @@ Wasla gives every product a way back to its maker. It has three parts:
 ## What is in this project
 | File | What it is |
 |---|---|
-| `index.html` | The website (upload to GitHub; Render updates the site) |
-| `worker.js` | The server (Cloudflare Worker with Firebase and Groq AI) |
-| `Wasla_Station_v21.ino` | The kiosk program for the ESP32 (upload with Arduino IDE). v21 = simpler screens: one bottom bar with Ask, Photos/Home and Contact |
-| `Wasla_1_Technical_Guide.md` | System, hardware pins, station code changes, AI pipeline, files, build and deploy |
-| `Wasla_2_Testing_and_Status.md` | What is done, test results, hardware test checklist, progress since Milestone 3, limitations |
-| `Wasla_3_Demo_and_Presentation.md` | 3-minute demo script, pitches, judge questions, enclosure improvements |
+| `JUDGES.md` | **Start here.** Video of the real system, data flow, how to run, novelty, what is live and what is sample data |
+| `Wasla_System_Documentation.md` | Full system documentation: device, hardware pins, firmware, website, server, AI, Wi-Fi, security, testing, limitations |
+| `index.html` | The website (Render updates the site from this repository) |
+| `Cloud_Fare_Worker.js` | The server (Cloudflare Worker with Firebase and Groq AI) |
+| `Wasla_Station_ ESP_32_Code.ino` | The Wasla device program for the ESP32 (upload with Arduino IDE) |
+| `wasla_device_3d.png`, `wasla_system_flow.png` | 3D view of the device, and the data-flow diagram |
 
 ## Current status (19 December 2026)
 - Software: 22 server tests, 21 website tests and 19 station code checks pass. The station program (v21) compiles.
-- **Not yet tested on the real station**, and the real AI has not been evaluated yet. See `Wasla_2_Testing_and_Status.md`.
+- The Wasla device runs on real hardware (see the video in `JUDGES.md`); the formal hardware checklist is still in progress, and the real AI has not been evaluated yet. See section 12 of `Wasla_System_Documentation.md`.
 
 Built for the Community Track of the Tatweer Hackathon 2026, United Arab Emirates.
