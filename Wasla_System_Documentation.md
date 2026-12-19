@@ -136,7 +136,7 @@ The pin table below comes from the pin constants in the device code.
 | ILI9488 display (hardware SPI, HSPI) | SCK / MOSI / CS / DC / RST / LED | 18 / 23 / 5 / 4 / 16 / 17 | Screen fitted upside down (`SCREEN_UPSIDE_DOWN true`) |
 | XPT2046 touch (read directly in software) | CLK / DIN / DO / CS / IRQ | 14 / 13 / 34 / 27 / 26 | DO is on input-only GPIO 34 |
 | RC522 NFC reader (VSPI) | SCK / MOSI / MISO / SS | 19 / 22 / 39 / 15 | MISO is on input-only GPIO 39 |
-| SD card | CS (shares 19 / 22 / 39 with the RC522) | 21 | Same SPI bus as the RC522, separate CS |
+| Micro SD card module (external blue board) | CS / SCK / MOSI / MISO | 21 / 19 / 22 / 39 | SCK, MOSI, MISO join the RC522 wires; **1 kΩ resistor in MISO**; VCC to **5 V (VIN)**; the screen board's own SD pins stay empty |
 | INMP441 microphone (optional) | SCK / WS / SD | 25 / 32 / 35 | 16 kHz; L/R pin to GND, VDD 3.3 V |
 | TALK button (optional) | to GND | 33 | Internal pull-up |
 | BOOT button | Wi-Fi setup | 0 | Hold 3 s |
