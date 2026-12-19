@@ -814,8 +814,8 @@
   .ka { margin:0; text-align:center; } .kaSvg { width:100%; height:auto; display:block; margin:0 auto; border-radius:14px; }
   .ka .kaS, .ka .kaSub, .ka .kaLab, .ka .kaWaves, .ka .kaGlow, .ka .kaReadGlow, .ka .kaHomeScene, .ka .kaPort, .ka .kaPS, .ka .kaRipple, .ka .kaInside { opacity:0; }
   .ka .kaHome { opacity:1; }
-  .ka .kaMic { transform-box:view-box; transform-origin:360px 262px; } .ka .kaPhone { transform-box:view-box; transform-origin:320px 138px; } .ka .kaBox { transform-box:view-box; } .ka .kaCarry { transform-box:view-box; }
-  .ka.run .kaShell { animation:kaShell 81.8s linear 1 both; } .ka.run .kaMic { animation:kaMic 81.8s linear 1 both; } .ka.run .kaBox { animation:kaBox 81.8s ease-in-out 1 both; } .ka.run .kaPhone { animation:kaPhone 81.8s ease-in-out 1 both; } .ka.run .kaCarry { animation:kaCarry 81.8s ease-in-out 1 both; }
+  .ka .kaPhone { transform-box:view-box; transform-origin:320px 138px; } .ka .kaBox { transform-box:view-box; } .ka .kaCarry { transform-box:view-box; }
+  .ka.run .kaShell { animation:kaShell 81.8s linear 1 both; } .ka.run .kaBox { animation:kaBox 81.8s ease-in-out 1 both; } .ka.run .kaPhone { animation:kaPhone 81.8s ease-in-out 1 both; } .ka.run .kaCarry { animation:kaCarry 81.8s ease-in-out 1 both; }
   .ka.run .kaHome { animation:kaHome 81.8s linear 1 both; }
   .ka.run .kaListen { animation:kaListen 81.8s linear 1 both; }
   .ka.run .kaGlow { animation:kaGlow 81.8s linear 1 both; }
@@ -888,7 +888,6 @@
   @keyframes kaT8 { 0.000% { opacity:0 } 77.812% { opacity:0 } 78.240% { opacity:1 } 85.575% { opacity:1 } 86.002% { opacity:0 } 100.000% { opacity:0 } }
   @keyframes kaT9 { 0.000% { opacity:0 } 85.147% { opacity:0 } 85.575% { opacity:1 } 91.687% { opacity:1 } 92.115% { opacity:0 } 100.000% { opacity:0 } }
   @keyframes kaT10 { 0.000% { opacity:0 } 91.259% { opacity:0 } 91.687% { opacity:1 } 99.022% { opacity:1 } 99.450% { opacity:0 } 100.000% { opacity:0 } }
-  @keyframes kaMic { 0.000% { transform:none } 28.729% { transform:none } 30.196% { transform:translate(-2px,-58px) rotate(-78deg) } 45.355% { transform:translate(-2px,-58px) rotate(-78deg) } 46.822% { transform:none } 55.257% { transform:none } 56.724% { transform:translate(-2px,-58px) rotate(-78deg) } 68.582% { transform:translate(-2px,-58px) rotate(-78deg) } 70.049% { transform:none } 100.000% { transform:none } }
   @keyframes kaShell { 0% { opacity:1 } 1.222% { opacity:1 } 2.200% { opacity:.18 } 15.892% { opacity:.18 } 16.748% { opacity:1 } 100% { opacity:1 } }
   @keyframes kaBox { 0.000% { transform:translate(-230px,-30px) } 47.555% { transform:translate(-230px,-30px) } 49.022% { transform:translate(-20px,-40px) } 49.511% { transform:translate(0,0) } 70.049% { transform:translate(0,0) } 71.149% { transform:translate(260px,-20px) } 100.000% { transform:translate(260px,-20px) } }
   @keyframes kaCarry { 0.000% { transform:translate(0,0) } 18.460% { transform:translate(0,0) } 19.682% { transform:translate(0,-34px) } 23.105% { transform:translate(250px,-34px) } 24.205% { transform:translate(250px,0) } 100.000% { transform:translate(250px,0) } }
@@ -921,6 +920,7 @@
   .kaMBody { width:min(94vw, 900px); }
   .kaMBody .kaSvg { max-height:calc(100vh - 190px); width:auto; max-width:100%; }
   .kaMBody .kaSubs { min-height:64px; }
+  .kaModal.loading .kaMBody::before { content:"…"; position:absolute; left:50%; top:50%; color:#fff; font-size:40px; }
   .kaNote { color:#F4E9D6; font-size:14px; margin:4px 12px 0; text-align:center; max-width:640px; }
   .kaEnd { display:none; gap:10px; margin-top:6px; } .kaModal.ended .kaEnd { display:flex; } .kaEnd button.main { background:#E9A23B; color:#1d2b24; border-color:#E9A23B; }
 </style>
@@ -954,6 +954,9 @@
                   <clipPath id="kaScr"><rect x="84" y="32" width="192" height="128" rx="2"/></clipPath>
                   <clipPath id="kaPhScr"><rect x="276" y="54" width="88" height="168" rx="6"/></clipPath>
                   <linearGradient id="kaBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a50"/><stop offset=".5" stop-color="#202024"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
+                  <linearGradient id="kaGraph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62656d"/><stop offset=".45" stop-color="#2b2d33"/><stop offset="1" stop-color="#101114"/></linearGradient>
+                  <linearGradient id="kaRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".5" stop-color="#b98a3c"/><stop offset="1" stop-color="#f1d089"/></linearGradient>
+                  <pattern id="kaMesh" width="2.1" height="2.1" patternUnits="userSpaceOnUse"><rect width="2.1" height="2.1" fill="#34363b"/><circle cx="1.05" cy="1.05" r=".55" fill="#0d0d0f"/></pattern>
                   <radialGradient id="kaHead" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#a0a0a6"/><stop offset=".6" stop-color="#4a4a50"/><stop offset="1" stop-color="#1a1a1d"/></radialGradient>
                   <linearGradient id="kaDate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset="1" stop-color="#6e4224"/></linearGradient>
                   <linearGradient id="kaWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a27a"/><stop offset="1" stop-color="#9b7452"/></linearGradient>
@@ -1045,15 +1048,24 @@
                   <circle cx="196" cy="187" r="4" fill="#E9A23B"/><circle cx="196" cy="187" r="1.3" fill="#151516"/>
                 </g>
                 <!-- the microphone cable: lying on the table, or stretched up when the mic is picked up -->
-                <path id="kaCable" d="M310 235 C 330 236 340 262 360 262" fill="none" stroke="#141416" stroke-width="4.5" stroke-linecap="round"><animate id="kaCabAnim" attributeName="d" dur="81.8s" begin="indefinite" fill="remove" calcMode="linear" values="M310 235 C 330 236 340 262 360 262;M310 235 C 330 236 340 262 360 262;M310 235 C 332 234 350 226 358 204;M310 235 C 332 234 350 226 358 204;M310 235 C 330 236 340 262 360 262;M310 235 C 330 236 340 262 360 262;M310 235 C 332 234 350 226 358 204;M310 235 C 332 234 350 226 358 204;M310 235 C 330 236 340 262 360 262;M310 235 C 330 236 340 262 360 262" keyTimes="0.00000;0.28729;0.30196;0.45355;0.46822;0.55257;0.56724;0.68582;0.70049;1.00000"/></path>
-                <g class="kaMic">
-                  <path d="M372 262 C 378 262 382 261 388 260" fill="none" stroke="#141416" stroke-width="4.5" stroke-linecap="round"/>
-                  <rect x="348" y="255" width="24" height="14" rx="5" fill="url(#kaBody)" stroke="#000" stroke-width=".6"/>
-                  <circle class="kaGlow" cx="356" cy="262" r="7" fill="#ffd27a"/>
-                  <circle cx="356" cy="262" r="3.8" fill="#E9A23B"/><text x="366" y="264" font-size="3.6" font-weight="700" fill="#cfcfd4" text-anchor="middle">TALK</text>
-                  <rect x="388" y="254" width="27" height="12" rx="5.5" fill="url(#kaBody)" stroke="#000" stroke-width=".6"/>
-                  <rect x="389" y="253.5" width="4" height="13" rx="1.5" fill="#E9A23B"/>
-                  <circle cx="420" cy="260" r="8" fill="url(#kaHead)" stroke="#0d0d0f" stroke-width=".8"/>
+                <circle cx="310" cy="235" r="3.2" fill="#202125"/>
+                <path id="kaCable" d="M310 235 C 330 236 340 262 360 262" fill="none" stroke="#1b1c1f" stroke-width="3.2" stroke-linecap="round"/>
+                <path id="kaCable2" d="M310 235 C 330 236 340 262 360 262" fill="none" stroke="#4a4d54" stroke-width="1" stroke-dasharray="1.6 1.6" stroke-linecap="round"/>
+                <g class="kaMic" id="kaMicG">
+                  <path d="M370 262 C 376 262 380 262 385 262" fill="none" stroke="#1b1c1f" stroke-width="2.4" stroke-linecap="round"/>
+                  <rect x="368.5" y="260.3" width="4.5" height="3.4" rx="1.5" fill="#202125"/><rect x="382.5" y="260" width="4.5" height="4" rx="1.6" fill="#202125"/>
+                  <rect x="349" y="257.6" width="21" height="8.8" rx="4.4" fill="url(#kaGraph)" stroke="#050506" stroke-width=".5"/>
+                  <path d="M352 258.8 L367 258.8" stroke="#ffffff" stroke-opacity=".22" stroke-width=".6" stroke-linecap="round"/>
+                  <circle class="kaGlow" cx="355.5" cy="262" r="4.6" fill="#ffd27a"/>
+                  <circle cx="355.5" cy="262" r="2.5" fill="#17181b" stroke="url(#kaRing)" stroke-width=".9"/>
+                  <circle cx="365" cy="262" r=".95" fill="#E9A23B"/>
+                  <path d="M386 259.3 Q 386 258.9 386.6 258.9 L409 257.7 L409 266.3 L386.6 265.1 Q 386 265.1 386 264.7 Z" fill="url(#kaGraph)" stroke="#050506" stroke-width=".5"/>
+                  <path d="M392 259 L392 265 M395 258.8 L395 265.2 M398 258.6 L398 265.4" stroke="#000" stroke-opacity=".45" stroke-width=".5"/>
+                  <path d="M387.5 259.8 L408 258.8" stroke="#fff" stroke-opacity=".18" stroke-width=".6"/>
+                  <rect x="409" y="256.7" width="3.4" height="10.6" rx=".9" fill="url(#kaRing)"/>
+                  <circle cx="420.6" cy="262" r="8.3" fill="url(#kaMesh)" stroke="#45474d" stroke-width=".9"/>
+                  <circle cx="420.6" cy="262" r="8.3" fill="url(#kaHead)" opacity=".38"/>
+                  <path d="M413.4 262 L427.8 262" stroke="#6b6e75" stroke-width=".7"/>
                 </g>
                 <g class="kaWaves" fill="none" stroke="#E9A23B" stroke-width="2" stroke-linecap="round"><path d="M384 132a10 10 0 0 1 0 16"/><path d="M390 126a18 18 0 0 1 0 28"/></g>
                 <!-- part 0: labels with arrows -->
@@ -7042,57 +7054,64 @@ async function profileGPS() {                           // the Profile tab: loca
 <div class="kaModal" id="kaModal" role="dialog" aria-modal="true" aria-label="Wasla video">
   <div class="kaMTop"><button type="button" onclick="kaClose()">← <span class="lx" data-en="Back" data-ar="رجوع"></span></button><button type="button" id="kaSndBtn" onclick="kaSound()">🔊 <span class="lx" data-en="Sound on" data-ar="الصوت يعمل"></span></button></div>
   <div class="kaMBody" id="kaModalBody"></div>
-  <p class="kaNote" id="kaNote" hidden><span class="lx" data-en="No voice? Turn off silent mode and raise the volume, then press Watch again. Subtitles show every line." data-ar="لا يوجد صوت؟ أوقف الوضع الصامت وارفع الصوت ثم اضغط شاهد مرة أخرى. الترجمة تعرض كل جملة."></span></p>
+  <p class="kaNote" id="kaNote" hidden><span class="lx" data-en="The voice could not load. Check the volume and press Watch again. Subtitles show every line." data-ar="تعذّر تحميل الصوت. تحقّق من مستوى الصوت ثم اضغط شاهد مرة أخرى. الترجمة تعرض كل جملة."></span></p>
   <div class="kaEnd"><button type="button" class="main" onclick="kaReplay()">↻ <span class="lx" data-en="Watch again" data-ar="شاهد مرة أخرى"></span></button><button type="button" onclick="kaClose()">← <span class="lx" data-en="Back to the page" data-ar="العودة إلى الصفحة"></span></button></div>
 </div>
 <script>
-// Kiosk video player: opens full screen, plays once with subtitles and a spoken voiceover (the device's own voice, no audio file).
+// Kiosk video player: opens full screen and plays once with subtitles and a recorded voiceover (wasla-video-voice.mp3,
+// loaded only when Play is pressed). The microphone and its wire are moved here, by one clock, so they always stay joined.
 (function () {
-  const V = {"T": 81.8, "lines": [{"t": 0.0, "en": "Meet the Wasla kiosk. Let us look inside.", "ar": "تعرّف على جهاز وصلة. لننظر إلى داخله."}, {"t": 4.5, "en": "Your products, photos and videos are stored on a memory card inside, so browsing works even without internet.", "ar": "منتجاتك وصورك وفيديوهاتك محفوظة على بطاقة ذاكرة داخله، فالتصفح يعمل حتى دون إنترنت."}, {"t": 13.5, "en": "Wasla is portable. It is one small box. Pack it up, carry it to the next stall or festival, and set it up again in minutes.", "ar": "وصلة جهاز محمول. صندوق صغير واحد. احزمه واحمله إلى الكشك أو المهرجان التالي، وركّبه من جديد في دقائق."}, {"t": 22.5, "en": "A visitor picks up the microphone and presses the talk button.", "ar": "يرفع الزائر الميكروفون ويضغط زر التحدث."}, {"t": 27.5, "en": "What can I buy for under fifty dirhams?", "ar": "شو أقدر أشتري بأقل من خمسين درهم؟"}, {"t": 32.0, "en": "Wasla shows the answer on the screen, using the producer's real prices.", "ar": "وصلة تعرض الإجابة على الشاشة من أسعار المنتِج الحقيقية."}, {"t": 38.5, "en": "Another visitor places a product on the tag reader, and its page opens by itself.", "ar": "زائر آخر يضع منتجاً على قارئ الملصقات، فتفتح صفحته تلقائياً."}, {"t": 45.0, "en": "How much for five boxes? They ask in Arabic.", "ar": "كم سعر خمس علب؟"}, {"t": 50.0, "en": "The system works out the total from the real price: two hundred and twenty five dirhams. Nothing is guessed.", "ar": "يحسب النظام المجموع من السعر الحقيقي: مئتان وخمسة وعشرون درهماً. لا تخمين."}, {"t": 57.5, "en": "Weeks later, at home, someone taps the sticker on the box with their phone.", "ar": "بعد أسابيع، في المنزل، يلمس أحدهم الملصق على العلبة بهاتفه."}, {"t": 64.0, "en": "The phone shows the product and who made it. No app is needed.", "ar": "يعرض الهاتف المنتج ومن صنعه، دون أي تطبيق."}, {"t": 70.0, "en": "They can ask Wasla A.I. a question about it.", "ar": "يمكنهم سؤال ذكاء وصلة عنه."}, {"t": 75.0, "en": "And message the producer directly, to order again.", "ar": "ويراسلون المنتِج مباشرة ليطلبوا مرة أخرى."}]};
+  const V = {"T": 81.8, "mic": [[0.0, 0], [23.5, 0], [24.7, 1], [37.1, 1], [38.3, 0], [45.2, 0], [46.4, 1], [56.1, 1], [57.3, 0], [81.8, 0]], "lines": [{"t": 0.0, "en": "Meet the Wasla kiosk. Let us look inside.", "ar": "تعرّف على جهاز وصلة. لننظر إلى داخله."}, {"t": 4.5, "en": "Your products, photos and videos are stored on a memory card inside, so browsing works even without internet.", "ar": "منتجاتك وصورك وفيديوهاتك محفوظة على بطاقة ذاكرة داخله، فالتصفح يعمل حتى دون إنترنت."}, {"t": 13.5, "en": "Wasla is portable. It is one small box. Pack it up, carry it to the next stall or festival, and set it up again in minutes.", "ar": "وصلة جهاز محمول. صندوق صغير واحد. احزمه واحمله إلى الكشك أو المهرجان التالي، وركّبه من جديد في دقائق."}, {"t": 22.5, "en": "A visitor picks up the microphone and presses the talk button.", "ar": "يرفع الزائر الميكروفون ويضغط زر التحدث."}, {"t": 27.5, "en": "What can I buy for under fifty dirhams?", "ar": "شو أقدر أشتري بأقل من خمسين درهم؟"}, {"t": 32.0, "en": "Wasla shows the answer on the screen, using the producer's real prices.", "ar": "وصلة تعرض الإجابة على الشاشة من أسعار المنتِج الحقيقية."}, {"t": 38.5, "en": "Another visitor places a product on the tag reader, and its page opens by itself.", "ar": "زائر آخر يضع منتجاً على قارئ الملصقات، فتفتح صفحته تلقائياً."}, {"t": 45.0, "en": "How much for five boxes? They ask in Arabic.", "ar": "كم سعر خمس علب؟"}, {"t": 50.0, "en": "The system works out the total from the real price: two hundred and twenty five dirhams. Nothing is guessed.", "ar": "يحسب النظام المجموع من السعر الحقيقي: مئتان وخمسة وعشرون درهماً. لا تخمين."}, {"t": 57.5, "en": "Weeks later, at home, someone taps the sticker on the box with their phone.", "ar": "بعد أسابيع، في المنزل، يلمس أحدهم الملصق على العلبة بهاتفه."}, {"t": 64.0, "en": "The phone shows the product and who made it. No app is needed.", "ar": "يعرض الهاتف المنتج ومن صنعه، دون أي تطبيق."}, {"t": 70.0, "en": "They can ask Wasla A.I. a question about it.", "ar": "يمكنهم سؤال ذكاء وصلة عنه."}, {"t": 75.0, "en": "And message the producer directly, to order again.", "ar": "ويراسلون المنتِج مباشرة ليطلبوا مرة أخرى."}]};
   const fig = document.getElementById("kioskAnim"), home = document.getElementById("kaPosterBox"), modal = document.getElementById("kaModal"), body = document.getElementById("kaModalBody");
   if (!fig || !modal) return;
-  let timers = [], sound = true, keep = [], spoke = false;
-  const tts = "speechSynthesis" in window ? window.speechSynthesis : null;
-  // a tiny silent sound, played inside the tap: on iPhone this switches audio on, so speech is heard
-  const unlockAudio = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
-  function voiceFor(prefix) { const vs = tts ? tts.getVoices() : []; return vs.find(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(prefix) && /google|natural|premium|enhanced|siri/i.test(v.name)) || vs.find(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(prefix)); }
-  function say(line) {
-    let ar = (typeof lang !== "undefined" && lang === "ar"), v = voiceFor(ar ? "ar" : "en");
-    if (ar && !v && tts.getVoices().length) { ar = false; v = voiceFor("en"); }   // no Arabic voice on this device: read the English line
-    const u = new SpeechSynthesisUtterance(ar ? line.ar : line.en);
-    u.lang = ar ? "ar-SA" : "en-US"; if (v) u.voice = v; u.rate = 1;
-    u.onstart = () => { spoke = true; hideNote(); };
-    keep.push(u); if (keep.length > 4) keep.shift();                          // keep a reference, or some phones drop the speech
-    tts.speak(u);
-  }
-  function speak(line) {
-    if (!sound || !tts) return;
-    if (tts.speaking || tts.pending) { tts.cancel(); setTimeout(() => say(line), 120); }   // speaking right after cancel is lost on some phones
-    else say(line);
-  }
+  const mic = document.getElementById("kaMicG"), cab = [document.getElementById("kaCable"), document.getElementById("kaCable2")];
+  const LOW = [310, 235, 330, 236, 340, 262, 360, 262], UP = [310, 235, 332, 234, 350, 226, 358, 204];
+  const voice = new Audio("wasla-video-voice.mp3"); voice.preload = "none"; voice.playsInline = true;
   const note = document.getElementById("kaNote");
-  function hideNote() { if (note) note.hidden = true; }
-  function stop() { timers.forEach(clearTimeout); timers = []; if (tts) tts.cancel(); fig.classList.remove("run"); const a = document.getElementById("kaCabAnim"); try { a.endElement(); } catch (e) {} }
-  function play(fromTap) {
-    stop(); modal.classList.remove("ended"); void fig.getBoundingClientRect();
-    fig.classList.add("run"); window._kaT0 = performance.now(); try { document.getElementById("kaCabAnim").beginElement(); } catch (e) {}
-    V.lines.forEach((l, i) => { if (i === 0 && fromTap) speak(l); else timers.push(setTimeout(() => speak(l), l.t * 1000 + 150)); });
-    timers.push(setTimeout(() => { if (sound && !spoke && note) note.hidden = false; }, 3500));   // no voice came: say so
+  let timers = [], t0 = 0, raf = 0, waitTimer = 0;
+  function lift(t) {                                   // 0 = mic on the table, 1 = mic picked up
+    const m = V.mic;
+    for (let i = 1; i < m.length; i++) if (t <= m[i][0]) { const [a, ka] = m[i - 1], [b, kb] = m[i]; return b > a ? ka + (kb - ka) * (t - a) / (b - a) : kb; }
+    return 0;
+  }
+  function pose(k) {
+    mic.setAttribute("transform", "translate(" + (-2 * k) + " " + (-58 * k) + ") rotate(" + (-78 * k) + " 360 262)");
+    const p = LOW.map((v, i) => (v + (UP[i] - v) * k).toFixed(2));
+    const d = "M" + p[0] + " " + p[1] + " C " + p[2] + " " + p[3] + " " + p[4] + " " + p[5] + " " + p[6] + " " + p[7];
+    cab.forEach(c => c && c.setAttribute("d", d));
+  }
+  function tick() { pose(lift((performance.now() - t0) / 1000)); raf = requestAnimationFrame(tick); }
+  function stop() { timers.forEach(clearTimeout); timers = []; clearTimeout(waitTimer); cancelAnimationFrame(raf); try { voice.pause(); } catch (e) {} fig.classList.remove("run"); pose(0); }
+  function startPicture() {
+    clearTimeout(waitTimer); modal.classList.remove("loading");
+    fig.classList.remove("run"); void fig.getBoundingClientRect(); fig.classList.add("run");
+    t0 = performance.now(); cancelAnimationFrame(raf); tick();
     timers.push(setTimeout(() => modal.classList.add("ended"), V.T * 1000));
   }
+  function play() {                                    // called inside the tap, so phones (iPhone too) allow the sound
+    stop(); modal.classList.remove("ended"); if (note) note.hidden = true;
+    let started = false;
+    const go = () => { if (!started) { started = true; startPicture(); } };
+    try { voice.currentTime = 0; } catch (e) {}
+    const pr = voice.play();
+    modal.classList.add("loading");
+    voice.addEventListener("playing", go, { once: true });
+    if (pr && pr.catch) pr.catch(() => { if (note) note.hidden = false; go(); });
+    waitTimer = setTimeout(() => { if (!started) { try { voice.pause(); } catch (e) {} if (note) note.hidden = false; go(); } }, 4000);   // slow network: play without the voice
+  }
   window.kaOpen = function () {
-    try { unlockAudio.play().catch(() => {}); } catch (e) {}
-    if (tts) { tts.cancel(); tts.resume(); tts.getVoices(); }
-    body.appendChild(fig); if (typeof applyLx === "function") applyLx(); modal.classList.add("open"); document.body.style.overflow = "hidden";
-    spoke = false; play(true);                                               // first line is spoken inside the tap itself (phones require this)
+    body.appendChild(fig); if (typeof applyLx === "function") applyLx();
+    modal.classList.add("open"); document.body.style.overflow = "hidden"; play();
   };
-  window.kaClose = function () { stop(); modal.classList.remove("open", "ended"); home.insertBefore(fig, home.firstChild); document.body.style.overflow = ""; };
-  window.kaReplay = function () { try { unlockAudio.play().catch(() => {}); } catch (e) {} spoke = false; play(true); };
-  window.kaSound = function () { sound = !sound; if (!sound && tts) tts.cancel(); if (sound && tts) { try { unlockAudio.play().catch(() => {}); } catch (e) {} const t = (performance.now() - (window._kaT0 || 0)) / 1000; const cur = V.lines.filter(l => l.t <= t).pop(); if (cur) speak(cur); } const b = document.getElementById("kaSndBtn");
-    b.innerHTML = (sound ? "🔊 " : "🔇 ") + '<span class="lx" data-en="' + (sound ? "Sound on" : "Sound off") + '" data-ar="' + (sound ? "الصوت يعمل" : "الصوت متوقف") + '"></span>'; if (typeof applyLx === "function") applyLx(); };
+  window.kaClose = function () { stop(); modal.classList.remove("open", "ended", "loading"); home.insertBefore(fig, home.firstChild); document.body.style.overflow = ""; };
+  window.kaReplay = play;
+  window.kaSound = function () {
+    voice.muted = !voice.muted; const on = !voice.muted, b = document.getElementById("kaSndBtn");
+    b.innerHTML = (on ? "🔊 " : "🔇 ") + '<span class="lx" data-en="' + (on ? "Sound on" : "Sound off") + '" data-ar="' + (on ? "الصوت يعمل" : "الصوت متوقف") + '"></span>'; if (typeof applyLx === "function") applyLx();
+  };
   home.addEventListener("click", e => { if (!e.target.closest(".kaPlay")) window.kaOpen(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) window.kaClose(); });
-  if (tts && tts.onvoiceschanged !== undefined) tts.onvoiceschanged = () => {};
+  pose(0);
 })();
 </script>
 </body>
