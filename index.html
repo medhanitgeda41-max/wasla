@@ -809,7 +809,6 @@
   .qsEmpty { text-align:center; padding:20px 8px; color:#777; font-size:28px; } .qsEmpty p { font-size:15px; margin:6px 0 0; }
   .qsClose { width:100%; margin:16px 0 0; }
 </style>
-<style>#kioskVisual { background:none; border:0; box-shadow:none; padding:0; }</style>
 <style id="kacss">
   /* kiosk video: plain SVG + CSS, built by tools/make_kiosk_animation.py (no video file) */
   .ka { margin:0; text-align:center; } .kaSvg { width:100%; height:auto; display:block; margin:0 auto; border-radius:14px; }
@@ -894,6 +893,12 @@
   @media (max-width:600px) { .kaSub { font-size:14px; } .kaSubs { min-height:70px; } }
   @media (prefers-reduced-motion: reduce) { .ka.run .kaRing, .ka.run .kaBar { animation:none !important; } }
 </style>
+<style id="heroVidCss">
+  .heroGrid.heroWithVid { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); max-width:1240px !important; gap:44px; align-items:center; padding:0 24px; }
+  .heroWithVid .heroText { margin-top:40px !important; }
+  .heroVid { margin-top:40px; } .heroVid .kaPoster { box-shadow:0 18px 50px rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); }
+  @media (max-width:900px) { .heroGrid.heroWithVid { grid-template-columns:1fr; gap:18px; padding:0 16px; } .heroVid { margin-top:22px; } .heroWithVid .heroText { margin-top:8px !important; } }
+</style>
 <style id="kaplayercss">
   .kaPoster { position:relative; border-radius:14px; overflow:hidden; cursor:pointer; }
   .kaPoster .kaSubs, .ka figcaption { display:none; }
@@ -934,76 +939,8 @@
       <button type="button" class="lnStart" onclick="goAuth('up')"><span class="lx" data-en="Get Started" data-ar="ابدأ الآن"></span></button>
     </div>
   </header>
-  <div class="heroGrid" style="grid-template-columns:1fr;max-width:760px">
-    <div class="heroText">
-      <h1 data-t="heroTitle"></h1>
-      <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 40 4, 70 15, 110 9 S 180 3, 215 10 S 270 14, 297 6" fill="none" stroke="#E9A23B" stroke-width="3.2" stroke-linecap="round"/></svg>
-      <p class="heroProb" data-t="heroText"></p>
-      <div class="heroCtas">
-        <button type="button" class="ctaMain" onclick="goAuth('up')"><span class="lx" data-en="Get Started" data-ar="ابدأ الآن"></span></button>
-        <button type="button" class="ctaAlt" onclick="openDemoSeller()"><span class="lx" data-en="Explore Demo" data-ar="جرّب العرض التوضيحي"></span></button>
-        <a class="ctaLink" href="#how"><span class="lx" data-en="See How It Works" data-ar="شاهد كيف تعمل"></span> <span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="heroChips">
-        <li><span class="lx" data-en="Arabic and English voice" data-ar="صوت بالعربية والإنجليزية"></span></li>
-        <li><span class="lx" data-en="NFC product tags" data-ar="ملصقات NFC للمنتجات"></span></li>
-        <li><span class="lx" data-en="Shows your products even offline" data-ar="يعرض منتجاتك حتى دون إنترنت"></span></li>
-      </ul>
-    </div>
-    <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
-  </div>
-</div>
-<div class="sadu"></div>
-
-<main>
-
-  <!-- ================= STAFF ================= -->
-  <!-- ================= SCAN PAGE (investor, no account) ================= -->
-  <section id="leadPage" class="hidden"></section>
-
-  <!-- ================= SELLER ================= -->
-  <section id="seller">
-    <!-- log in / sign up (sLogin = the whole card, sSignIn = log in part, sRegister = sign up part) -->
-    <div id="sLogin">
-    <!-- ================= PUBLIC LANDING PAGE ================= -->
-    <div class="landing" id="aboutWasla">
-      <section class="lsec lsProblem" id="problem">
-        <div class="lsHead">
-          <div class="lx lsEye" data-en="The problem" data-ar="المشكلة"></div>
-          <h2 class="lx" data-en="Family sellers lose customers at festivals" data-ar="البائعون العائليون يخسرون الزبائن في المهرجانات"></h2>
-          <p class="lx lsLead" data-en="It happens in two moments. Wasla fixes both." data-ar="يحدث ذلك في لحظتين، ووصلة تحل الاثنتين."></p>
-        </div>
-        <div class="lsTwo">
-          <div class="pbCard">
-            <div class="pbTop"><span class="pbNum">1</span><h3><span class="lx" data-en="At the stall" data-ar="عند الكشك"></span></h3></div>
-            <div class="pbProb"><b><span class="lx" data-en="Problem" data-ar="المشكلة"></span></b><p><span class="lx" data-en="Too many visitors ask questions at the same time. The family is busy selling, so people wait, give up and walk away." data-ar="زوار كثيرون يسألون في نفس الوقت، والعائلة مشغولة بالبيع، فينتظر الناس ثم يملّون ويرحلون."></span></p></div>
-            <div class="pbArrow" aria-hidden="true">↓</div>
-            <div class="pbSol"><b>📟 <span class="lx" data-en="Wasla solves it" data-ar="وصلة تحلّها"></span></b><p><span class="lx" data-en="The Wasla kiosk on your counter answers visitors’ questions for you, by touch or voice, in Arabic, English or Hindi." data-ar="جهاز وصلة على طاولتك يجيب عن أسئلة الزوار بدلاً منك، باللمس أو بالصوت، بالعربية أو الإنجليزية أو الهندية."></span></p></div>
-          </div>
-          <div class="pbCard">
-            <div class="pbTop"><span class="pbNum">2</span><h3><span class="lx" data-en="After the festival" data-ar="بعد المهرجان"></span></h3></div>
-            <div class="pbProb"><b><span class="lx" data-en="Problem" data-ar="المشكلة"></span></b><p><span class="lx" data-en="People who liked your product go home and forget who made it. They cannot find you to buy again." data-ar="من أعجبه منتجك يعود إلى بيته وينسى من صنعه، ولا يستطيع أن يجدك ليشتري مرة أخرى."></span></p></div>
-            <div class="pbArrow" aria-hidden="true">↓</div>
-            <div class="pbSol"><b>🏷️ <span class="lx" data-en="Wasla solves it" data-ar="وصلة تحلّها"></span></b><p><span class="lx" data-en="An NFC sticker on each product opens your page with one phone tap, so they can find you and order again." data-ar="ملصق NFC على كل منتج يفتح صفحتك بلمسة من الهاتف، فيجدونك ويطلبون مرة أخرى."></span></p></div>
-          </div>
-        </div>
-      </section>
-      <section class="lsec lsHow" id="how">
-        <div class="lsHead">
-          <div class="lx lsEye" data-en="How Wasla works" data-ar="كيف تعمل وصلة"></div>
-          <h2 class="lx" data-en="How it works, in 4 steps" data-ar="كيف تعمل، في 4 خطوات"></h2>
-          <p class="lx lsLead" data-en="Set it up once at home. Then Wasla helps you at the festival and after it." data-ar="جهّزها مرة واحدة في المنزل، ثم تساعدك وصلة في المهرجان وبعده."></p>
-        </div>
-        <ol class="lsSteps"><li><span class="lsStepN">1</span><h3 class="lx" data-en="Set up your products" data-ar="جهّز منتجاتك"></h3><p class="lx" data-en="Take photos of each product. The AI reads them and fills in the name, price, size and details for you to check." data-ar="صوّر كل منتج، ويقرأ الذكاء الاصطناعي الصور ويملأ الاسم والسعر والحجم والتفاصيل لتراجعها."></p></li><li><span class="lsStepN">2</span><h3 class="lx" data-en="Send them to the kiosk" data-ar="أرسلها إلى الجهاز"></h3><p class="lx" data-en="One button sends products, photos and videos to the kiosk over its own Wi-Fi, from any phone or laptop." data-ar="زر واحد يرسل المنتجات والصور والفيديوهات إلى الجهاز عبر شبكته الخاصة، من أي هاتف أو حاسوب."></p></li><li><span class="lsStepN">3</span><h3 class="lx" data-en="Visitors explore and ask" data-ar="الزوار يستكشفون ويسألون"></h3><p class="lx" data-en="At the stall, visitors browse, tap a product sample and ask by touch or voice, in Arabic or English." data-ar="في الكشك يتصفح الزوار ويلمسون عيّنة المنتج ويسألون باللمس أو بالصوت، بالعربية أو الإنجليزية."></p></li><li><span class="lsStepN">4</span><h3 class="lx" data-en="Buyers come back to you" data-ar="يعود المشترون إليك"></h3><p class="lx" data-en="An NFC tag on every product opens your page on any phone, so buyers can send you a ready enquiry weeks later." data-ar="ملصق NFC على كل منتج يفتح صفحتك على أي هاتف، فيرسل لك المشترون استفساراً جاهزاً بعد أسابيع."></p></li></ol>
-      </section>
-      <section class="lsec lsFeat" id="kiosk">
-        <div class="lsFeatText">
-          <div class="lx lsEye" data-en="Physical kiosk" data-ar="الجهاز"></div>
-          <h2 class="lx" data-en="A countertop assistant that never gets tired" data-ar="مساعد على الطاولة لا يتعب أبداً"></h2>
-          <p class="lx lsLead" data-en="A working prototype built on an ESP32 board, with a custom enclosure, touch screen and tag reader." data-ar="نموذج أولي يعمل مبني على لوحة ESP32، بهيكل مخصص وشاشة لمس وقارئ ملصقات."></p>
-          <ul class="lsList"><li><span class="lx" data-en="Shows every product with photos, prices and videos" data-ar="يعرض كل منتج بالصور والأسعار والفيديوهات"></span></li><li><span class="lx" data-en="Opens a product the moment its sample is placed on the reader" data-ar="يفتح المنتج فور وضع عيّنته على القارئ"></span></li><li><span class="lx" data-en="Keeps your catalogue on its memory card, so products stay visible without internet" data-ar="يحفظ كتالوجك على بطاقة الذاكرة، فتبقى المنتجات ظاهرة دون إنترنت"></span></li><li><span class="lx" data-en="Updated from your phone in a minute, no cables" data-ar="يُحدَّث من هاتفك خلال دقيقة، دون كابلات"></span></li></ul>
-        </div>
-        <div class="lsFeatVis"><div class="lsSpec" id="kioskVisual">
+  <div class="heroGrid heroWithVid">
+    <div class="heroVid">
             <div class="kaPoster" id="kaPosterBox">
             <figure class="ka" id="kioskAnim" aria-label="Animation: what is inside the Wasla kiosk, then visitors asking questions by microphone, placing a product on the reader, and someone at home tapping the product sticker with a phone">
               <svg viewBox="0 0 430 300" class="kaSvg" aria-hidden="true" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
@@ -1182,7 +1119,85 @@
             </figure>
               <button type="button" class="kaPlay" onclick="kaOpen()"><span class="kaPlayIc" aria-hidden="true">▶</span><span><b class="lx" data-en="Play video" data-ar="شغّل الفيديو"></b><small class="lx" data-en="About 1 minute · with voice" data-ar="حوالي دقيقة · مع صوت"></small></span></button>
             </div>
+    </div>
+    <div class="heroText">
+      <h1 data-t="heroTitle"></h1>
+      <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 40 4, 70 15, 110 9 S 180 3, 215 10 S 270 14, 297 6" fill="none" stroke="#E9A23B" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <p class="heroProb" data-t="heroText"></p>
+      <div class="heroCtas">
+        <button type="button" class="ctaMain" onclick="goAuth('up')"><span class="lx" data-en="Get Started" data-ar="ابدأ الآن"></span></button>
+        <button type="button" class="ctaAlt" onclick="openDemoSeller()"><span class="lx" data-en="Explore Demo" data-ar="جرّب العرض التوضيحي"></span></button>
+        <a class="ctaLink" href="#how"><span class="lx" data-en="See How It Works" data-ar="شاهد كيف تعمل"></span> <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="heroChips">
+        <li><span class="lx" data-en="Arabic and English voice" data-ar="صوت بالعربية والإنجليزية"></span></li>
+        <li><span class="lx" data-en="NFC product tags" data-ar="ملصقات NFC للمنتجات"></span></li>
+        <li><span class="lx" data-en="Shows your products even offline" data-ar="يعرض منتجاتك حتى دون إنترنت"></span></li>
+      </ul>
+    </div>
+    <div class="collage" id="collage" aria-hidden="true" style="display:none"></div>
+  </div>
+</div>
+<div class="sadu"></div>
+
+<main>
+
+  <!-- ================= STAFF ================= -->
+  <!-- ================= SCAN PAGE (investor, no account) ================= -->
+  <section id="leadPage" class="hidden"></section>
+
+  <!-- ================= SELLER ================= -->
+  <section id="seller">
+    <!-- log in / sign up (sLogin = the whole card, sSignIn = log in part, sRegister = sign up part) -->
+    <div id="sLogin">
+    <!-- ================= PUBLIC LANDING PAGE ================= -->
+    <div class="landing" id="aboutWasla">
+      <section class="lsec lsProblem" id="problem">
+        <div class="lsHead">
+          <div class="lx lsEye" data-en="The problem" data-ar="المشكلة"></div>
+          <h2 class="lx" data-en="Family sellers lose customers at festivals" data-ar="البائعون العائليون يخسرون الزبائن في المهرجانات"></h2>
+          <p class="lx lsLead" data-en="It happens in two moments. Wasla fixes both." data-ar="يحدث ذلك في لحظتين، ووصلة تحل الاثنتين."></p>
+        </div>
+        <div class="lsTwo">
+          <div class="pbCard">
+            <div class="pbTop"><span class="pbNum">1</span><h3><span class="lx" data-en="At the stall" data-ar="عند الكشك"></span></h3></div>
+            <div class="pbProb"><b><span class="lx" data-en="Problem" data-ar="المشكلة"></span></b><p><span class="lx" data-en="Too many visitors ask questions at the same time. The family is busy selling, so people wait, give up and walk away." data-ar="زوار كثيرون يسألون في نفس الوقت، والعائلة مشغولة بالبيع، فينتظر الناس ثم يملّون ويرحلون."></span></p></div>
+            <div class="pbArrow" aria-hidden="true">↓</div>
+            <div class="pbSol"><b>📟 <span class="lx" data-en="Wasla solves it" data-ar="وصلة تحلّها"></span></b><p><span class="lx" data-en="The Wasla kiosk on your counter answers visitors’ questions for you, by touch or voice, in Arabic, English or Hindi." data-ar="جهاز وصلة على طاولتك يجيب عن أسئلة الزوار بدلاً منك، باللمس أو بالصوت، بالعربية أو الإنجليزية أو الهندية."></span></p></div>
+          </div>
+          <div class="pbCard">
+            <div class="pbTop"><span class="pbNum">2</span><h3><span class="lx" data-en="After the festival" data-ar="بعد المهرجان"></span></h3></div>
+            <div class="pbProb"><b><span class="lx" data-en="Problem" data-ar="المشكلة"></span></b><p><span class="lx" data-en="People who liked your product go home and forget who made it. They cannot find you to buy again." data-ar="من أعجبه منتجك يعود إلى بيته وينسى من صنعه، ولا يستطيع أن يجدك ليشتري مرة أخرى."></span></p></div>
+            <div class="pbArrow" aria-hidden="true">↓</div>
+            <div class="pbSol"><b>🏷️ <span class="lx" data-en="Wasla solves it" data-ar="وصلة تحلّها"></span></b><p><span class="lx" data-en="An NFC sticker on each product opens your page with one phone tap, so they can find you and order again." data-ar="ملصق NFC على كل منتج يفتح صفحتك بلمسة من الهاتف، فيجدونك ويطلبون مرة أخرى."></span></p></div>
+          </div>
+        </div>
+      </section>
+      <section class="lsec lsHow" id="how">
+        <div class="lsHead">
+          <div class="lx lsEye" data-en="How Wasla works" data-ar="كيف تعمل وصلة"></div>
+          <h2 class="lx" data-en="How it works, in 4 steps" data-ar="كيف تعمل، في 4 خطوات"></h2>
+          <p class="lx lsLead" data-en="Set it up once at home. Then Wasla helps you at the festival and after it." data-ar="جهّزها مرة واحدة في المنزل، ثم تساعدك وصلة في المهرجان وبعده."></p>
+        </div>
+        <ol class="lsSteps"><li><span class="lsStepN">1</span><h3 class="lx" data-en="Set up your products" data-ar="جهّز منتجاتك"></h3><p class="lx" data-en="Take photos of each product. The AI reads them and fills in the name, price, size and details for you to check." data-ar="صوّر كل منتج، ويقرأ الذكاء الاصطناعي الصور ويملأ الاسم والسعر والحجم والتفاصيل لتراجعها."></p></li><li><span class="lsStepN">2</span><h3 class="lx" data-en="Send them to the kiosk" data-ar="أرسلها إلى الجهاز"></h3><p class="lx" data-en="One button sends products, photos and videos to the kiosk over its own Wi-Fi, from any phone or laptop." data-ar="زر واحد يرسل المنتجات والصور والفيديوهات إلى الجهاز عبر شبكته الخاصة، من أي هاتف أو حاسوب."></p></li><li><span class="lsStepN">3</span><h3 class="lx" data-en="Visitors explore and ask" data-ar="الزوار يستكشفون ويسألون"></h3><p class="lx" data-en="At the stall, visitors browse, tap a product sample and ask by touch or voice, in Arabic or English." data-ar="في الكشك يتصفح الزوار ويلمسون عيّنة المنتج ويسألون باللمس أو بالصوت، بالعربية أو الإنجليزية."></p></li><li><span class="lsStepN">4</span><h3 class="lx" data-en="Buyers come back to you" data-ar="يعود المشترون إليك"></h3><p class="lx" data-en="An NFC tag on every product opens your page on any phone, so buyers can send you a ready enquiry weeks later." data-ar="ملصق NFC على كل منتج يفتح صفحتك على أي هاتف، فيرسل لك المشترون استفساراً جاهزاً بعد أسابيع."></p></li></ol>
+      </section>
+      <section class="lsec lsFeat" id="kiosk">
+        <div class="lsFeatText">
+          <div class="lx lsEye" data-en="Physical kiosk" data-ar="الجهاز"></div>
+          <h2 class="lx" data-en="A countertop assistant that never gets tired" data-ar="مساعد على الطاولة لا يتعب أبداً"></h2>
+          <p class="lx lsLead" data-en="A working prototype built on an ESP32 board, with a custom enclosure, touch screen and tag reader." data-ar="نموذج أولي يعمل مبني على لوحة ESP32، بهيكل مخصص وشاشة لمس وقارئ ملصقات."></p>
+          <ul class="lsList"><li><span class="lx" data-en="Shows every product with photos, prices and videos" data-ar="يعرض كل منتج بالصور والأسعار والفيديوهات"></span></li><li><span class="lx" data-en="Opens a product the moment its sample is placed on the reader" data-ar="يفتح المنتج فور وضع عيّنته على القارئ"></span></li><li><span class="lx" data-en="Keeps your catalogue on its memory card, so products stay visible without internet" data-ar="يحفظ كتالوجك على بطاقة الذاكرة، فتبقى المنتجات ظاهرة دون إنترنت"></span></li><li><span class="lx" data-en="Updated from your phone in a minute, no cables" data-ar="يُحدَّث من هاتفك خلال دقيقة، دون كابلات"></span></li><li><span class="lx" data-en="Portable: small enough to carry in one hand, set up on any stall table in minutes, and taken from festival to festival" data-ar="محمول: صغير يُحمل بيد واحدة، يُركّب على أي طاولة في دقائق، وينتقل معك من مهرجان إلى آخر"></span></li></ul>
+        </div>
+        <div class="lsFeatVis"><div class="lsSpec" id="kioskVisual">
             <div class="lsProto" id="protoPhotos"></div>
+            <dl>
+              <div><dt><span class="lx" data-en="Screen" data-ar="الشاشة"></span></dt><dd><span class="lx" data-en="3.5-inch colour touch screen" data-ar="شاشة لمس ملوّنة 3.5 بوصة"></span></dd></div>
+              <div><dt><span class="lx" data-en="Product tags" data-ar="ملصقات المنتجات"></span></dt><dd><span class="lx" data-en="Built-in NFC / RFID reader" data-ar="قارئ NFC / RFID مدمج"></span></dd></div>
+              <div><dt><span class="lx" data-en="Storage" data-ar="التخزين"></span></dt><dd><span class="lx" data-en="Memory card with your catalogue, photos and videos" data-ar="بطاقة ذاكرة بكتالوجك وصورك وفيديوهاتك"></span></dd></div>
+              <div><dt><span class="lx" data-en="Voice" data-ar="الصوت"></span></dt><dd><span class="lx" data-en="Push-to-talk microphone (being added)" data-ar="ميكروفون بزر التحدث (قيد الإضافة)"></span></dd></div>
+              <div><dt><span class="lx" data-en="Connection" data-ar="الاتصال"></span></dt><dd><span class="lx" data-en="Joins your phone hotspot; browsing works offline" data-ar="يتصل بنقطة اتصال هاتفك؛ والتصفح يعمل دون إنترنت"></span></dd></div>
+              <div><dt><span class="lx" data-en="Portable" data-ar="محمول"></span></dt><dd><span class="lx" data-en="One small box with a fold-away mic cable: pack it up, carry it to the next stall or festival, and switch it on there" data-ar="صندوق صغير واحد مع سلك ميكروفون يُطوى: احزمه، واحمله إلى الكشك أو المهرجان التالي، وشغّله هناك"></span></dd></div>
+            </dl>
           </div></div>
       </section>
       <section class="lsec lsFeat flip" id="voice">
