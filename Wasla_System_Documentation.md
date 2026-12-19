@@ -127,6 +127,8 @@ flowchart LR
 
 ## 4. Hardware and wiring
 
+![Wasla device circuit diagram: every wire from the ESP32 to each part](wasla_circuit_diagram.png)
+
 The pin table below comes from the pin constants in the device code.
 
 | Part | Signal | ESP32 GPIO | Notes |

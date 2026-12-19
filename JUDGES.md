@@ -32,6 +32,10 @@ The device is built from these parts:
 - Optional INMP441 microphone and TALK button
 - Powered from 5 V USB
 
+**Circuit diagram** (every wire, taken from the wiring notes in the device code):
+
+![Wasla device circuit diagram](wasla_circuit_diagram.png)
+
 The parts, pins and wiring are in section 4 of the system documentation.
 
 ---
