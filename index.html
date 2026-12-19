@@ -543,7 +543,7 @@
   .ctaLink { color:#fff; font-weight:700; text-decoration:none; padding:12px 6px; }
   .ctaLink:hover { text-decoration:underline; }
   .heroChips { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:28px 0 0; }
-  .heroChips li { font-size:13px; color:#E3EDE8; border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.06); }
+  .heroChips li { font-size:12px; color:#E3EDE8; border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:5px 10px; white-space:nowrap; background:rgba(255,255,255,.06); }
 
   /* ---------- landing sections ---------- */
   body:not(.app):not(.leadmode) main { max-width:1160px; margin-top:0; }
@@ -560,7 +560,7 @@
   .lsCard p { margin:0; color:#47504B; line-height:1.6; }
   .lsWarn { border-top:4px solid #B3261E; }
   .lsNum { width:30px; height:30px; border-radius:50%; background:#FBE9E7; color:#9C2219; font-weight:800; display:flex; align-items:center; justify-content:center; }
-  .lsIco { font-size:26px; }
+  .lsIco { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:#E8F1EC; color:var(--g900, #12392b); margin-bottom:6px; }
   .lsSteps { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; counter-reset:none; }
   .lsSteps li { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:24px 22px; box-shadow:var(--shadow); position:relative; }
   .lsSteps li h3 { font-size:17.5px; margin:14px 0 8px; color:var(--g900); } .lsSteps li p { margin:0; color:#47504B; line-height:1.55; font-size:15px; }
@@ -898,7 +898,7 @@
   @media (prefers-reduced-motion: reduce) { .ka.run .kaRing, .ka.run .kaBar { animation:none !important; } }
 </style>
 <style id="heroVidCss">
-  .heroGrid.heroWithVid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); max-width:1240px !important; gap:44px; align-items:center; padding:0 24px; }
+  .heroGrid.heroWithVid { grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr); max-width:1176px !important; gap:48px; align-items:center; padding:0 24px; }
   .heroWithVid .heroText { margin-top:40px !important; }
   .heroVid { margin-top:40px; order:2; } .heroWithVid .heroText { order:1; } .heroVid .kaPoster { box-shadow:0 18px 50px rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); }
   @media (max-width:900px) { .heroGrid.heroWithVid { grid-template-columns:1fr; gap:18px; padding:0 16px; } .heroVid { margin-top:22px; } .heroWithVid .heroText { margin-top:8px !important; } }
@@ -1049,9 +1049,9 @@
                 </g>
                 <!-- the microphone cable: lying on the table, or stretched up when the mic is picked up -->
                 <circle cx="310" cy="235" r="2.2" fill="#202125"/>
-                <path id="kaCable" d="M310 235 C 330 236 340 262 360 262" fill="none" stroke="#1b1c1f" stroke-width="2.1" stroke-linecap="round"/>
-                <path id="kaCable2" d="M310 235 C 330 236 340 262 360 262" fill="none" stroke="#4a4d54" stroke-width=".7" stroke-dasharray="1.2 1.2" stroke-linecap="round"/>
-                <g class="kaMic" id="kaMicG"><g transform="translate(360 262) scale(0.62) translate(-360 -262)">
+                <path id="kaCable" d="M310 235 C 334 237 350 266 374 266" fill="none" stroke="#1b1c1f" stroke-width="2.1" stroke-linecap="round"/>
+                <path id="kaCable2" d="M310 235 C 334 237 350 266 374 266" fill="none" stroke="#4a4d54" stroke-width=".7" stroke-dasharray="1.2 1.2" stroke-linecap="round"/>
+                <g class="kaMic" id="kaMicG" transform="translate(14 4)"><g transform="translate(360 262) scale(0.62) translate(-360 -262)">
                   <path d="M370 262 L384 262" fill="none" stroke="#1b1c1f" stroke-width="2.2" stroke-linecap="round"/>
                   <rect x="349.5" y="258.2" width="20" height="7.6" rx="3.8" fill="url(#kaGraph)" stroke="#050506" stroke-width=".5"/>
                   <circle class="kaGlow" cx="355.5" cy="262" r="3.8" fill="#ffd27a"/>
@@ -1062,7 +1062,7 @@
                   <rect x="404.5" y="259.3" width="1.6" height="5.4" rx=".5" fill="url(#kaRing)"/>
                   <rect x="406" y="259" width="9.5" height="6" rx="3" fill="url(#kaMesh)" stroke="#3d3f45" stroke-width=".5"/>
                 </g></g>
-                <g class="kaWaves" transform="translate(-16 42) scale(1)" fill="none" stroke="#E9A23B" stroke-width="2" stroke-linecap="round"><path d="M384 132a10 10 0 0 1 0 16"/><path d="M390 126a18 18 0 0 1 0 28"/></g>
+                <g class="kaWaves" transform="translate(-4 36)" fill="none" stroke="#E9A23B" stroke-width="2" stroke-linecap="round"><path d="M384 132a10 10 0 0 1 0 16"/><path d="M390 126a18 18 0 0 1 0 28"/></g>
                 <!-- part 0: labels with arrows -->
                 <g class="kaLab kaL1"><path d="M300 35 L278 64" stroke="#E9A23B" stroke-width="1.6" fill="none"/><circle cx="278" cy="64" r="3.2" fill="#E9A23B"/>
                   <rect x="300" y="26" width="118" height="18" rx="9" fill="#0f2c22"/><text x="359.0" y="38.3" font-size="8.6" font-weight="700" fill="#fff" text-anchor="middle">Touch screen 3.5 inch</text></g>
@@ -1224,8 +1224,7 @@
               <div><dt><span class="lx" data-en="Storage" data-ar="التخزين"></span></dt><dd><span class="lx" data-en="Memory card with your catalogue, photos and videos" data-ar="بطاقة ذاكرة بكتالوجك وصورك وفيديوهاتك"></span></dd></div>
               <div><dt><span class="lx" data-en="Voice" data-ar="الصوت"></span></dt><dd><span class="lx" data-en="Push-to-talk microphone (being added)" data-ar="ميكروفون بزر التحدث (قيد الإضافة)"></span></dd></div>
               <div><dt><span class="lx" data-en="Connection" data-ar="الاتصال"></span></dt><dd><span class="lx" data-en="Joins your phone hotspot; browsing works offline" data-ar="يتصل بنقطة اتصال هاتفك؛ والتصفح يعمل دون إنترنت"></span></dd></div>
-              <div><dt><span class="lx" data-en="Portable" data-ar="محمول"></span></dt><dd><span class="lx" data-en="One small box with a fold-away mic cable: pack it up, carry it to the next stall or festival, and switch it on there" data-ar="صندوق صغير واحد مع سلك ميكروفون يُطوى: احزمه، واحمله إلى الكشك أو المهرجان التالي، وشغّله هناك"></span></dd></div>
-            </dl>
+                          </dl>
           </div></div>
       </section>
       <section class="lsec lsFeat flip" id="voice">
@@ -1279,7 +1278,7 @@
           <h2 class="lx" data-en="Enquiries that already say what the buyer wants" data-ar="استفسارات تقول ما يريده المشتري"></h2>
           <p class="lx lsLead" data-en="A generic “hello” takes several messages to become an order. Wasla asks for the details first." data-ar="«مرحباً» العامة تحتاج رسائل كثيرة لتصبح طلباً، لذلك تسأل وصلة عن التفاصيل أولاً."></p>
         </div>
-        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true">💬</div><h3 class="lx" data-en="Contact the producer" data-ar="تواصل مع المنتِج"></h3><p class="lx" data-en="Buyers send a WhatsApp message or email from the kiosk or the product page, even while you are busy." data-ar="يرسل المشترون رسالة واتساب أو بريداً من الجهاز أو صفحة المنتج، حتى وأنت مشغول."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">📋</div><h3 class="lx" data-en="Ready enquiries" data-ar="استفسارات جاهزة"></h3><p class="lx" data-en="The message names the product, so you can reply with a price instead of questions." data-ar="تذكر الرسالة المنتج، فترد بسعر بدلاً من أسئلة."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">📇</div><h3 class="lx" data-en="Every contact kept" data-ar="كل جهة اتصال محفوظة"></h3><p class="lx" data-en="Enquiries are saved in your dashboard, ready for follow-up after the festival." data-ar="تُحفظ الاستفسارات في لوحتك، جاهزة للمتابعة بعد المهرجان."></p></div></div>
+        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg></div><h3 class="lx" data-en="Contact the producer" data-ar="تواصل مع المنتِج"></h3><p class="lx" data-en="Buyers send a WhatsApp message or email from the kiosk or the product page, even while you are busy." data-ar="يرسل المشترون رسالة واتساب أو بريداً من الجهاز أو صفحة المنتج، حتى وأنت مشغول."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 11.5h7M8.5 15h5"/></svg></div><h3 class="lx" data-en="Ready enquiries" data-ar="استفسارات جاهزة"></h3><p class="lx" data-en="The message names the product, so you can reply with a price instead of questions." data-ar="تذكر الرسالة المنتج، فترد بسعر بدلاً من أسئلة."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg></div><h3 class="lx" data-en="Every contact kept" data-ar="كل جهة اتصال محفوظة"></h3><p class="lx" data-en="Enquiries are saved in your dashboard, ready for follow-up after the festival." data-ar="تُحفظ الاستفسارات في لوحتك، جاهزة للمتابعة بعد المهرجان."></p></div></div>
       </section>
       <section class="lsec lsFeat" id="analytics">
         <div class="lsFeatText">
@@ -1301,7 +1300,7 @@
           <h2 class="lx" data-en="Built for families who grow, make and sell their own products" data-ar="صُمّمت للعائلات التي تزرع وتصنع وتبيع منتجاتها"></h2>
           <p class="lx lsLead" data-en="Date farmers, honey producers, home kitchens and craft makers at heritage festivals." data-ar="مزارعو التمور ومنتجو العسل والمطابخ المنزلية والحرفيون في المهرجانات التراثية."></p>
         </div>
-        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true">🤝</div><h3 class="lx" data-en="Serve more visitors" data-ar="اخدم زواراً أكثر"></h3><p class="lx" data-en="The kiosk answers routine questions while the family serves and sells." data-ar="يجيب الجهاز عن الأسئلة المتكررة بينما تخدم العائلة وتبيع."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🗣️</div><h3 class="lx" data-en="Arabic first" data-ar="العربية أولاً"></h3><p class="lx" data-en="Questions and answers in Arabic and English, for local and international visitors." data-ar="أسئلة وإجابات بالعربية والإنجليزية، للزوار المحليين والدوليين."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🌴</div><h3 class="lx" data-en="Your story, your way" data-ar="قصتك بطريقتك"></h3><p class="lx" data-en="Tell visitors who grew the dates and how, with photos and video you choose." data-ar="أخبر الزوار من زرع التمر وكيف، بالصور والفيديو الذي تختاره."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🔁</div><h3 class="lx" data-en="Repeat orders" data-ar="طلبات متكررة"></h3><p class="lx" data-en="Buyers reach you directly after the festival, through the tag on the product." data-ar="يصل إليك المشترون مباشرة بعد المهرجان عبر الملصق على المنتج."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">💰</div><h3 class="lx" data-en="No commission" data-ar="بلا عمولة"></h3><p class="lx" data-en="Orders and payments stay between you and your customer." data-ar="تبقى الطلبات والمدفوعات بينك وبين زبونك."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true">🧾</div><h3 class="lx" data-en="Low cost to start" data-ar="تكلفة بداية منخفضة"></h3><p class="lx" data-en="A free storefront first; a kiosk only when your stall is busy enough." data-ar="متجر مجاني أولاً، وجهاز فقط عندما يزدحم كشكك."></p></div></div>
+        <div class="lsGrid3"><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3 0 4 1.4 4.6 3.8"/></svg></div><h3 class="lx" data-en="Serve more visitors" data-ar="اخدم زواراً أكثر"></h3><p class="lx" data-en="The kiosk answers routine questions while the family serves and sells." data-ar="يجيب الجهاز عن الأسئلة المتكررة بينما تخدم العائلة وتبيع."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.6 5.5 7M11 6c-.6 3.2-2.8 6-6.5 7.6"/><path d="M13 20l3.5-8 3.5 8M14.3 17.2h4.4"/></svg></div><h3 class="lx" data-en="Arabic first" data-ar="العربية أولاً"></h3><p class="lx" data-en="Questions and answers in Arabic and English, for local and international visitors." data-ar="أسئلة وإجابات بالعربية والإنجليزية، للزوار المحليين والدوليين."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5"/></svg></div><h3 class="lx" data-en="Your story, your way" data-ar="قصتك بطريقتك"></h3><p class="lx" data-en="Tell visitors who grew the dates and how, with photos and video you choose." data-ar="أخبر الزوار من زرع التمر وكيف، بالصور والفيديو الذي تختاره."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg></div><h3 class="lx" data-en="Repeat orders" data-ar="طلبات متكررة"></h3><p class="lx" data-en="Buyers reach you directly after the festival, through the tag on the product." data-ar="يصل إليك المشترون مباشرة بعد المهرجان عبر الملصق على المنتج."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 15l6-6"/><circle cx="9.3" cy="9.3" r="1.1"/><circle cx="14.7" cy="14.7" r="1.1"/></svg></div><h3 class="lx" data-en="No commission" data-ar="بلا عمولة"></h3><p class="lx" data-en="Orders and payments stay between you and your customer." data-ar="تبقى الطلبات والمدفوعات بينك وبين زبونك."></p></div><div class="lsCard"><div class="lsIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.3-3 7.6-7 9.5-4-1.9-7-5.2-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div><h3 class="lx" data-en="Low cost to start" data-ar="تكلفة بداية منخفضة"></h3><p class="lx" data-en="A free storefront first; a kiosk only when your stall is busy enough." data-ar="متجر مجاني أولاً، وجهاز فقط عندما يزدحم كشكك."></p></div></div>
         <div class="lsPilot">
           <b class="lx" data-en="Proposed pilot at Al Dhafra" data-ar="التجربة المقترحة في الظفرة"></b>
           <div class="lsPilotNums">
@@ -7060,7 +7059,7 @@ async function profileGPS() {                           // the Profile tab: loca
   const fig = document.getElementById("kioskAnim"), home = document.getElementById("kaPosterBox"), modal = document.getElementById("kaModal"), body = document.getElementById("kaModalBody");
   if (!fig || !modal) return;
   const mic = document.getElementById("kaMicG"), cab = [document.getElementById("kaCable"), document.getElementById("kaCable2")];
-  const LOW = [310, 235, 330, 236, 340, 262, 360, 262], UP = [310, 235, 332, 234, 350, 226, 358, 204];
+  const LOW = [310, 235, 334, 237, 350, 266, 374, 266], UP = [310, 235, 338, 234, 358, 222, 370, 198];   // remote rests at 374,266 and lifts to 370,198
   // the voiceover is stored inside this page (no extra file to upload); it is turned into sound only when Play is pressed
   const voice = new Audio(); voice.preload = "auto"; voice.playsInline = true;
   function loadVoice() {
@@ -7079,7 +7078,7 @@ async function profileGPS() {                           // the Profile tab: loca
     return 0;
   }
   function pose(k) {
-    mic.setAttribute("transform", "translate(" + (-2 * k) + " " + (-58 * k) + ") rotate(" + (-78 * k) + " 360 262)");
+    mic.setAttribute("transform", "translate(" + (14 - 4 * k) + " " + (4 - 68 * k) + ") rotate(" + (-78 * k) + " 360 262)");
     const p = LOW.map((v, i) => (v + (UP[i] - v) * k).toFixed(2));
     const d = "M" + p[0] + " " + p[1] + " C " + p[2] + " " + p[3] + " " + p[4] + " " + p[5] + " " + p[6] + " " + p[7];
     cab.forEach(c => c && c.setAttribute("d", d));
