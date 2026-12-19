@@ -894,9 +894,9 @@
   @media (prefers-reduced-motion: reduce) { .ka.run .kaRing, .ka.run .kaBar { animation:none !important; } }
 </style>
 <style id="heroVidCss">
-  .heroGrid.heroWithVid { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); max-width:1240px !important; gap:44px; align-items:center; padding:0 24px; }
+  .heroGrid.heroWithVid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); max-width:1240px !important; gap:44px; align-items:center; padding:0 24px; }
   .heroWithVid .heroText { margin-top:40px !important; }
-  .heroVid { margin-top:40px; } .heroVid .kaPoster { box-shadow:0 18px 50px rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); }
+  .heroVid { margin-top:40px; order:2; } .heroWithVid .heroText { order:1; } .heroVid .kaPoster { box-shadow:0 18px 50px rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); }
   @media (max-width:900px) { .heroGrid.heroWithVid { grid-template-columns:1fr; gap:18px; padding:0 16px; } .heroVid { margin-top:22px; } .heroWithVid .heroText { margin-top:8px !important; } }
 </style>
 <style id="kaplayercss">
