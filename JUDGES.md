@@ -16,8 +16,7 @@ Full details are in [Wasla_System_Documentation.md](Wasla_System_Documentation.m
 
 ### ▶️ Video: the real Wasla system working
 
-<!-- PASTE THE VIDEO LINK ON THE NEXT LINE (replace the whole line). Get the link by dragging the video into a GitHub Issue comment box, or use an unlisted YouTube link. -->
-**VIDEO LINK GOES HERE**
+**▶️ [Watch the Wasla video: the kiosk and the NFC tag tested (3 min)](https://drive.google.com/file/d/11MoROc61AJOf7KI7ni2Nl0vZrbXExpUO/view?usp=sharing)**
 
 What the video shows: the Wasla device on a stall, a product placed on the NFC reader, a visitor asking a question, and a phone tapping the NFC sticker.
 
