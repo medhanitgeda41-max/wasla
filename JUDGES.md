@@ -1,10 +1,8 @@
 # Wasla: for the judges
 
-**Wasla** is an AI sales assistant for family producers at UAE festivals. It has three parts:
+**Wasla** is an AI sales assistant for family producers at UAE festivals. 
 
-- **The Wasla device:** a touch-screen kiosk on the stall counter.
-- **Wasla Tags:** NFC stickers on every product.
-- **The Wasla Dashboard:** a website for the producer.
+
 
 **Try it now:** https://wasla-tgnv.onrender.com, then press **Explore Demo**.
 
