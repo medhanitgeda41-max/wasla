@@ -30,7 +30,7 @@ Wasla gives every product a way back to its maker. It has three parts:
 | `index.html` | The website (Render updates the site from this repository) |
 | `Cloud_Fare_Worker.js` | The server (Cloudflare Worker with Firebase and Groq AI) |
 | `Wasla_Station_ ESP_32_Code.ino` | The Wasla device program for the ESP32 (upload with Arduino IDE) |
-| `wasla_device_3d.png`, `wasla_system_flow.png` | 3D view of the device, and the data-flow diagram |
+| `wasla_device_3d.png`, `wasla_circuit_diagram.png`, `wasla_system_flow.png` | 3D view of the device, its circuit diagram, and the data-flow diagram |
 
 ## Current status (19 December 2026)
 - Software: 22 server tests, 21 website tests and 19 station code checks pass. The station program (v21) compiles.
