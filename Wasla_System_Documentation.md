@@ -17,6 +17,8 @@ The device is the visitor's assistant during busy festival hours. The tags keep 
 
 This file replaces `Wasla_1_Technical_Guide.md` and `Wasla_2_Testing_and_Status.md`.
 
+In this repository the server file is named `Cloud_Fare_Worker.js` (deployed as the Worker's `worker.js`), and the device program is `Wasla_Station_ ESP_32_Code.ino`.
+
 ---
 
 ## Contents
@@ -61,6 +63,11 @@ Language makes both problems harder. Visitors speak Arabic, English, Hindi and m
 ---
 
 ## 2. The Wasla device (3D view)
+
+### ▶️ Video: the real Wasla system working
+
+<!-- PASTE THE VIDEO LINK ON THE NEXT LINE (replace the whole line). -->
+**VIDEO LINK GOES HERE**
 
 ![The Wasla device, exploded 3D view with every part labelled](wasla_device_3d.png)
 
@@ -143,7 +150,7 @@ The pin table below comes from the pin constants in the device code.
 
 | Item | Value |
 |---|---|
-| File | `Wasla_Station__ESP_32_Code.ino` (one Arduino sketch, about 7,500 lines) |
+| File | `Wasla_Station_ ESP_32_Code.ino` in this repository (one Arduino sketch, about 7,500 lines) |
 | Board | ESP32 Dev Module, ESP32 Arduino core 3.3.13 (4.0.0 not yet checked) |
 | Partition scheme | **No OTA (2 MB app / 2 MB SPIFFS)**. The code stops the build on purpose if another scheme is chosen |
 | Firmware version | `FW_VERSION = "v20"` in the code. The README describes v21 (simpler screens with one bottom bar for Ask, Photos/Home and Contact). Make sure the uploaded file and the README name the same version |
