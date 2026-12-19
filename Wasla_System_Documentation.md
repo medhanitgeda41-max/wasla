@@ -66,8 +66,7 @@ Language makes both problems harder. Visitors speak Arabic, English, Hindi and m
 
 ### ▶️ Video: the real Wasla system working
 
-<!-- PASTE THE VIDEO LINK ON THE NEXT LINE (replace the whole line). -->
-**VIDEO LINK GOES HERE**
+**▶️ [Watch the Wasla video: the kiosk and the NFC tag tested (3 min)](https://drive.google.com/file/d/11MoROc61AJOf7KI7ni2Nl0vZrbXExpUO/view?usp=sharing)**
 
 ![The Wasla device, exploded 3D view with every part labelled](wasla_device_3d.png)
 
