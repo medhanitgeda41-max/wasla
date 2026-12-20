@@ -2,7 +2,7 @@
 
 **▶️ [Watch the successful NFC tag test for the kiosk](https://drive.google.com/file/d/1_Z8ItNrQt7OnmwVdCOYc5vaxtQQgLB2j/view?usp=drivesdk)**
 
-In this video, a product with a Wasla NFC sticker is placed on the NFC reader (RC522) under the gold pad of the Wasla device. The device recognises the sticker and opens that product's page on its screen.
+In this video, a simulated Wallet  with NFC sticker  that is tagged with link associated with a one of the product  kioks has , is placed on the NFC reader (RC522) under the gold pad of the Wasla device. The device recognises the sticker and opens that product's page on its screen.
 
 ## Why this came after the deadline
 
